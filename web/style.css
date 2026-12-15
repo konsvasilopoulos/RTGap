@@ -430,3 +430,35 @@ body.touring .dock { display: none !important; }
 #case-dialog h2 { margin: 0 0 8px; }
 #case-dialog .rowbtn { flex-wrap: wrap; }
 #case-save-error { color: var(--bad); }
+
+/* Desktop schedule summary. The full report uses the original print layout. */
+@media screen {
+.schedule-head {display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px;flex-wrap:wrap}
+.schedule-head h2 {margin:0}
+.schedule-head button:focus-visible {outline-offset:-3px}
+#intro:has(~ .grid .schedule-impact.condensed) .intro-in {padding:0;border:none;box-shadow:none;background:none}
+#intro:has(~ .grid .schedule-impact.condensed) [data-act="about"] {display:none}
+.schedule-impact.condensed dl {grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:0}
+.schedule-impact.condensed dl>div {padding:2px 12px;border-left:1px solid var(--line)}
+.schedule-impact.condensed dl>div:first-child {padding-left:0;border:0}
+.schedule-impact.condensed dd {font-size:1.04rem;line-height:1.2}
+.schedule-impact.condensed small {color:var(--muted);font-size:12px}
+.schedule-impact.condensed .chosen dd {color:var(--accent)}
+.schedule-impact.condensed .bad small {color:var(--bad);font-weight:bold}
+.schedule-impact.condensed .warn small {color:var(--warn)}
+.schedule-impact.condensed .kpis {margin-top:11px;border-top:1px solid var(--line);padding-top:10px;gap:18px}
+.schedule-impact.condensed .kpi {background:var(--panel-2);border:none;box-shadow:none;border-radius:5px;padding:6px 12px;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px}
+.schedule-impact.condensed .kpi .basis {grid-column:span 2;color:var(--muted);font-size:12px}
+.schedule-impact.condensed .kpi .k {font:600 13px/1.2 var(--f-body);letter-spacing:0;text-transform:none;color:var(--ink)}
+.schedule-impact.condensed .kpi .s {white-space:normal;grid-column:span 2}
+.schedule-impact.condensed .kpi .v {text-align:right;font-size:.85rem}
+.schedule-impact.condensed .kpi .v b {font-size:1.1rem}
+.schedule-impact.condensed .kpi .v s {text-decoration:none;font-size:.9rem}
+.condensed ~ #decision .headline {font-size:1.35rem}
+.condensed ~ #decision details {font-size:13px;margin-top:6px}
+.condensed ~ #decision .distinct {color:var(--warn);display:block;margin-bottom:8px}
+}
+@media screen and (max-width:1160px) {
+  .schedule-impact.condensed .kpis {grid-template-columns:1fr}
+  .schedule-impact.condensed dl {grid-template-columns:1fr 1fr;row-gap:8px}
+}

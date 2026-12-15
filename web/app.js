@@ -750,15 +750,37 @@
     return lines.join('\n');
   }
   window.__rtgapHand = handText;
+  // Display preference is independent of case data, exports and calculation state.
+  let compact = true;
+  try { compact = localStorage.getItem('rtgap.resultsView') !== 'expanded'; } catch (e) { /* session only */ }
   function scheduleImpact(m) {
     const p = m.p, L = tr.t;
+    const heading = `<h2>${esc(L('schedule_title'))}</h2>`;
+    const title = printing ? heading : `<div class="schedule-head">${heading}
+      <div class="seg lite" role="group" aria-label="${esc(L('layout'))}">
+      ${['compact', 'expanded'].map(k => `<button type="button" data-act="results-view" data-view="${k}" aria-pressed="${compact === (k === 'compact')}">${esc(L(k))}</button>`).join('')}</div></div>`;
+    if (compact && !printing && p.remaining && m.base) {
+      const { base, sel } = m;
+      const datum = (label, value, note, cls = '') => `<div class="${cls}"><dt>${esc(L(label))}</dt><dd>${esc(value)}</dd><small>${esc(note)}</small></div>`;
+      const end = o => o && o.end != null ? tr.date(o.end) : '–';
+      const shift = o => o && o.end != null ? tr.sgi(o.ext) + ' ' + L('days') : '';
+      const missed = p.interruptions.reduce((sum, gap) => sum + gap[2], 0);
+      const left = p.remaining + ' ' + L('plan_left') + (p.doseErrors.length ? ' · ' + p.doseErrors.length + ' ' + L('lg_err') : '');
+      const target = p.rules.max == null ? '' : L('cat_target') + ' ≤ ' + p.rules.max + ' ' + L('days');
+      return `<section class="card schedule-impact condensed">${title}<dl>
+        ${datum('orig_end', tr.date(p.plannedEnd), target)}
+        ${datum('no_comp', end(base), shift(base))}
+        ${datum('sel_end', end(sel), shift(sel), 'chosen ' + (sel ? extensionClass(p, sel) : ''))}
+        ${datum('missed_fractions', missed + ' ' + L('fx'), left, missed || p.doseErrors.length ? 'warn' : '')}
+      </dl>${kpiHtml(m, true)}</section>`;
+    }
     const item = (key, value) => `<div><dt>${esc(L(key))}</dt><dd>${esc(value)}</dd></div>`;
     const metrics = [item('end_plan', tr.date(p.plannedEnd))];
     if (m.base && m.base.end != null) {
       const missed = p.interruptions.reduce((sum, gap) => sum + gap[2], 0);
       metrics.push(item('end_base', tr.date(m.base.end)), item('calendar_shift', m.base.ext ? tr.sgi(m.base.ext) : '0'), item('missed_fractions', String(missed)));
     }
-    return `<section class="card schedule-impact"><h2>${esc(L('schedule_title'))}</h2><dl>${metrics.join('')}</dl>
+    return `<section class="card schedule-impact">${title}<dl>${metrics.join('')}</dl>
       ${!p.missed.length && !m.base ? `<p class="hint">${esc(L('pick_missed'))}</p>` : ''}</section>`;
   }
 
@@ -771,15 +793,23 @@
     const p = m.p, dec = m.dec, rec = dec.recommended;
     const B = { chart: '', opts: '', map: '', det: '', sens: '', scen: '', rep: '' };
     const empty = !p.missed.length && !m.base && dec.status === 'no_gap';
+    const brief = compact && !printing && p.remaining && m.base;
+    const hasSensitivity = m.sens && rec && rec.family !== 'baseline';
+    const pill = hasSensitivity ? `<span class="pill ${m.sens.sameFraction >= 0.9 ? 'c3' : 'c2'}">${esc(L(m.sens.sameFraction >= 0.9 ? 'robust_yes' : 'robust_no'))}</span>` : '';
+    const collapse = brief && (hasSensitivity || m.rec0 != null);
     let h = `<div id="vbar">${vbarInner()}</div>` + scheduleImpact(m);
-    if (!empty || printing) h += `<div class="card decision ${dec.status}" id="decision"><div class="status">${esc(L('st_' + dec.status))}</div><div class="headline">${esc(tr.head(dec.head))}</div>
+    if (!empty || printing) h += `<div class="card decision ${dec.status}" id="decision">
+      ${brief && rec && m.sel && rec.key !== m.sel.key ? `<strong class="distinct">${esc(L('other_sel'))}</strong>` : ''}
+      <div class="status">${esc(L('st_' + dec.status))}</div><div class="headline">${esc(tr.head(dec.head))}</div>
       ${rec && rec.family !== 'baseline' ? `<p class="subline">${esc(tr.optShort(rec))}</p><p class="small" style="margin:0 0 8px">${esc(L('dec_note'))}</p>` : ''}
-      ${m.sens && rec && rec.family !== 'baseline' ? `<p class="small" style="margin:0 0 8px"><span class="pill ${m.sens.sameFraction >= 0.9 ? 'c3' : 'c2'}">${esc(L(m.sens.sameFraction >= 0.9 ? 'robust_yes' : 'robust_no'))}</span> ${esc(L('unc'))} (${m.sens.n}): Δ ${esc(p.tumour.name === p.rx.primary || !p.rx.multilevel ? L('col_t').toLowerCase() : p.tumour.name)} ${tr.sg(m.sens.tumourPctRange[0])} … ${tr.sg(m.sens.tumourPctRange[1])} %${p.oars.length ? `, Δ ${esc(p.oars[0].name)} ${tr.sg(m.sens.oarPctRanges[p.oars[0].name][0])} … ${tr.sg(m.sens.oarPctRanges[p.oars[0].name][1])} %` : ''}; ${esc(L('unc_same'))} ${Math.round(100 * m.sens.sameFraction)} %.</p>` : ''}
+      ${collapse ? `<details data-fold="proposalDetail" ${fold('proposalDetail')}><summary class="small">${pill} ${esc(L('proposal_detail'))}</summary>` : ''}
+      ${hasSensitivity ? `<p class="small" style="margin:0 0 8px">${collapse ? '' : pill} ${esc(L('unc'))} (${m.sens.n}): Δ ${esc(p.tumour.name === p.rx.primary || !p.rx.multilevel ? L('col_t').toLowerCase() : p.tumour.name)} ${tr.sg(m.sens.tumourPctRange[0])} … ${tr.sg(m.sens.tumourPctRange[1])} %${p.oars.length ? `, Δ ${esc(p.oars[0].name)} ${tr.sg(m.sens.oarPctRanges[p.oars[0].name][0])} … ${tr.sg(m.sens.oarPctRanges[p.oars[0].name][1])} %` : ''}; ${esc(L(brief ? 'method_same' : 'unc_same'))} ${Math.round(100 * m.sens.sameFraction)} %.</p>` : ''}
       ${m.rec0 != null ? `<p class="small" style="margin:0 0 8px">${esc(L('rec_line'))} ${refs(['PUTORA'])}: <b>${Math.round(100 * m.rec0)} %</b> ${esc(L('rec_fixed'))}${m.rec5 != null && m.rec5 > m.rec0 + 0.005 ? `, <b>${Math.round(100 * m.rec5)} %</b> ${esc(L('rec_5'))}` : ''}.${m.base && lcText(m.base) ? ` ${esc(L('ch_uncomp'))}: ${esc(L('lc').toLowerCase())} ${esc(lcText(m.base))}.` : ''}</p>` : ''}
+      ${collapse ? '</details>' : ''}
       ${dec.candidates.length ? `<p class="small">${esc(L('weigh'))}: ${dec.candidates.map((o) => `<a href="#detail" data-opt="${o.key}">${esc(tr.optTitle(o))}</a>`).join(' · ')}</p>` : ''}
       <details data-fold="why" ${fold('why')}><summary class="small">${esc(L('why'))} (${dec.trace.length})</summary><ol class="trace">${dec.trace.map((s) => `<li>${esc(tr.trace(s))}${refs(s.refs)}</li>`).join('')}</ol></details></div>`;
     if (p.inputWarnings.length) h += `<div class="card"><h2>${esc(L('input_checks'))}</h2><ul class="warn" style="margin-top:0">${p.inputWarnings.map((w) => `<li>${esc(tr.issue(w))}</li>`).join('')}</ul></div>`;
-    h += kpiHtml(m);
+    if (!brief) h += kpiHtml(m);
     if (p.remaining && m.base) {
       B.chart += `<div class="card"><h2>${esc(L('chart_title'))} ${refs(['BCR', 'FOWLER'])}</h2><p class="hint">${esc(L('chart_sub'))}</p><div class="chartbox"><canvas id="chart" role="img" aria-label="${esc(L('chart_title'))}"></canvas></div>
         <div class="legend"><span><i style="background:var(--muted);height:3px;border:0;vertical-align:3px"></i>${esc(L('ch_planned'))}</span><span><i style="background:var(--bad);height:3px;border:0;vertical-align:3px"></i>${esc(L('ch_uncomp'))}</span>${m.sel && m.sel !== m.base ? `<span><i style="background:var(--accent);height:3px;border:0;vertical-align:3px"></i>${esc(L('ch_sel'))}</span>` : ''}<span><i style="background:var(--bad-soft)"></i>${esc(L('s_gap').toLowerCase())}</span></div></div>`;
@@ -1007,7 +1037,10 @@
       <p class="small" style="margin:6px 0 12px"><span class="better" style="padding:1px 6px;border-radius:4px">${esc(L('cmp_legend'))}</span></p>
       <div class="cmpgrid">${col(A, 'A', proA)}${col(B, 'B', proB)}</div></details>`;
   }
-  function kpiHtml(m) {
+  function extensionClass(p, option) {
+    return option.ext > (p.rules.max ?? 0) ? 'bad' : (option.ext > (p.rules.ideal || 0) ? 'warn' : 'ok');
+  }
+  function kpiHtml(m, brief = false) {
     const p = m.p, L = tr.t, b = m.base, o = m.sel;
     if (!b || !p.remaining) return '';
     const nMiss = p.interruptions.reduce((a, x) => a + x[2], 0), same = !o || o === b;
@@ -1019,10 +1052,12 @@
     const tiles = [
       [L('delta_tum_bed'), pair(b.tumour.delta * factor, cur.tumour.delta * factor, tr.sg, 'Gy<sub>' + esc(p.tumour.ab) + '</sub>'), tr.sg(cur.tumour.delta) + ' Gy · ' + (RT.hasTime(p.tumour) ? L('eq_time') : 'EQD2'), cls(cur.tumour.deltaPct < -1)],
       [L('kpi_missed'), `<b>${nMiss}</b> ${esc(L('fx'))}`, p.remaining + ' ' + L('kpi_left') + (p.doseErrors.length ? ' · ' + p.doseErrors.length + ' ' + L('lg_err') : ''), nMiss || p.doseErrors.length ? 'warn' : 'ok'],
-      [L('kpi_ext'), pair(b.ext, cur.ext, tr.sgi, esc(L('days'))), L('allowance') + ' ≤ ' + mx + ' ' + L('days'), cur.ext > mx ? 'bad' : (cur.ext > (p.rules.ideal || 0) ? 'warn' : 'ok')],
+      [L('kpi_ext'), pair(b.ext, cur.ext, tr.sgi, esc(L('days'))), L('allowance') + ' ≤ ' + mx + ' ' + L('days'), extensionClass(p, cur)],
     ];
     if (late) tiles.push([L('kpi_late'), `<b>${tr.sg(late.deltaPct)}</b> %`, late.name + ' · ' + tr.sg(late.delta) + ' Gy', late.deltaPct > 5 ? 'bad' : (late.deltaPct > 1 ? 'warn' : 'ok')]);
-    return `<div class="kpis">${tiles.map(([k, v, sub, c]) => `<div class="kpi ${c}"><span class="k">${esc(k)}</span><span class="v">${v}</span><span class="s">${esc(sub)}</span></div>`).join('')}</div>`;
+    const visible = brief ? [tiles[0], tiles[3]].filter(Boolean) : tiles;
+    const context = i => i === 0 && !same ? 'compare_sel' : o && o !== b ? 'sel_end' : 'no_comp';
+    return `<div class="kpis">${visible.map(([k, v, sub, c], i) => `<div class="kpi ${c}">${brief ? `<span class="basis">${esc(L(context(i)))}</span>` : ''}<span class="k">${esc(k)}</span><span class="v">${v}</span><span class="s">${esc(sub)}</span></div>`).join('')}</div>`;
   }
   // ---- share link and cases saved on this device
   const CKEY = 'rtgap.cases';
@@ -1568,6 +1603,14 @@
     }
     if (t.dataset.opt) { ev.preventDefault(); state.sel = t.dataset.opt; state.ui = state.ui || {}; state.ui.tab = 'plan'; if (t.dataset.schedule) state.ui.tissueTable = true; compute(); persist(); renderResults(); if (t.dataset.schedule && $('#detail')) { const d = $('#detail'); d.tabIndex = -1; d.focus({ preventScroll: true }); d.scrollIntoView({ block: 'start' }); return; } { const tb = $('#tabs'); if (tb && t.tagName !== 'A') tb.scrollIntoView({ behavior: 'smooth', block: 'start' }); } if (t.tagName === 'A') { const d = $('#detail'); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
     const a = t.dataset.act, i = +t.dataset.i, j = +t.dataset.j;
+    if (a === 'results-view') {
+      compact = t.dataset.view === 'compact';
+      try { localStorage.setItem('rtgap.resultsView', t.dataset.view); } catch (e) { /* session only */ }
+      renderResults();
+      const active = $('#results [data-view][aria-pressed="true"]');
+      if (active) active.focus({ preventScroll: true });
+      return;
+    }
     if (a === 'close-ref') { $('#refpop').hidden = true; return; }
     if (a === 'vfocus') { const inp = document.getElementById(fid(t.dataset.b)); if (inp) { for (let d = inp.closest('details'); d; d = d.parentElement.closest('details')) d.open = true; inp.scrollIntoView({ block: 'center', behavior: 'smooth' }); inp.focus({ preventScroll: true }); } return; }
     if (a === 'wd') { toggle(state.weekdays, i); state.weekdays.sort(); if (!state.weekdays.length) state.weekdays = [0, 1, 2, 3, 4]; refresh(true); return; }

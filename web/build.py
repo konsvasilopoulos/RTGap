@@ -14,14 +14,20 @@ out = here.parent / "dist"; out.mkdir(exist_ok=True)
 (out / "index.html").write_text(html, "utf-8")
 import re, shutil
 ver = re.search(r"const VERSION = '([^']+)'", (here / "engine.js").read_text("utf-8")).group(1)
+summ = json.loads((here / "xval" / "summary.json").read_text("utf-8"))
 for f in (here / "pwa").iterdir():
     if f.suffix in (".html", ".js", ".webmanifest"):
-        (out / f.name).write_text(f.read_text("utf-8").replace("__VERSION__", ver), "utf-8")
+        content = f.read_text("utf-8").replace("__VERSION__", ver)
+        if f.name == "welcome.html":
+            counts = {"__PYTEST__": summ["pytest"], "__CASES__": summ["cases"],
+                      "__COMPARED__": summ["compared"], "__REJECTED__": summ["cases"] - summ["compared"]}
+            for key, value in counts.items():
+                content = content.replace(key, str(value))
+        (out / f.name).write_text(content, "utf-8")
     else:
         shutil.copy(f, out / f.name)
 shutil.copy(here.parent / "docs" / "screenshot.png", out / "screenshot.png")
 # validation page: the engine inlined, numbers from the last cross-validation run, other programs' values from validation/
-summ = json.loads((here / "xval" / "summary.json").read_text("utf-8"))
 other = json.loads((here.parent / "validation" / "lql_equiv.json").read_text("utf-8"))
 val = (here / "validation.tpl.html").read_text("utf-8").replace("/*__ENGINE__*/", (here / "engine.js").read_text("utf-8")).replace("/*__LQLEQUIV__*/{}", json.dumps(other["rows"]))
 for k, v in {"__VERSION__": ver, "__CASES__": summ["cases"], "__OPTIONS__": summ["options"], "__MISMATCH__": summ["mismatches"], "__PYTEST__": summ["pytest"], "__DATE__": summ["date"]}.items():

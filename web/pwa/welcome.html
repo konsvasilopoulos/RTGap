@@ -23,13 +23,35 @@ h1 { font: 600 clamp(2.1rem, 5.2vw, 3.5rem)/1.04 var(--fd); margin: 0 0 14px; le
 .cta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .btn { display: inline-block; text-decoration: none; border-radius: 10px; padding: 12px 20px; font-weight: 600; border: 1px solid var(--line); color: var(--ink); }
 .btn.pri { background: var(--acc); color: #06142e; border-color: var(--acc); box-shadow: 0 8px 26px rgba(127,178,255,.28); } .btn:hover { filter: brightness(1.08); }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; } .chips span { font: .72rem var(--fn); letter-spacing: .05em; border: 1px solid var(--line); border-radius: 99px; padding: 4px 10px; color: var(--mut); }
+nav {justify-content:flex-start;gap:24px;border-bottom:1px solid var(--line)}
+.logo,.purpose,.benefits {display:flex;align-items:center}
+.logo svg {margin-right:8px}
+.source {margin-left:auto;text-decoration:none;color:var(--mut);font-size:.9rem}
+.source:hover {text-decoration:underline}
+:focus-visible {outline:3px solid var(--amb);outline-offset:3px}
+.seg button:focus-visible {outline-offset:-3px}
+header.hero {gap:clamp(34px,5vw,76px);padding:48px 0}
+.purpose {gap:9px;color:var(--mut);font-size:.88rem;margin:18px 0 0}
+.btn.pri span:last-child {margin-left:10px}
+.panel {background:linear-gradient(145deg,#142c50,#0c192e);border:1px solid #334d72;border-radius:18px;padding:24px 28px 20px;box-shadow:0 20px 60px #01081745}
+.week {border-bottom:1px solid var(--line);margin-bottom:10px}
+.strip {display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.strip span {display:grid;gap:9px;text-align:center;padding:9px 0 12px;color:#c9dcf9;font:500 .84rem var(--fb);background:#213e67;border:1px solid #34517b;border-radius:8px}
+.strip span::after {content:"";height:9px;width:9px;background:var(--acc);border-radius:50%;margin:auto;border:2px solid transparent}
+.strip .miss {border:1px dashed var(--amb);background:#362e28;color:#ffcf8f}
+.strip .miss::after {background:transparent;border-color:var(--amb)}
+.caption {font-size:.84rem;color:#ffd69c;margin:10px 0 17px}
+.benefits {justify-content:center;gap:3vw;padding:15px 0;border-top:1px solid var(--line);font-size:.9rem;color:var(--mut);flex-wrap:wrap}
+.benefits span::before {content:"✓";color:var(--acc);margin-right:8px}
 section { padding: 34px 0; border-top: 1px solid var(--line); }
 h2 { font: 600 1.7rem/1.15 var(--fd); margin: 0 0 6px; } .sub { color: var(--mut); margin: 0 0 20px; max-width: 70ch; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 12px; }
 .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; } .tile b { display: block; font: 600 1.06rem var(--fd); margin-bottom: 4px; } .tile span { color: var(--mut); font-size: .9rem; }
-.steps { display: grid; grid-template-columns: 1fr; gap: 12px; counter-reset: s; } .steps div { counter-increment: s; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 14px 54px; position: relative; }
-.steps div::before { content: counter(s); position: absolute; left: 16px; top: 14px; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--acc); color: var(--acc); font: 600 .8rem/26px var(--fn); text-align: center; }
+.steps {counter-reset:s}
+.steps div {counter-increment:s;padding:8px 0 8px 39px;position:relative;font-size:.98rem}
+.steps span {color:#b9cae6;font-size:.91rem}
+.steps div::before {content:counter(s);position:absolute;left:0;top:10px;width:24px;border-radius:50%;border:1px solid #5275a4;color:var(--acc);font:600 .8rem/24px var(--fn);text-align:center}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; } .nums div { border-left: 3px solid var(--amb); padding: 2px 0 2px 14px; } .nums b { display: block; font: 600 2rem/1.1 var(--fn); } .nums span { color: var(--mut); font-size: .88rem; }
 .note { border: 1px solid var(--amb); border-left-width: 4px; border-radius: 10px; padding: 12px 16px; background: rgba(243,180,90,.07); color: var(--ink); max-width: 80ch; }
 .cite { font: .86rem/1.5 var(--fn); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; user-select: all; max-width: 80ch; }
@@ -39,20 +61,27 @@ footer { padding: 26px 0 40px; color: var(--mut); font-size: .88rem; border-top:
 </head>
 <body>
 <div class="wrap">
-<nav><a class="logo" href="index.html">RT<i>Gap</i></a><div class="seg" role="group"><button type="button" data-l="el">ΕΛ</button><button type="button" data-l="en">EN</button></div></nav>
+<nav><a class="logo" href="index.html"><svg width="34" height="34" viewBox="0 0 48 48" fill="none" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path stroke="#7fb2ff" d="M5 8C16 9 22 33 43 41"/><path stroke="#f3b45a" d="M5 8Q13 10 18 19V12Q25 17 29 27V19Q36 24 43 33"/></svg>RT<i>Gap</i></a><a class="source" href="https://github.com/konsvasilopoulos/RTGap" data-el="Κώδικας στο GitHub ↗" data-en="Source on GitHub ↗"></a><div class="seg" role="group" aria-label="Ελληνικά / English"><button type="button" data-l="el">ΕΛ</button><button type="button" data-l="en">EN</button></div></nav>
 <header class="hero">
   <div>
     <h1 data-el="Όταν η ακτινοθεραπεία <em>διακόπτεται</em>, τι κάνουμε;" data-en="When radiotherapy is <em>interrupted</em>, what next?"></h1>
-    <p class="lead" data-el="Το RTGap τοποθετεί κάθε μέθοδο αντιστάθμισης της οδηγίας του RCR στο πραγματικό ημερολόγιο, την αξιολογεί με το γραμμικό-τετραγωνικό μοντέλο και δείχνει τι κοστίζει στον όγκο και στους υγιείς ιστούς. Με την πηγή δίπλα σε κάθε βήμα." data-en="RTGap places every compensation method of the RCR guidance on the real calendar, evaluates it with the linear-quadratic model and shows what it costs the tumour and the normal tissues. With the source beside every step."></p>
-    <div class="cta"><a class="btn pri" href="index.html" data-el="Άνοιγμα της εφαρμογής" data-en="Open the app"></a><a class="btn" href="index.html#tour" data-el="Ξενάγηση" data-en="Take the tour"></a><a class="btn" href="https://github.com/konsvasilopoulos/RTGap" data-el="Κώδικας στο GitHub" data-en="Source on GitHub"></a></div>
-    <div class="chips"><span data-el="Δωρεάν · ανοιχτός κώδικας" data-en="Free · open source"></span><span data-el="Χωρίς λογαριασμό" data-en="No account"></span><span data-el="Λειτουργεί χωρίς σύνδεση" data-en="Runs offline"></span><span>Ελληνικά · English</span></div>
+    <p class="lead" data-el="Συγκρίνετε επιλογές αντιστάθμισης στο ημερολόγιο και δείτε πώς αλλάζει η EQD2 για τον όγκο και τους υγιείς ιστούς." data-en="Compare compensation schedules on the calendar and see how EQD2 changes for the tumour and healthy tissues."></p>
+    <div class="cta"><a class="btn pri" href="index.html"><span data-el="Άνοιγμα της εφαρμογής" data-en="Open the app"></span> <span aria-hidden="true">→</span></a><a class="btn" href="index.html#tour" data-el="Ξενάγηση" data-en="Take the tour"></a></div>
+    <p class="purpose"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M7 21h10"/></svg><span data-el="Για έρευνα και εκπαίδευση · Συνιστάται υπολογιστής" data-en="For research and education · Desktop recommended"></span></p>
+  </div>
+  <div class="panel">
+  <div class="week" aria-hidden="true">
+    <div class="strip"><span data-el="Δευ" data-en="Mon"></span><span data-el="Τρί" data-en="Tue"></span><span class="miss" data-el="Τετ" data-en="Wed"></span><span data-el="Πέμ" data-en="Thu"></span><span data-el="Παρ" data-en="Fri"></span></div>
+    <div class="caption" data-el="Παράδειγμα · Χαμένη συνεδρία την Τετάρτη" data-en="Example · Missed session on Wednesday"></div>
   </div>
   <div class="steps">
     <div><b data-el="Περιστατικό" data-en="Case"></b><br><span data-el="Επιλέξτε εντοπισμό όγκου και ελέγξτε την κατηγορία RCR." data-en="Choose the tumour site and review the RCR category."></span></div>
     <div><b data-el="Συνταγογράφηση" data-en="Prescription"></b><br><span data-el="Δώστε ημερομηνία έναρξης, αριθμό κλασμάτων και δόση ανά κλάσμα." data-en="Enter the start date, number of fractions and dose per fraction."></span></div>
     <div><b data-el="Διακοπή" data-en="Interruption"></b><br><span data-el="Σημειώστε τις χαμένες συνεδρίες και δείτε τις επιλογές αναπλήρωσης." data-en="Mark the missed sessions and review compensation options."></span></div>
   </div>
+  </div>
 </header>
+<div class="benefits"><span data-el="Δωρεάν και ανοιχτού κώδικα" data-en="Free and open source"></span><span data-el="Χωρίς λογαριασμό" data-en="No account required"></span><span data-el="Λειτουργία εκτός σύνδεσης" data-en="Works offline"></span></div>
 
 
 <section>
@@ -61,22 +90,22 @@ footer { padding: 26px 0 40px; color: var(--mut); font-size: .88rem; border-top:
   <div class="grid">
     <div class="tile"><b data-el="Σειρά αποφάσεων RCR" data-en="RCR decision order"></b><span data-el="Κατηγορίες 1–3 για 26 εντοπισμούς, έκδοση 2019 ή σχέδιο 5ης έκδοσης." data-en="Categories 1–3 for 26 tumour sites, 2019 edition or 5th edition draft."></span></div>
     <div class="tile"><b data-el="Πραγματικό ημερολόγιο" data-en="Real calendar"></b><span data-el="Σαββατοκύριακα, ελληνικές αργίες, βλάβες, χημειοθεραπεία, δύο κλάσματα την ημέρα." data-en="Weekends, Greek public holidays, downtime, chemotherapy days, twice-daily fractions."></span></div>
-    <div class="tile"><b data-el="Όλες οι επιλογές, με αιτιολόγηση" data-en="Every option, with reasons"></b><span data-el="Ό,τι αποκλείεται εμφανίζεται μαζί με τον κανόνα που το απέκλεισε. Σύγκριση δύο σχημάτων δίπλα-δίπλα." data-en="Excluded options stay visible with the rule that excluded them. Two schedules side by side."></span></div>
+    <div class="tile"><b data-el="Αιτιολόγηση επιλογών" data-en="Reasons for exclusions"></b><span data-el="Ό,τι αποκλείεται εμφανίζεται μαζί με τον κανόνα που το απέκλεισε. Σύγκριση δύο σχημάτων δίπλα-δίπλα." data-en="Excluded options stay visible with the rule that excluded them. Two schedules side by side."></span></div>
     <div class="tile"><b data-el="Όλο το ιστορικό" data-en="Whole treatment history"></b><span data-el="Πολλές διακοπές, αναπληρώσεις που ήδη έγιναν, αλλαγές πλάνου, λάθη δόσης (Joiner)." data-en="Several interruptions, catch-up fractions already given, plan changes, dose errors (Joiner)."></span></div>
     <div class="tile"><b data-el="Επίπεδα δόσης και βραχυθεραπεία" data-en="Dose levels and brachytherapy"></b><span data-el="SIB, διαδοχικό boost, κλάσματα HDR· LQ ή LQ-L για μεγάλα κλάσματα." data-en="SIB, sequential boost, HDR fractions; LQ or LQ-L for large fractions."></span></div>
     <div class="tile"><b data-el="Πόσο σίγουρο είναι;" data-en="How sure is it?"></b><span data-el="Σάρωση 81 συνδυασμών παραμέτρων, σενάρια επανέναρξης, έλεγχος με το χέρι." data-en="81-combination parameter sweep, resume-date scenarios, check-by-hand worksheet."></span></div>
     <div class="tile"><b data-el="Για όλο το τμήμα" data-en="For the whole department"></b><span data-el="Προτεραιοποίηση ασθενών σε βλάβη, έλεγχος πριν από την έναρξη, audit, εισαγωγή από CSV, πρωτόκολλο τμήματος." data-en="Patient priority in a machine outage, check before the start, audit, CSV import, department protocol."></span></div>
     <div class="tile"><b data-el="Έγγραφα έτοιμα" data-en="Documents ready"></b><span data-el="Αναφορά PDF σε ελληνικά ή αγγλικά και φύλλο θεραπείας για τους τεχνολόγους." data-en="PDF report in Greek or English and a treatment sheet for the radiographers."></span></div>
-    <div class="tile"><b data-el="Ιδιωτικό" data-en="Private"></b><span data-el="Ένα αρχείο, χωρίς διακομιστή: τίποτα δεν φεύγει από τη συσκευή. Εγκαθίσταται ως εφαρμογή." data-en="One file, no server: nothing leaves the device. Installs as an app."></span></div>
+    <div class="tile"><b data-el="Ιδιωτικό" data-en="Private"></b><span data-el="Οι υπολογισμοί γίνονται τοπικά στον υπολογιστή σας." data-en="Calculations run locally on your computer."></span></div>
   </div>
 </section>
 
 <section>
-  <h2 data-el="Επικύρωση" data-en="Validation"></h2>
+  <h2 data-el="Έλεγχοι λογισμικού" data-en="Software checks"></h2>
   <p class="sub" data-el="Η μηχανή υπολογισμού υπάρχει δύο φορές, σε Python και σε JavaScript, και ελέγχεται αυτόματα σε κάθε αλλαγή." data-en="The engine exists twice, in Python and in JavaScript, and is checked automatically on every change."></p>
   <div class="nums">
-    <div><b>81</b><span data-el="έλεγχοι της μηχανής Python" data-en="Python engine tests"></span></div>
-    <div><b>928</b><span data-el="τυχαία περιστατικά όπου οι δύο μηχανές συμφωνούν" data-en="randomised cases on which the two engines agree"></span></div>
+    <div><b>__PYTEST__</b><span data-el="έλεγχοι της μηχανής Python" data-en="Python engine tests"></span></div>
+    <div><b>__CASES__</b><span data-el="συνθετικές είσοδοι · __COMPARED__ συγκρίθηκαν, __REJECTED__ απορρίφθηκαν και από τις δύο μηχανές" data-en="synthetic inputs · __COMPARED__ compared, __REJECTED__ rejected by both engines"></span></div>
     <div><b>15/15</b><span data-el="τιμές αυτοελέγχου σε κάθε συσκευή" data-en="self-test values on every device"></span></div>
     <div><b>9/9</b><span data-el="σχήματα σε συμφωνία με το RadComp" data-en="schedules in agreement with RadComp"></span></div>
   </div>
@@ -102,6 +131,10 @@ footer { padding: 26px 0 40px; color: var(--mut); font-size: .88rem; border-top:
   var lang = 'en';
   try { var st = JSON.parse(localStorage.getItem('rtgap.state') || 'null'); lang = (st && st.lang) || localStorage.getItem('rtgap.wlang') || ((navigator.language || '').toLowerCase().indexOf('el') === 0 ? 'el' : 'en'); } catch (e) {}
   function set(l) {
+    if (l !== 'en' && l !== 'el') l = 'en';
+    document.querySelectorAll('a[href^="index.html"]').forEach(function (a) {
+      a.href = 'index.html?lang=' + l + a.hash;
+    });
     lang = l; document.documentElement.lang = l; try { localStorage.setItem('rtgap.wlang', l); } catch (e) {}
     document.querySelectorAll('[data-el]').forEach(function (n) { n.innerHTML = n.getAttribute('data-' + l); });
     document.querySelectorAll('[data-l]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-l') === l)); });

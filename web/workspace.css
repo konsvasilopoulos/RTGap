@@ -1,0 +1,165 @@
+@media screen{
+  body{background:var(--bg);font-size:15px}
+  .top{overflow:visible;z-index:12;position:relative}
+  .top-in,.grid,#deskbar{max-width:1600px;margin:auto;padding-inline:clamp(16px,2.4vw,40px)}
+  .top-in{grid-template-columns:auto minmax(168px,20vw) 1fr;gap:12px}
+  #hero{height:83px}
+  .topctl{gap:6px}
+  #more{position:relative;order:9}
+  #more summary{padding:7px 10px;border:1px solid #405277;border-radius:8px;font-size:14px;color:#e8f4ff;cursor:pointer}
+  #more>div{position:absolute;right:0;top:calc(100% + 10px);display:flex;flex-wrap:wrap;gap:10px;width:328px;background:var(--tank);padding:16px;border:1px solid #415173;border-radius:12px;box-shadow:0 12px 30px #040d2444}
+  #more #intro{padding:0;margin:0}
+  #more .intro-in,#more .intro-in .rowbtn{display:flex;flex-wrap:wrap;gap:8px;padding:0;border:0;background:transparent;box-shadow:none}
+  #more #intro button:not(.pri){color:var(--ink)}
+  #deskbar{display:flex;align-items:center;gap:16px;padding-block:12px}
+  #deskbar>span{font-size:13px;font-weight:550;color:var(--muted);margin-left:auto;order:2}
+  #deskbar .steps{position:static;background:none;box-shadow:none;border:0;padding:0;gap:16px}
+  #deskbar .steps button{font:550 14px var(--f-body);min-height:34px;gap:7px;padding:3px}
+  #deskbar .steps b{background:var(--accent-soft);color:var(--accent);padding:5px 7px;border-radius:20px}
+  #deskbar #cr-open{order:3;cursor:pointer;border:1px solid var(--line);border-radius:8px;font:600 14px var(--f-body);color:var(--accent);padding:8px 12px;background:var(--panel)}
+  #deskbar #cr-open:disabled{color:var(--muted);cursor:default}
+  #deskbar #cr-open:hover:enabled{background:var(--accent-soft)}
+  .grid{padding-top:0;grid-template-columns:minmax(0,29fr) minmax(0,39fr) minmax(0,32fr);align-items:start;gap:16px}
+  #inputs,#results{display:contents}
+  .setup,#impact,#review{display:grid;min-width:0;gap:12px;align-content:start}
+  #review{grid-column:1/-1;scroll-margin:12px}
+  #impact{scroll-margin:12px}
+  #impact>.schedule-impact,.grid:has(#inputs:hover,#inputs:focus-within) #impact .schedule-impact{position:static}
+  #impact .headline{font:650 19px/1.35 var(--f-body)}
+  #impact .decision{border-left-width:4px}
+  #impact .subline,#impact .small{font-family:var(--f-body);line-height:1.45}
+  #impact .review-jump{text-decoration:none;text-align:center;padding:11px}
+  .card{border-radius:13px;padding:16px;box-shadow:0 3px 8px #18345406}
+  .card>h2,.card>summary>h2{font:650 16px/1.3 var(--f-body);align-items:center}
+  #sec-3{border-top:3px solid var(--accent)}
+  #sec-3>.hint{font-size:14px}
+  #gapcal>.cal{grid-template-columns:42px repeat(7,minmax(0,1fr));gap:5px;margin:12px 0}
+  #gapcal .cal .hd,#gapcal .cal .wl{font:550 12px var(--f-body)}
+  #gapcal .cal .c{font:550 14px var(--f-body);height:33px;border-radius:7px}
+  #gapcal .cal .c.missed{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+  #gapcal .cal .c:hover{outline:2px solid var(--accent);outline-offset:1px}
+  #gapcal .intr{margin:8px 0;color:var(--bad)}
+  #gapcal .legend{margin:9px 0 14px}
+  #gapcal .cal{max-height:440px;overflow:auto;padding:3px}
+  #sec-1 .meta{gap:6px}
+  #sec-1 .pill{font-size:12px;white-space:normal}
+  #sec-2:not(:has(.phase))>div:nth-of-type(2)>.fields{grid-template-columns:.75fr 1.4fr 1fr;align-items:end;gap:6px}
+  .f input,.f select,.inp{font:500 14px var(--f-body);height:38px;min-width:0}
+  .fields{column-gap:8px}
+  #rx-total{color:var(--accent);background:var(--accent-soft);border-color:transparent;white-space:nowrap;font-weight:650}
+  .setup details.sub,#sec-3 details.sub{padding:8px;border:1px solid var(--line);margin:8px 0 0}
+  .setup details.sub>summary,#sec-3 details.sub>summary{font:550 13px/1.5 var(--f-body)}
+  .setup .fold-sum{font:13px/1.5 var(--f-body)}
+  .setup details.fold:not([open]){padding-block:12px}
+  #impact .schedule-impact h2{margin-bottom:14px}
+  #impact .schedule-impact dd{font:650 17px/1.35 var(--f-body)}
+  #impact .schedule-impact dl{gap:14px}
+  #impact .schedule-impact dl>div:only-child dd{font-size:24px;color:var(--accent)}
+  #week-profile{margin-top:16px;border-top:1px solid var(--line);padding-top:16px}
+  #week-profile b{font-size:14px}
+  #week-profile small{color:var(--muted);font-size:12px}
+  .weekly-bars{display:flex;gap:6px;overflow:auto;padding:6px 0}
+  .weekly-bars>div{display:grid;justify-items:center;align-content:end;gap:4px;flex:1;font-size:13px;min-width:34px}
+  .weekly-bars i{display:block;width:75%;max-width:37px;min-height:1px;border-radius:5px 5px 0 0;background:linear-gradient(180deg,var(--accent),#72adfc)}
+  #review .pane{min-width:0}
+  #review .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #review .tabs{position:sticky;top:0}
+  #review .cal{grid-template-columns:46px repeat(7,minmax(0,52px))}
+  #sec-3>.rowbtn{margin-bottom:0}
+  .setup .sw{flex-wrap:wrap}
+  #impact,#review,.setup{overflow-wrap:anywhere}
+  @media(max-width:1210px){
+    .grid,.top-in,#deskbar{padding-inline:14px;gap:10px}
+    .card{padding:12px}
+    #deskbar .steps{gap:7px}
+    .grid{grid-template-columns:minmax(0,30fr) minmax(0,38fr) minmax(0,32fr)}
+    #hero{height:88px}
+    .top-in{grid-template-columns:auto 180px 1fr}
+  }
+  @media(max-width:1040px){
+    .grid{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+    #impact{grid-column:1/-1}
+    #deskbar{flex-wrap:wrap}
+  }
+}
+@media print{#deskbar,#more,.review-jump,#week-profile{display:none!important}}
+@media screen{
+  #sec-2:not(:has(.phase))>div:nth-of-type(2)>.fields{grid-template-columns: minmax(88px,1fr) minmax(98px,1.35fr) minmax(86px,1fr)}
+  #sec-2 .f label{overflow-wrap:normal}
+  #impact .model-detail{border-top:1px solid var(--line);font-size:14px;padding-block:9px}
+  #impact .model-detail summary{cursor:pointer;font-weight:550}
+  #impact .model-detail .pill{white-space:normal;margin-top:3px}
+  #impact .model-detail p{margin:8px 0 0}
+  #impact [data-fold=why]{border-top:1px solid var(--line);padding-top:8px}
+  #impact [data-fold=why] summary{font-size:14px}
+  .setup .fold-sum{overflow-wrap:normal}
+  .grid:has(#vbar:not(:empty)) #impact>:not(#vbar,.error),.grid:has(#vbar:not(:empty)) #review,
+  body:has(#vbar:not(:empty)) #dock,body:has(#vbar:not(:empty)) #rx-total{display:none!important}
+  body.updating-case :is(#review,#impact,#dock,#rx-total){visibility:hidden}
+  body.updating-case #cr-open{pointer-events:none;opacity:.5}
+  #gapcal .cal .c.missed{font-weight:750}
+  #gapcal .cal .c.out{opacity:.68}
+  #gapcal .cal .c.closed{color:var(--ink)}
+  #deskbar:has(#cr-open:disabled) #cr-open{display:none}
+  #deskbar .steps button:hover{color:var(--accent)}
+  .topctl #ex{max-width:185px}
+}
+@media print{
+  body:has(#vbar:not(:empty)) #results{display:none!important}
+  body:has(#vbar:not(:empty))::before{content:"RTGap · Invalid input";font-size:24px}
+}
+@media screen{
+  #more #intro,#more .intro-in,#more .intro-in .rowbtn{min-width:0;width:100%;flex:auto}
+  #more #intro [data-act="about"]{display:none}
+  #more #intro .rowbtn{display:grid;grid-template-columns:1fr}
+  #more #intro .btn{width:100%}
+  #more #tool-picker{max-width:100%}
+  #sec-3:has(#calendar-action) .f{min-width:0}
+  #impact .review-jump{font-size:15px}
+  .setup .fields>.f,#impact .card{min-width:0}
+  .grid:has(#vbar:not(:empty)) #sec-3>.rowbtn{display:none}
+  #impact .card.schedule-impact dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #impact .card.schedule-impact dl:has(>div:only-child){grid-template-columns:1fr}
+  @media(max-height:820px){
+    #gapcal .cal .c{height:28px}
+    #gapcal .cal{row-gap:4px}
+    #hero{height:74px}
+    #deskbar{padding-block:8px}
+    #sec-3>.hint{font-size:13px;margin-bottom:6px}
+  }
+}
+@media screen{
+  #impact .cautions summary{color:var(--warn)}
+  .return-link{font-weight:550;font-size:14px;justify-self:start;text-decoration:none}
+  .return-link:hover{text-decoration:underline}
+}
+@media screen{
+  #choice,#report,#compare{scroll-margin:64px}
+  #choice{display:flex;align-items:center;justify-content:space-between;gap:14px;border-left:4px solid var(--accent)}
+  #choice.alternative{border-left-color:var(--warn)}
+  .choice-body{display:grid;gap:3px}
+  .choice-title{font-size:14px;font-weight:600;color:var(--muted);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .choice-title span,.compare-role,.row-marker{color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:3px 8px;display:inline-block;font-size:14px}
+  .alternative .choice-title span,.compare-role.neg{color:var(--ink);background:var(--warn-soft)}
+  .choice-body small,#day-diff small{font-size:14px;color:var(--muted)}
+  .choice-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:end;flex:none;max-width:48%}
+  .choice-actions .btn,#quick-example{font-size:14px;color:var(--accent);font-weight:550;padding:9px 12px}
+  #quick-example{margin-top:14px;background:var(--accent-soft);border-color:transparent;width:100%}
+  #quick-example:hover,.choice-actions .btn:hover{color:var(--accent-ink);background:var(--accent)}
+  #export-context,#day-diff{padding:14px 16px;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;margin-bottom:16px}
+  #export-context p{margin:4px 0 0;font-size:14px}
+  #day-diff table{margin:10px 0;font-size:15px}
+  #day-diff th,#day-diff td,#compare .cmptable th,#compare .cmptable td{text-align:left;font-size:14px;width:33.33%;white-space:normal;overflow-wrap:anywhere}
+  #day-diff summary{font-weight:600;cursor:pointer}
+  .cmptable .diff-value td:not(:first-child),.schedule-table .chosen-row{background:var(--accent-soft)}
+  .cmppick label{display:grid;grid-template-columns:auto minmax(0,1fr)}
+  .cmppick .compare-role{grid-column:2;justify-self:start}
+  .row-marker{margin-left:8px;background:var(--panel)}
+  .cmppick{margin-block:16px}
+  .schedule-table td,.schedule-table th,.schedule-table button{font-size:14px}
+  #impact .review-jump{display:block}
+  #different-choice{display:block;font-size:14px;color:var(--ink);background:var(--warn-soft);padding:10px 12px;border-left:3px solid var(--warn);text-underline-offset:3px}
+  #impact #scope-detail{margin:0;font-size:14px;color:var(--muted)}
+  #impact #scope-detail p{line-height:1.55}
+  #review .return-link{text-decoration:underline;text-underline-offset:3px}
+}

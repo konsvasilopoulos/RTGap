@@ -1,5 +1,7 @@
 # RTGap
 
+**1.12.0 · Clarity** · [Desktop comparison and release checks](docs/REFERENCE.md#clarity-desktop-comparison)
+
 **Compensation of unscheduled radiotherapy interruptions.** RTGap places every
 compensation method of the RCR guidance on the real treatment calendar,
 evaluates it with the linear-quadratic model, and shows what each one costs the
@@ -45,10 +47,11 @@ browser, it works offline).
 Live summary of every check: [validation page](https://konsvasilopoulos.github.io/RTGap/validation.html).
 
 
-- 75 Python tests reproduce published worked examples (Basic Clinical
-  Radiobiology ch. 9; RCR 2019 Appendix B).
-- The engine exists twice (Python and JavaScript); the two agree on 928
-  randomised cases, 6136 schedules.
+- The [test suite](tests) includes worked examples from Basic Clinical
+  Radiobiology ch. 9 and RCR 2019 Appendix B, plus synthetic regression tests.
+- The [cross-check summary](web/xval/summary.json) separates all inputs from
+  those accepted for numerical comparison. Both engines have to reject the
+  remaining inputs. Rejection reasons are not compared automatically.
 - Plain LQ results agree with RadComp on 9 schedules
   ([benchmark](validation/benchmark.md)).
 - The web app runs a self-test of 15 published values on every device.
@@ -62,7 +65,10 @@ check ([validation/](validation/README.md)).
 pip install -e .
 rtgap plan examples/hn_machine_breakdown.yaml --html report.html
 rtgap sites            # site library
-pytest                 # tests
+pytest                 # Python tests
+node --test web/xval/*.test.js validation/calendar_review/search.test.js
+python web/xval/gen_ref.py && node web/xval/xval.js
+python web/build.py
 ```
 
 The case and protocol file formats, the model and the command line are

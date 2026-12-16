@@ -29,7 +29,7 @@ import json
 from pathlib import Path
 
 from .gap import GapPlanner, Phase, Prescription
-from .rules import GUIDANCES, CaseRules, Constraints, load_library, oar_from_dict
+from .rules import GUIDANCES, CaseRules, Constraints, load_library, merge_tumour, oar_from_dict
 from .schedule import Fraction, parse_date, parse_weekdays
 from .tissues import Tissue
 from .validation import ValidationError, check_case_dict, check_planner
@@ -78,7 +78,20 @@ def prescription_from_dict(rx_cfg: dict) -> Prescription:
 
 def planner_from_dict(cfg: dict, protocol: dict | None = None) -> tuple[GapPlanner, list]:
     """Return the planner and a list of evaluated custom options."""
-    protocol = protocol or {}
+    try:
+        return _planner_from_dict(cfg, protocol or {})
+    except ValidationError:
+        raise
+    except ValueError as exc:
+        raise ValidationError([str(exc)]) from exc
+
+
+def _planner_from_dict(cfg: dict, protocol: dict) -> tuple[GapPlanner, list]:
+    scenarios = cfg.get("scenarios") or {}
+    if scenarios.get("outage_start") is not None:
+        parse_date(scenarios["outage_start"])
+    for value in scenarios.get("resume_dates") or []:
+        parse_date(value)
     library = load_library(protocol.get("sites"))
 
     site = None
@@ -89,12 +102,7 @@ def planner_from_dict(cfg: dict, protocol: dict | None = None) -> tuple[GapPlann
         site = library[sid]
 
     # tumour: site defaults, then case overrides
-    t_cfg = dict(site.tumour if site else {})
-    t_cfg.update(cfg.get("tumour") or {})
-    if "dprolif_eqd2_per_day" in (cfg.get("tumour") or {}):
-        t_cfg.pop("k_bed_per_day", None)
-    if "k_bed_per_day" in (cfg.get("tumour") or {}):
-        t_cfg.pop("dprolif_eqd2_per_day", None)
+    t_cfg = merge_tumour(site.tumour if site else {}, cfg.get("tumour") or {})
     model = cfg.get("model") or protocol.get("model") or "lq"
     if model not in ("lq", "lql"):
         raise ValidationError([f"unknown model {model!r}: use lq or lql"])
@@ -142,16 +150,30 @@ def planner_from_dict(cfg: dict, protocol: dict | None = None) -> tuple[GapPlann
 
     c_cfg = dict(protocol.get("constraints") or {})
     c_cfg.update(cfg.get("constraints") or cfg.get("options") or {})
-    constraints = Constraints.from_dict(c_cfg)
+    try:
+        constraints = Constraints.from_dict(c_cfg)
+    except ValueError as exc:
+        raise ValidationError([str(exc)]) from exc
 
     gap = cfg.get("gap", {}) or {}
     delivered = None
-    if gap.get("delivered"):
-        delivered = [Fraction(parse_date(f["date"]), int(f.get("slot", 0)), float(f["dose"]), int(f.get("phase", 0)))
-                     for f in gap["delivered"]]
-    resume = parse_date(gap["resume_date"]) if gap.get("resume_date") else None
+    if "delivered" in gap:
+        if not isinstance(gap["delivered"], list):
+            raise ValidationError(["gap.delivered must be an array of fractions"])
+        delivered = []
+        for f in gap["delivered"]:
+            if (not isinstance(f, dict) or "date" not in f
+                    or type(f.get("slot", 0)) is not int or type(f.get("phase", 0)) is not int
+                    or type(f.get("dose")) not in (int, float)):
+                raise ValidationError(["Invalid explicit fraction date, dose, slot or phase"])
+            try:
+                day = parse_date(f["date"])
+            except ValueError as exc:
+                raise ValidationError(["Invalid explicit delivery date"]) from exc
+            delivered.append(Fraction(day, f.get("slot", 0), float(f["dose"]), f.get("phase", 0)))
+    resume = parse_date(gap["resume_date"]) if gap.get("resume_date") is not None else None
     missed = {parse_date(d) for d in gap.get("missed_dates", []) or []}
-    if gap.get("outage_start"):
+    if gap.get("outage_start") is not None:
         if resume is None:
             raise ValidationError(["gap.outage_start needs gap.resume_date (or use 'scenarios' for unknown dates)."])
         missed |= outage_missed_dates(rx, parse_date(gap["outage_start"]), resume)
@@ -160,7 +182,17 @@ def planner_from_dict(cfg: dict, protocol: dict | None = None) -> tuple[GapPlann
             raise ValidationError([f"unknown gap cause {gap['cause']!r}"])
         rules = dataclasses.replace(rules, gap_cause=gap["cause"])
     extra = [parse_date(d) for d in gap.get("extra_delivered", []) or []]
-    errors = [(parse_date(e["date"]), int(e.get("slot", 0)), float(e["dose"])) for e in gap.get("dose_errors", []) or []]
+    errors = []
+    for e in gap.get("dose_errors", []) or []:
+        if not isinstance(e, dict) or type(e.get("dose")) not in (int, float):
+            raise ValidationError(["Invalid dose correction"])
+        slot = e.get("slot", 0)
+        if type(slot) is not int or slot not in (0, 1):
+            raise ValidationError(["Dose error slot must be 0 or 1"])
+        try:
+            errors.append((parse_date(e.get("date")), slot, float(e["dose"])))
+        except ValueError as exc:
+            raise ValidationError(["Invalid correction date"]) from exc
     pc = gap.get("plan_change")
     plan_change = (parse_date(pc["from"]), int(pc["n_fractions"]), float(pc["dose_per_fraction"])) if pc else None
     try:
@@ -177,10 +209,13 @@ def planner_from_dict(cfg: dict, protocol: dict | None = None) -> tuple[GapPlann
     planner.input_warnings = check_case_dict(cfg) + issues.warnings
     custom = []
     for co in cfg.get("custom_options", []) or []:
-        custom.append(planner.custom_option(
-            co.get("name", "Custom"),
-            [parse_date(d) for d in co.get("dates", [])],
-            [parse_date(d) for d in co.get("bid_dates", []) or []],
-            strategy=co.get("strategy", "match_tumour"), dose=co.get("dose"),
-        ))
+        try:
+            custom.append(planner.custom_option(
+                co.get("name", "Custom"),
+                [parse_date(d) for d in co.get("dates", [])],
+                [parse_date(d) for d in co.get("bid_dates", []) or []],
+                strategy=co.get("strategy", "match_tumour"), dose=co.get("dose"),
+            ))
+        except ValueError as exc:
+            raise ValidationError([str(exc)]) from exc
     return planner, custom

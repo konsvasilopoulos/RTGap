@@ -4,15 +4,18 @@
  * Cross-validated against the Python package (web/xval.mjs). */
 (function (root) {
   'use strict';
-  const VERSION = '1.11.1';
+  const VERSION = '1.12.0';
 
   // ------------------------------------------------------------------ dates
   const DAY = 86400000;
   const parseDate = (s) => {
-    if (typeof s === 'number') return s;
-    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s).trim());
-    if (!m) throw new Error('bad date: ' + s);
-    return Math.round(Date.UTC(+m[1], +m[2] - 1, +m[3]) / DAY);
+    // Date.UTC normalises 30 February to March. Check every calendar component instead.
+    const m = typeof s === 'string' && /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+    if (!m || s.length !== 10 || +m[1] < 1) throw ValidationError([{ code: 'e_date', p: { value:s } }]);
+    const d = new Date(0);
+    d.setUTCFullYear(+m[1], +m[2] - 1, +m[3]);
+    if (d.toISOString().slice(0, 10) !== s) throw ValidationError([{ code: 'e_date', p: { value:s } }]);
+    return d.getTime() / DAY;
   };
   const iso = (d) => new Date(d * DAY).toISOString().slice(0, 10);
   const weekday = (d) => (((d + 3) % 7) + 7) % 7;           // Mon = 0
@@ -119,8 +122,9 @@
     if (o.max != null && o.ideal == null) o.ideal = 0;
     return o;
   }
+  const MIN_BID_HOURS = 6; // RCR 2019 §5.2, p. 17
   const CONSTRAINT_DEFAULTS = {
-    allow_saturday: true, allow_sunday: true, allow_bid: true, bid_interval_h: 6, bid_max_dose: 2.2,
+    allow_saturday: true, allow_sunday: true, allow_bid: true, bid_interval_h: MIN_BID_HOURS, bid_max_dose: 2.2,
     allow_consecutive_bid: true, avoid_consecutive_bid: true, allow_dose_change: true, max_dose_per_fraction: null,
     allow_extra_fractions: true, max_extra_fractions: 15, max_fractions_per_week: null, chemo_dates: [], chemo_daily: false,
     dose_rounding: 0.01, max_weekly_increase_pct: null, max_tumour_deficit_pct: null, max_late_increase_pct: null,
@@ -131,6 +135,8 @@
       if (!(k in CONSTRAINT_DEFAULTS)) throw new Error('unknown constraint: ' + k);
       if (c[k] !== undefined) o[k] = c[k];
     }
+    const h = o.bid_interval_h;
+    if (!Number.isFinite(h) || h <= 0 || h >= 24) throw ValidationError([{ code: 'e_bid_hours' }]);
     o.chemo_dates = (o.chemo_dates || []).map(parseDate);
     return o;
   }
@@ -152,7 +158,7 @@
       if (vals.some((v) => v < 0)) throw new Error('dose per fraction cannot be negative');
       return { n, levels, name: p.name || '' };
     });
-    const rx = { start: parseDate(o.start), phases, weekdays: o.weekdays || [0, 1, 2, 3, 4], closed: new Set(o.closed || []), holidayNames: o.holidayNames || new Map() };
+    const rx = { start: Number.isInteger(o.start) ? o.start : parseDate(o.start), phases, weekdays: o.weekdays || [0, 1, 2, 3, 4], closed: new Set(o.closed || []), holidayNames: o.holidayNames || new Map() };
     rx.levelNames = [];
     for (const p of phases) for (const k of Object.keys(p.levels)) if (!rx.levelNames.includes(k)) rx.levelNames.push(k);
     rx.totalLevel = (lv) => phases.reduce((s, p) => s + p.n * (p.levels[lv] || 0), 0);
@@ -210,8 +216,18 @@
     p.s0 = 1;
     let pcFrom = null, pcAlloc = null, pcScale = 1;
     const HE = (code, pp) => { const e = new Error(code); e.code = code; e.p = pp || {}; return e; };
-    if (a.delivered) p.delivered = a.delivered.slice().sort(fxSort);
-    else {
+    if (a.delivered != null) {
+      if (!Array.isArray(a.delivered) || p.extraDates.length || p.planChange) throw HE('e_history_conflict');
+      p.delivered = a.delivered.slice().sort(fxSort);
+      const seen = new Set();
+      for (const f of p.delivered) {
+        const key = f.day + '/' + f.slot;
+        if (f.day < rx.start || p.missed.includes(f.day) || !Number.isFinite(f.dose) || f.dose <= 0 ||
+            !Number.isInteger(f.phase) || f.phase < 0 || f.phase >= nPh || ![0, 1].includes(f.slot) ||
+            seen.has(key) || (f.slot === 1 && !seen.has(f.day + '/0'))) throw HE('e_history_record');
+        seen.add(key);
+      }
+    } else {
       const ms = new Set(p.missed);
       const slots = p.planned.filter((f) => f.day < p.resume && !ms.has(f.day)).map((f) => ({ day: f.day, slot: 0 }));
       const have = new Set(slots.map((x) => x.day));
@@ -238,7 +254,11 @@
     }
     if (p.delivered.some((f) => f.day >= p.resume)) throw new Error('delivered fractions must be before the resume date');
     p.doseErrors = [];
+    const corrected = new Set();
     for (const e of errsIn) {
+      const key = e.day + '/' + e.slot;
+      if (corrected.has(key)) throw HE('e_duplicate_correction');
+      corrected.add(key);
       const i = p.delivered.findIndex((f) => f.day === e.day && f.slot === e.slot);
       if (i < 0) throw HE('e_err_none', { d: e.day });
       if (!(e.dose > 0)) throw HE('e_err_zero', { d: e.day });
@@ -509,10 +529,24 @@
   function rejectionReasons(p, o) {
     const c = p.c, r = p.rules, d = o.maxLevelDose, why = [];
     const R = (code, pp, refs) => why.push({ code, p: pp || {}, refs: refs || [] });
+    const history = new Set(p.delivered.map(f => f.day)), fixed = new Set(p.fixed.map(f => f.day));
+    const slots = new Set();
+    for (const f of o.newFx) {
+      const day = f.day, key = day + '/' + f.slot;
+      if (slots.has(key) || ![0, 1].includes(f.slot) || (f.slot === 1 && !slots.has(day + '/0')))
+        R('x_slot', { day });
+      slots.add(key);
+      if (f.slot !== 0) continue;
+      if (history.has(day)) R('x_delivered', { day });
+      else if (day < p.resume) R('x_before_resume', { day });
+      else if (fixed.has(day)) R('x_brachy', { day });
+      else if (p.unavailable.has(day)) R('x_unavailable', { day });
+    }
     if (o.nSat && !c.allow_saturday) R('x_sat');
     if (o.nSun && !c.allow_sunday) R('x_sun');
     if (o.nBid) {
       if (!c.allow_bid) R('x_bid');
+      if (c.bid_interval_h < MIN_BID_HOURS) R('x_bid_interval', { h: c.bid_interval_h }, ['RCR19']);
       if (d > c.bid_max_dose + 1e-9) R('x_bid_dose', { d, max: c.bid_max_dose }, ['RCR19']);
       if (c.chemo_dates.length) {
         const cs = new Set(c.chemo_dates);
@@ -523,7 +557,9 @@
       if (!c.allow_consecutive_bid && o.consecutiveBid) R('x_bid_consec');
     }
     if (Math.abs(o.scale - p.s0) > 1e-9 && !c.allow_dose_change) R('x_dose_change');
-    if (o.family === 'extra' && !c.allow_extra_fractions) R('x_extra');
+    const extra = o.nNew - p.remaining;
+    if (extra > 0 && !c.allow_extra_fractions) R('x_extra');
+    else if (extra > 0 && extra > c.max_extra_fractions) R('x_extra_cap', { extra, max:c.max_extra_fractions });
     if (c.max_dose_per_fraction != null && d > c.max_dose_per_fraction + 1e-9) R('x_max_d', { d, max: c.max_dose_per_fraction });
     if (c.max_fractions_per_week != null) {
       const weeks = {};
@@ -533,7 +569,7 @@
     }
     if (c.max_weekly_increase_pct != null && o.weeklyInc > c.max_weekly_increase_pct + 1e-9) R('x_weekly', { inc: o.weeklyInc, max: c.max_weekly_increase_pct });
     if (r.maxOTT != null && o.T > r.maxOTT) R('x_ott', { T: o.T, max: r.maxOTT }, ['RCR19']);
-    if (r.noDoseComp && o.family !== 'error' && (Math.abs(o.scale - p.s0) > 1e-9 || o.family === 'extra')) R('x_no_dose_comp', {}, ['RCR5d']);
+    if (r.noDoseComp && o.family !== 'error' && (Math.abs(o.scale - p.s0) > 1e-9 || extra > 0)) R('x_no_dose_comp', {}, ['RCR5d']);
     if (r.noAccel && o.family !== 'baseline') R('x_noaccel', {}, ['RCR19', 'RCR5d']);
     for (const t of o.oars.concat([o.tumour])) if (t.limit != null && t.eqd2 > t.limit + 1e-9) R('x_limit', { name: t.name, eqd2: t.eqd2, limit: t.limit });
     return why;
@@ -563,6 +599,10 @@
 
   function decide(p, opts) {
     opts = opts || options(p);
+    if (p.remaining === 0 && p.hasDoseError) {
+      return { status:'completed_deviation', head:{ code:'h_completed_deviation', p:{} }, recommended:null,
+        trace:[{ code:'t_err', p:doseErrorSummary(p), refs:['BCR'] }], feasible:[], rejected:[], candidates:[] };
+    }
     if (p.remaining === 0 || !opts.length) return { status: 'no_gap', head: { code: 'h_no_gap', p: {} }, recommended: null, trace: [], feasible: [], rejected: [], candidates: [] };
     for (const o of opts) {
       const have = new Set(o.warnings.map((x) => x.code));
@@ -642,9 +682,13 @@
     return done('clinical_decision', { code: 'h_clinical', p: {} }, null, tradeoff());
   }
 
+  function doseErrorSummary(p) {
+    return { n:p.doseErrors.length, dphys:p.doseErrors.reduce((sum,e) => sum + e.actual - e.intended, 0),
+      tname:p.rx.multilevel ? p.tumour.name : null, t:errorEffect(p,p.tumour),
+      lname:p.oars.length ? p.oars[0].name : null, l:p.oars.length ? errorEffect(p,p.oars[0]) : null };
+  }
   function decideError(p, opts, feasible, rejected, ideal, mx, TRC, done) {
-    const errs = p.doseErrors, dphys = errs.reduce((a2, e) => a2 + e.actual - e.intended, 0);
-    TRC('t_err', { n: errs.length, dphys, tname: p.rx.multilevel ? p.tumour.name : null, t: errorEffect(p, p.tumour), lname: p.oars.length ? p.oars[0].name : null, l: p.oars.length ? errorEffect(p, p.oars[0]) : null }, ['JOINER', 'BCR']);
+    TRC('t_err', doseErrorSummary(p), ['JOINER', 'BCR']);
     const errAll = opts.filter((o) => o.family === 'error');
     if (!joinerTarget(p)) { TRC('t_err_over', {}, ['JOINER']); return done('clinical_decision', { code: 'h_err_over', p: {} }, null, feasible.slice(0, 3)); }
     if (!errAll.length) { TRC('t_err_small', {}, ['JOINER']); return null; }
@@ -731,10 +775,11 @@
   function resumeScenarios(p, outageStart, dates) {
     const earlier = p.missed.filter((d) => d < outageStart), I0 = p._init;
     const extra = (I0.extra || []).filter((d) => d < outageStart), errors = (I0.errors || []).filter((e) => e.day < outageStart);
+    const delivered = I0.delivered == null ? null : I0.delivered.filter(f => f.day < outageStart);
     const pc = I0.planChange && I0.planChange.from <= outageStart ? I0.planChange : null;
     return dates.slice().sort((a, b) => a - b).map((r) => {
       const missed = p.planned.filter((f) => f.day >= outageStart && f.day < r).map((f) => f.day);
-      const q = variant(p, { missed: earlier.concat(missed), resume: r, delivered: null, extra, errors, planChange: pc });
+      const q = variant(p, { missed: earlier.concat(missed), resume: r, delivered, extra, errors, planChange: pc });
       const dec = decide(q);
       const base = q.remaining ? dec.feasible.concat(dec.rejected).find((o) => o.family === 'baseline') : null;
       return { resume: r, nMissed: missed.length, baseExt: base ? base.ext : 0, baseDelta: base ? base.tumour.delta : 0, status: dec.status, head: dec.head, option: dec.recommended };
@@ -840,9 +885,12 @@
   /** A schedule entered by the user: n fractions of d Gy from the resume date, optionally using
    *  Saturdays, Sundays and nBid twice-daily days (first non-consecutive treatment days). */
   function customSlots(p, n, sat, sun, nBid) {
-    nBid = Math.max(0, Math.min(nBid || 0, Math.floor(n / 2)));
+    if (nBid == null) nBid = 0;
+    if (!Number.isInteger(n) || n < 1 || !Number.isInteger(nBid) || nBid < 0 || 2 * nBid > n) return [];
     const days = daysFrom(p, p.resume, n - nBid, sat, sun), slots = days.map((d) => S(d));
     const bidDays = chooseBidDays(p, days.filter((d) => isRegular(p, d)), nBid);
+    // A request is exact. Never shrink it or silently substitute weekend BID.
+    if (days.length !== n - nBid || bidDays.length !== nBid) return [];
     return slots.concat(bidDays.map((d) => S(d, 1))).sort(fxSort);
   }
   const customOption = (p, slots, d) => evaluate(p, 'custom', 'custom', { base: 'custom' }, slots, d, 'custom');
@@ -896,16 +944,35 @@
       primary_level: c.primary_level, weekdays: parseWeekdays(c.treatment_weekdays), closed, holidayNames: names });
   }
   function ValidationError(errors) { const e = new Error('input errors'); e.errors = errors; e.validation = true; return e; }
+  function mergeTumour(base, override) {
+    const k = 'k_bed_per_day', dp = 'dprolif_eqd2_per_day';
+    if (k in override && dp in override) throw ValidationError([{ code:'e_dual_rate' }]);
+    const rate = k in override ? override[k] : override[dp];
+    if ((k in override || dp in override) && (!Number.isFinite(rate) || rate < 0))
+      throw ValidationError([{ code:'e_rate' }]);
+    const t = Object.assign({}, base, override);
+    if (dp in override) delete t[k];
+    if (k in override) delete t[dp];
+    return t;
+  }
   function plannerFromCase(cfg, protocol) {
     protocol = protocol || {};
     const lib = Object.assign({}, SITES);
-    for (const k of Object.keys(protocol.sites || {})) lib[k] = Object.assign({}, lib[k] || { name: k, category: null, tumour: { alpha_beta: 10 } }, protocol.sites[k]);
+    for (const [k, item] of Object.entries(protocol.sites || {})) {
+      const base = lib[k] || { name:k, category:null, tumour:{ alpha_beta:10 } };
+      lib[k] = Object.assign({}, base, item, { tumour:mergeTumour(base.tumour, item.tumour || {}) });
+    }
+    // Validate the unmodified external fields, including dates outside the automatic planner.
+    for (const co of cfg.custom_options || []) {
+      for (const d of [...(co.dates || []), ...(co.bid_dates || [])]) parseDate(d);
+    }
+    if (cfg.scenarios) {
+      if (cfg.scenarios.outage_start != null) parseDate(cfg.scenarios.outage_start);
+      for (const d of cfg.scenarios.resume_dates || []) parseDate(d);
+    }
     let site = null;
     if (cfg.site) { if (!lib[cfg.site]) throw ValidationError([{ code: 'e_site', p: { site: cfg.site } }]); site = lib[cfg.site]; }
-    const ct = cfg.tumour || {};
-    const t = Object.assign({}, site ? site.tumour : {}, ct);
-    if ('dprolif_eqd2_per_day' in ct) delete t.k_bed_per_day;
-    if ('k_bed_per_day' in ct) delete t.dprolif_eqd2_per_day;
+    const t = mergeTumour(site ? site.tumour : {}, cfg.tumour || {});
     const ab = +(t.alpha_beta == null ? 10 : t.alpha_beta);
     const model = cfg.model || protocol.model || 'lq';
     if (!['lq', 'lql'].includes(model)) throw ValidationError([{ code: 'e_generic', p: { msg: 'model ' + model } }]);
@@ -923,7 +990,7 @@
     const brachy = ((cfg.brachy || {}).fractions || []).map((f) => ({ day: parseDate(f.date), dose: +f.dose }));
     if (brachy.some((f) => !(f.dose > 0))) throw ValidationError([{ code: 'e_generic', p: { msg: 'brachytherapy dose' } }]);
     const rxCfg = brachy.length ? Object.assign({}, cfg.prescription, { closed_dates: (cfg.prescription.closed_dates || []).concat(brachy.map((f) => iso(f.day))) }) : cfg.prescription;
-    try { rx = rxFromCfg(rxCfg); } catch (e) { throw ValidationError([{ code: 'e_generic', p: { msg: e.message } }]); }
+    try { rx = rxFromCfg(rxCfg); } catch (e) { if (e.validation) throw e; throw ValidationError([{ code: 'e_generic', p: { msg: e.message } }]); }
     let rules = site ? siteRules(site, cfg.site, guidance, rx.n) : mkRules({ guidance });
     const over = Object.assign({}, cfg.rules || {});
     if ('category' in cfg && !('category' in over)) over.category = cfg.category;
@@ -940,22 +1007,34 @@
     }
     const c = mkConstraints(Object.assign({}, protocol.constraints || {}, cfg.constraints || cfg.options || {}));
     const gap = cfg.gap || {};
-    const resume = gap.resume_date ? parseDate(gap.resume_date) : null;
+    const resume = gap.resume_date != null ? parseDate(gap.resume_date) : null;
     const missed = new Set((gap.missed_dates || []).map(parseDate));
-    if (gap.outage_start) {
+    if (gap.outage_start != null) {
       if (resume == null) throw ValidationError([{ code: 'e_outage', p: {} }]);
       const os = parseDate(gap.outage_start);
       for (const f of rx.planned()) if (f.day >= os && f.day < resume) missed.add(f.day);
     }
     if (gap.cause) { if (!['machine', 'holiday', 'toxicity', 'patient', 'other'].includes(gap.cause)) throw ValidationError([{ code: 'e_generic', p: { msg: 'gap cause' } }]); rules = mkRules(Object.assign({}, rules, { gapCause: gap.cause })); }
-    const delivered = gap.delivered && gap.delivered.length ? gap.delivered.map((f) => ({ day: parseDate(f.date), slot: f.slot || 0, dose: +f.dose, phase: f.phase || 0 })) : null;
+    if ('delivered' in gap && !Array.isArray(gap.delivered)) throw ValidationError([{ code: 'e_history_record' }]);
+    const recordDay = f => {
+      try { return parseDate(f && f.date); }
+      catch (_) { throw ValidationError([{ code: 'e_history_record' }]); }
+    };
+    const delivered = gap.delivered ? gap.delivered.map((f) => ({
+      day: recordDay(f), slot: 'slot' in f ? f.slot : 0, dose: f.dose, phase: 'phase' in f ? f.phase : 0
+    })) : null;
     const extra = (gap.extra_delivered || []).map(parseDate);
-    const errors = (gap.dose_errors || []).map((e) => ({ day: parseDate(e.date), slot: e.slot || 0, dose: +e.dose }));
+    const errors = (gap.dose_errors || []).map(e => {
+      const day = recordDay(e);
+      if (('slot' in e && ![0, 1].includes(e.slot)) || !Number.isFinite(e.dose))
+        throw ValidationError([{ code: 'e_history_record' }]);
+      return { day, slot: e.slot || 0, dose: e.dose };
+    });
     const pc = gap.plan_change ? { from: parseDate(gap.plan_change.from), n: Math.round(+gap.plan_change.n_fractions), d: +gap.plan_change.dose_per_fraction } : null;
     let p;
     try {
       p = mkPlanner({ rx, tumour, oars, missed: [...missed], resume, delivered, unavailable: (gap.unavailable_dates || []).map(parseDate), c, rules, fixed: brachy, extra, errors, planChange: pc });
-    } catch (e) { throw ValidationError([e.code ? { code: e.code, p: e.p } : { code: 'e_generic', p: { msg: e.message } }]); }
+    } catch (e) { if (e.validation) throw e; throw ValidationError([e.code ? { code: e.code, p: e.p } : { code: 'e_generic', p: { msg: e.message } }]); }
     p.site = site; p.siteId = cfg.site || null;
     const iss = validate(p);
     if (iss.errors.length) throw ValidationError(iss.errors);
@@ -976,7 +1055,7 @@
     if (!p.missed.length && p.resume <= end && !(p.doseErrors.length || p.extraDates.length || p.planChange)) W('v_no_missed');
     for (const d of p.extraDates) if (d < rx.start) E('e_extra_before', { d });
     for (const e of p.doseErrors) if (e.actual > 2.5 * e.intended) W('v_err_large', { d: e.day, a: e.actual, i: e.intended });
-    if (p.remaining === 0) W('v_all_delivered');
+    if (p.remaining === 0 && !p.hasDoseError) W('v_all_delivered');
     for (const d of p.unavailable) if (d < p.resume && !rx.closed.has(d)) W('v_unavail_past', { d });
     for (const d of p.c.chemo_dates) if (d < start || d > end + (p.resume - start)) W('v_chemo_out', { d });
     for (const t of p.tumours) {
@@ -991,7 +1070,7 @@
       if (!(o.ab >= 0.5 && o.ab <= 15)) W('v_ab_oar', { name: o.name, ab: o.ab });
     }
     for (const f of p.fixed) if (f.day < rx.start) W('v_brachy_before', { d: f.day });
-    if (p.c.bid_interval_h < 6) W('v_bid_interval', { h: p.c.bid_interval_h });
+    if (p.c.bid_interval_h < MIN_BID_HOURS) W('v_bid_interval', { h: p.c.bid_interval_h });
     if (p.c.dose_rounding > 0.1) W('v_rounding', { v: p.c.dose_rounding });
     return { errors: err, warnings: warn };
   }
@@ -1022,8 +1101,8 @@
     (v && typeof v === 'object') ? '{' + Object.keys(v).sort().map((k) => JSON.stringify(k) + ':' + canonical(v[k])).join(',') + '}' : JSON.stringify(v === undefined ? null : v);
   const checksum = (obj) => sha256(canonical(obj));
 
-  const api = { VERSION, parseDate, iso, weekday, ymd, mkDate, orthodoxEaster, greekHolidays, holidayMap, bed, eqd2, eqd2FromBed, kFromDprolif, dprolifFromK,
-    mkTissue, tissueBed, tissueEqd2, hasTime, mkRules, mkConstraints, CONSTRAINT_DEFAULTS, CATEGORY_DEFAULTS, mkRx, mkPlanner, variant, options, decide, evaluate,
+  const api = { VERSION, mergeTumour, parseDate, iso, weekday, ymd, mkDate, orthodoxEaster, greekHolidays, holidayMap, bed, eqd2, eqd2FromBed, kFromDprolif, dprolifFromK,
+    mkTissue, tissueBed, tissueEqd2, hasTime, mkRules, mkConstraints, MIN_BID_HOURS, CONSTRAINT_DEFAULTS, CATEGORY_DEFAULTS, mkRx, mkPlanner, variant, options, decide, evaluate,
     solveScale, monteCarlo, MC_SD, patternAccelerated, patternSameEnd, patternStandard, sensitivity, candidateResumeDates, resumeScenarios, timeline, joiner, worksheet, selfTest, weeklyPeak, lcLoss, recoverable, customSlots, customOption, customTumourMatch, LC_LOSS_PER_DAY,
     plannerFromCase, setSites, get SITES() { return SITES; }, groupByDay, overallTime, isRegular, sha256, checksum, DEFAULT_GRID,
     allocatePhases, joinerTarget, errorEffect, interruptions, tissueBedNoTime, currentOutageStart, GUIDANCES, quadTerm, bedFraction, lqlDt, referenceFactor, tRatio };

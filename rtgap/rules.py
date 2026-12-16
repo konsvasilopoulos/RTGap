@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import copy
 import datetime as dt
+import math
 from dataclasses import dataclass, field, fields
 from importlib import resources
 from typing import Any
@@ -21,6 +22,7 @@ GUIDANCES = ("rcr2019", "rcr5_draft")
 # 4.4 h: subcutaneous fibrosis, CHART head & neck (Bentzen, Saunders & Dische, Radiother Oncol 1999;
 # 3.8 h telangiectasia, 4.9 h laryngeal oedema). Set repair_half_time_h: null to assume complete repair.
 DEFAULT_LATE_REPAIR_H = 4.4
+MIN_BID_HOURS = 6.0  # RCR 2019 §5.2, p. 17. Applies to proposed same-day fractions.
 
 
 @dataclass
@@ -59,7 +61,7 @@ class Constraints:
     allow_saturday: bool = True
     allow_sunday: bool = True
     allow_bid: bool = True
-    bid_interval_h: float = 6.0
+    bid_interval_h: float = MIN_BID_HOURS
     bid_max_dose: float = 2.2             # RCR: BID not recommended for d significantly > 2.2 Gy
     allow_consecutive_bid: bool = True    # False -> reject; True -> warn only
     avoid_consecutive_bid: bool = True    # pattern generation preference
@@ -77,6 +79,11 @@ class Constraints:
     # automatically. None (default) = never: every change of fraction size is a clinical decision.
     max_tumour_deficit_pct: float | None = None
     max_late_increase_pct: float | None = None
+
+    def __post_init__(self):
+        h = self.bid_interval_h
+        if isinstance(h, bool) or not isinstance(h, (float, int)) or not 0 < h < 24:
+            raise ValueError("bid_interval_h must be a number above zero and below 24 hours")
 
     @classmethod
     def from_dict(cls, d: dict | None) -> "Constraints":
@@ -146,6 +153,22 @@ def oar_from_dict(o: dict) -> Tissue:
     return t
 
 
+def merge_tumour(base: dict, override: dict) -> dict:
+    """A single explicit rate replaces the inherited rate, including an explicit zero."""
+    k, dp = "k_bed_per_day", "dprolif_eqd2_per_day"
+    if k in override and dp in override:
+        raise ValueError("Specify only one of k_bed_per_day and dprolif_eqd2_per_day")
+    out = dict(base)
+    if k in override or dp in override:
+        key = k if k in override else dp
+        rate = override[key]
+        if type(rate) not in (int, float) or not math.isfinite(rate) or rate < 0:
+            raise ValueError(f"{key} must be a finite non-negative number")
+        out.pop(dp if key == k else k, None)
+    out.update(override)
+    return out
+
+
 def _deep_merge(base: dict, over: dict) -> dict:
     out = copy.deepcopy(base)
     for k, v in (over or {}).items():
@@ -164,7 +187,10 @@ def load_library(overrides: dict | None = None) -> dict[str, SiteProfile]:
     late = raw.get("defaults", {}).get("late_oar", {"name": "Late (α/β 3)", "alpha_beta": 3})
     sites = raw["sites"]
     for sid, over in (overrides or {}).items():
-        sites[sid] = _deep_merge(sites.get(sid, {"name": sid, "category": None, "tumour": {"alpha_beta": 10}}), over)
+        default = sites.get(sid, {"name": sid, "category": None, "tumour": {"alpha_beta": 10}})
+        sites[sid] = _deep_merge(default, over)
+        if over and over.get("tumour") is not None:
+            sites[sid]["tumour"] = merge_tumour(default.get("tumour") or {}, over["tumour"])
     lib = {}
     for sid, s in sites.items():
         lib[sid] = SiteProfile(

@@ -25,7 +25,7 @@
     for (const id of Object.keys(p.sites || {})) {
       if (!RT.SITES[id]) { ignored.push('sites.' + id); continue; }
       const x = p.sites[id] || {}, o = {};
-      if (x.tumour && typeof x.tumour === 'object') o.tumour = x.tumour;
+      if (x.tumour && typeof x.tumour === 'object') o.tumour = RT.mergeTumour({}, x.tumour);
       if (Array.isArray(x.oars) && x.oars.length) o.oars = x.oars.filter((q) => q && q.name && isFinite(+q.alpha_beta));
       for (const k of SITE_RULE_KEYS) if (x[k] != null && isFinite(+x[k])) o[k] = +x[k];
       for (const k of Object.keys(x)) if (!['tumour', 'oars', 'notes', 'name', 'category', 'sources'].concat(SITE_RULE_KEYS).includes(k)) ignored.push('sites.' + id + '.' + k);
@@ -39,9 +39,8 @@
   const protoSite = (id) => (proto && proto.sites[id]) || null;
 
   // ------------------------------------------------------------------ state
-  function siteDefaults(id) {
-    const s = RT.SITES[id] || RT.SITES.generic, ov = protoSite(id), t = Object.assign({}, s.tumour || {}, ov && ov.tumour ? ov.tumour : {});
-    if (ov && ov.tumour) { if ('dprolif_eqd2_per_day' in ov.tumour) delete t.k_bed_per_day; if ('k_bed_per_day' in ov.tumour) delete t.dprolif_eqd2_per_day; }
+  function siteDefaults(id, useProtocol = true) {
+    const s = RT.SITES[id] || RT.SITES.generic, ov = useProtocol && protoSite(id), t = RT.mergeTumour(s.tumour || {}, (ov && ov.tumour) || {});
     return {
       tumour: { ab: t.alpha_beta == null ? 10 : +t.alpha_beta, mode: t.dprolif_eqd2_per_day != null ? 'dp' : 'k',
         rate: t.k_bed_per_day != null ? +t.k_bed_per_day : (t.dprolif_eqd2_per_day != null ? +t.dprolif_eqd2_per_day : 0), tk: t.kickoff_days == null ? null : +t.kickoff_days },
@@ -76,6 +75,10 @@
     return s;
   }
   const EXAMPLES = {
+    desk_gap: () => baseState({site:'hn_scc', n:35, d:2, start:'2026-01-05',
+      holidays:false, missed:['2026-02-13'], guidance:'rcr2019',
+      c:Object.assign({}, RT.CONSTRAINT_DEFAULTS, {allow_bid:true, bid_interval_h:6,
+        allow_saturday:true,allow_sunday:false,chemo_dates:[]})}),
     hn_sib: () => baseState({ site: 'hn_scc', multi: true, start: '2026-10-05', missed: ['2026-11-04', '2026-11-05', '2026-11-06'], resume: '2026-11-09', scen: true, cause: 'machine',
       oars: [{ name: 'Late (α/β 3)', ab: 3, ratio: 1, limit: null }, { name: 'Spinal cord', ab: 2, ratio: 0.65, limit: 50 }] }),
     hn_70: () => baseState({ site: 'hn_scc', n: 35, d: 2, start: '2026-10-05', missed: ['2026-11-04', '2026-11-05', '2026-11-06'],
@@ -92,8 +95,8 @@
       errors: [{ date: '2026-10-30', dose: 2.6 }], cause: 'machine', ui: { hist: true }, c: Object.assign(C0(), { allow_sunday: false }) }),
     palliative: () => baseState({ site: 'palliative', n: 10, d: 3, start: '2026-10-05', missed: ['2026-10-07', '2026-10-08', '2026-10-09'] }),
   };
-  const EX_NAMES = { el: { hn_sib: 'Κεφαλή-τράχηλος SIB 70/63/56, βλάβη με άγνωστη επισκευή', hn_hist: 'Κεφαλή-τράχηλος 70/35: δύο διακοπές και ένα λάθος δόσης', hn_70: 'Κεφαλή-τράχηλος 70/35, τμήμα μόνο καθημερινές', rectum: 'Ορθό 5 × 5 Gy, χάθηκε η Τετάρτη (βιβλίο, Παράδ. 5)', cervix: 'Τράχηλος μήτρας 45/25 + βραχυθεραπεία 4 × 7 Gy', nsclc: 'NSCLC 55/20, χωρίς Σαββατοκύριακα', prostate: 'Προστάτης 60/20', breast: 'Μαστός 40/15', palliative: 'Παρηγορική 30/10' },
-    en: { hn_sib: 'Head & neck SIB 70/63/56, outage with unknown repair date', hn_hist: 'Head & neck 70/35: two interruptions and a dose error', hn_70: 'Head & neck 70/35, weekdays-only department', rectum: 'Rectum 5 × 5 Gy, Wednesday missed (textbook Ex. 5)', cervix: 'Cervix 45/25 + brachytherapy 4 × 7 Gy', nsclc: 'NSCLC 55/20, no weekends', prostate: 'Prostate 60/20', breast: 'Breast 40/15', palliative: 'Palliative 30/10' } };
+  const EX_NAMES = { el: { desk_gap:'Ημερολόγιο · Χαμένη Παρασκευή', hn_sib: 'Κεφαλή-τράχηλος SIB 70/63/56, βλάβη με άγνωστη επισκευή', hn_hist: 'Κεφαλή-τράχηλος 70/35: δύο διακοπές και ένα λάθος δόσης', hn_70: 'Κεφαλή-τράχηλος 70/35, τμήμα μόνο καθημερινές', rectum: 'Ορθό 5 × 5 Gy, χάθηκε η Τετάρτη (βιβλίο, Παράδ. 5)', cervix: 'Τράχηλος μήτρας 45/25 + βραχυθεραπεία 4 × 7 Gy', nsclc: 'NSCLC 55/20, χωρίς Σαββατοκύριακα', prostate: 'Προστάτης 60/20', breast: 'Μαστός 40/15', palliative: 'Παρηγορική 30/10' },
+    en: { desk_gap:'Calendar · Missed Friday', hn_sib: 'Head & neck SIB 70/63/56, outage with unknown repair date', hn_hist: 'Head & neck 70/35: two interruptions and a dose error', hn_70: 'Head & neck 70/35, weekdays-only department', rectum: 'Rectum 5 × 5 Gy, Wednesday missed (textbook Ex. 5)', cervix: 'Cervix 45/25 + brachytherapy 4 × 7 Gy', nsclc: 'NSCLC 55/20, no weekends', prostate: 'Prostate 60/20', breast: 'Breast 40/15', palliative: 'Palliative 30/10' } };
 
   const parseRatio = (v) => { if (typeof v === 'number') return v; const parts = String(v == null ? '' : v).split('/').map((x) => num(x)).filter((x) => x != null); return parts.length > 1 ? parts : (parts.length ? parts[0] : 1); };
   const fixOar = (o) => { if (o.repair === undefined) o.repair = 4.4; if (o.bt == null) o.bt = 1; return o; };
@@ -102,10 +105,11 @@
     if (!proto) s.c.allow_bid = false;
     return s;
   };
+  let invalid = {}; // raw input that failed validation and was not applied to state
   let state = newCase();
   try { const raw = localStorage.getItem('rtgap.state'); if (raw) { const s = JSON.parse(raw); if (s && s.v === 3) { state = Object.assign(baseState(), s); state.oars.forEach(fixOar); if (!state.given) state.given = baseState().given; if (!state.brachy) state.brachy = { on: false, fx: [] }; if (!state.ui) state.ui = {}; if (!state.extra) state.extra = []; if (!state.errors) state.errors = []; if (!state.pc) state.pc = { on: false, from: '', n: null, d: null }; if (!state.guidance) state.guidance = proto ? proto.guidance : 'rcr2019'; if (!state.model) { state.model = 'lq'; state.lqlF = 2; } } } } catch (e) { /* storage unavailable */ }
-  let fromLink = false;
-  try { const mh = /[#&]c=([\w\-]+)/.exec(location.hash || ''); if (mh) { const lang0 = state.lang; state = fromCase(JSON.parse(b64dEarly(mh[1]))); state.lang = lang0; fromLink = true; history.replaceState(null, '', location.pathname + location.search); } } catch (e) { /* bad link: ignore */ }
+  let linkError = null;
+  try { const mh = /[#&]c=([\w\-]+)/.exec(location.hash || ''); if (mh) { const lang0 = state.lang; state = fromCase(JSON.parse(b64dEarly(mh[1]))); state.lang = lang0; history.replaceState(null, '', location.pathname + location.search); } } catch (e) { linkError = e; }
   // The landing page carries only the chosen UI language across navigation.
   const entryLang = location.search && new URLSearchParams(location.search).get('lang');
   if (entryLang === 'en' || entryLang === 'el') state.lang = entryLang;
@@ -162,22 +166,45 @@
     if (s.resume) out.gap.resume_date = s.resume;
     if (s.cause) out.gap.cause = s.cause;
     if (s.unavailable.length) out.gap.unavailable_dates = s.unavailable.slice().sort();
+    if (Array.isArray(s.delivered)) out.gap.delivered = s.delivered.map(f => ({ ...f }));
     if (s.extra && s.extra.length) out.gap.extra_delivered = s.extra.slice().sort();
-    const errs = (s.errors || []).filter((e) => e.date && e.dose != null).map((e) => ({ date: e.date, dose: e.dose }));
+    const errs = (s.errors || []).filter((e) => e.date && e.dose != null).map((e) => ({ date: e.date, dose: e.dose, ...(e.slot != null ? { slot: e.slot } : {}) }));
     if (errs.length) out.gap.dose_errors = errs.sort((a, b) => (a.date < b.date ? -1 : 1));
     if (s.pc && s.pc.on && s.pc.from && s.pc.n > 0 && s.pc.d > 0) out.gap.plan_change = { from: s.pc.from, n_fractions: s.pc.n, dose_per_fraction: s.pc.d };
     if (s.category !== 'auto') out.rules = { category: s.category === 'none' ? null : +s.category };
-    else { const ov = protoSite(s.site); if (ov) { const r = {}; for (const k of SITE_RULE_KEYS) if (ov[k] != null) r[k] = ov[k]; if (Object.keys(r).length) out.rules = r; } }
-    if (proto) out.audit = { protocol: proto.name || '–' };
+    else if (!s.caseRules) { const ov = protoSite(s.site); if (ov) { const r = {}; for (const k of SITE_RULE_KEYS) if (ov[k] != null) r[k] = ov[k]; if (Object.keys(r).length) out.rules = r; } }
+    if (s.caseRules && Object.keys(s.caseRules).length) out.rules = { ...out.rules, ...s.caseRules };
+    if (proto && !s.caseRules) out.audit = { protocol: proto.name || '–' };
     if (s.guidance === 'rcr5_draft') out.guidance = 'rcr5_draft';
     if (s.model === 'lql') { out.model = 'lql'; out.lql_dt_factor = s.lqlF > 0 ? s.lqlF : 2; }
     if (s.scen && s.missed.length) out.scenarios = { days: s.scenDays || 10 };
     return out;
   }
-  function fromCase(cfg) {
+  function fromCase(cfg, embedded = {}) {
     if (!cfg || !cfg.prescription) throw new Error('not a case');
+    // Validate before replacing the open case. Explicit [] means zero deliveries.
+    const imported = RT.plannerFromCase(cfg, embedded);
+    const hasProtocol = Object.keys(embedded).length > 0;
+    if (hasProtocol) {
+      // Flatten only the embedded case settings. Never install a protocol from a case file.
+      const site = (embedded.sites || {})[cfg.site] || {};
+      const rules = {};
+      for (const k of ['category', ...SITE_RULE_KEYS, 'no_acceleration']) if (k in site) rules[k] = site[k];
+      if ('category' in cfg) rules.category = cfg.category;
+      cfg = { ...cfg, rules: { ...rules, ...cfg.rules },
+        tumour: RT.mergeTumour(site.tumour || {}, cfg.tumour || {}),
+        oars: cfg.oars?.length ? cfg.oars : site.oars,
+        constraints: { ...embedded.constraints, ...(cfg.constraints || cfg.options) },
+        guidance: cfg.guidance || embedded.guidance,
+        model: cfg.model || embedded.model, lql_dt_factor: cfg.lql_dt_factor || embedded.lql_dt_factor };
+    }
     const rx = cfg.prescription, wd = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
     const s = baseState({ lang: state.lang, site: cfg.site && RT.SITES[cfg.site] ? cfg.site : 'generic', title: cfg.title || '' });
+    if (hasProtocol || (cfg.gap && cfg.gap.delivered)) {
+      // Do not overlay a local department's site defaults on an imported history.
+      Object.assign(s, siteDefaults(s.site, false));
+      s.caseRules = {};
+    }
     s.start = String(rx.start).slice(0, 10);
     s.holidays = !!rx.holidays; s.closed = (rx.closed_dates || []).map((d) => String(d).slice(0, 10));
     if (rx.treatment_weekdays) s.weekdays = rx.treatment_weekdays.map((v) => (typeof v === 'number' ? v : wd.indexOf(String(v).toLowerCase().slice(0, 3)))).filter((i) => i >= 0);
@@ -190,13 +217,21 @@
     if (cfg.oars && cfg.oars.length) s.oars = cfg.oars.map((o) => ({ name: o.name, ab: o.alpha_beta, ratio: Array.isArray(o.dose_ratio) ? o.dose_ratio.join('/') : (o.dose_ratio == null ? 1 : o.dose_ratio), limit: o.max_eqd2 == null ? null : o.max_eqd2, repair: ('repair_half_time_h' in o) ? o.repair_half_time_h : 4.4, bt: o.brachy_ratio == null ? 1 : o.brachy_ratio }));
     if (cfg.brachy && cfg.brachy.fractions && cfg.brachy.fractions.length) s.brachy = { on: true, fx: cfg.brachy.fractions.map((f) => ({ date: String(f.date).slice(0, 10), dose: f.dose })) };
     const g = cfg.gap || {};
-    s.missed = (g.missed_dates || []).map((d) => String(d).slice(0, 10)); s.resume = g.resume_date ? String(g.resume_date).slice(0, 10) : '';
+    s.missed = imported.missed.map(RT.iso); s.resume = g.resume_date ? String(g.resume_date).slice(0, 10) : '';
     s.cause = g.cause || '';
     s.unavailable = (g.unavailable_dates || []).map((d) => String(d).slice(0, 10));
     s.extra = (g.extra_delivered || []).map((d) => String(d).slice(0, 10));
-    s.errors = (g.dose_errors || []).map((e) => ({ date: String(e.date).slice(0, 10), dose: e.dose }));
+    s.errors = (g.dose_errors || []).map((e) => ({ date: String(e.date).slice(0, 10), dose: e.dose, ...(e.slot != null ? { slot: e.slot } : {}) }));
     if (g.plan_change) s.pc = { on: true, from: String(g.plan_change.from).slice(0, 10), n: g.plan_change.n_fractions, d: g.plan_change.dose_per_fraction };
-    if (g.outage_start && s.resume) { const os = RT.parseDate(g.outage_start), r = RT.parseDate(s.resume); for (let d = os; d < r; d++) if (RT.weekday(d) < 5 && !s.missed.includes(RT.iso(d))) s.missed.push(RT.iso(d)); }
+    // Keep the original dose, before applying any separate dose correction.
+    if (g.delivered) s.delivered = g.delivered.map(f => ({
+      date: RT.iso(RT.parseDate(f.date)), dose: f.dose, slot: f.slot ?? 0, phase: f.phase ?? 0
+    }));
+    if (cfg.rules) {
+      const explicit = {};
+      for (const k of [...SITE_RULE_KEYS, 'no_acceleration']) if (k in cfg.rules) explicit[k] = cfg.rules[k];
+      if (Object.keys(explicit).length) s.caseRules = explicit;
+    }
     const c = cfg.constraints || cfg.options || {};
     s.c = Object.assign({}, RT.CONSTRAINT_DEFAULTS, { chemo_dates: [] });     // a case file is self-contained
     s.guidance = cfg.guidance === 'rcr5_draft' ? 'rcr5_draft' : 'rcr2019';
@@ -205,8 +240,20 @@
     const cat = cfg.rules && 'category' in cfg.rules ? cfg.rules.category : ('category' in cfg ? cfg.category : undefined);
     if (cat !== undefined) s.category = cat == null ? 'none' : String(cat);
     const co = (cfg.custom_options || [])[0];
+    if (co && Array.isArray(co.dates) && !co.dates.length)
+      throw { validation: true, errors: [{ code: 'e_given_count' }] };
     if (co && co.dates && co.dates.length && (co.dose || co.strategy === 'match_tumour')) s.given = { on: true, n: co.dates.length + (co.bid_dates || []).length, autoDose: co.strategy === 'match_tumour', d: co.dose || null, sat: false, sun: false, bid: 0, dates: co.dates.map((d) => String(d).slice(0, 10)), bidDates: (co.bid_dates || []).map((d) => String(d).slice(0, 10)) };
     if (cfg.scenarios) { s.scen = true; s.scenDays = cfg.scenarios.days || 10; }
+    if (s.delivered || hasProtocol) {
+      // Refuse a lossy conversion, e.g. unsupported tumour parameters or rule overrides.
+      const supported = ['category', ...SITE_RULE_KEYS, 'no_acceleration'];
+      const projected = RT.plannerFromCase(toCase(s));
+      const signature = p => JSON.stringify([p.delivered, p.doseErrors, p.resume, p.remaining,
+        p.planned, p.missed, p.rules, p.tumours, p.oars, p.fixed]);
+      if (Object.keys(cfg.rules || {}).some(k => !supported.includes(k)) ||
+          signature(imported) !== signature(projected))
+        throw { validation: true, errors: [{ code: 'e_history_loss' }] };
+    }
     return s;
   }
 
@@ -217,20 +264,45 @@
     try {
       if (!state.start) throw { validation: true, errors: [{ code: 'e_generic', p: { msg: 'start date' } }] };
       m.p = RT.plannerFromCase(cfg, {});
-      let opts = RT.options(m.p); m.given = null;
+      m.given = null;
+      const fail = code => { throw { validation: true, errors: [{ code }] }; };
+      if (state.c.allow_bid && invalid['c.bid_interval_h']) fail('e_bid_hours');
+      // Block output while a refused value is still visible, even if state holds the previous value.
+      if (invalid.start || invalid.resume || (state.pc.on && invalid['pc.from']) ||
+          state.errors.some((e,i) => !e.date || invalid['errors.' + i + '.date']) ||
+          (state.brachy.on && state.brachy.fx.some((f,i) => !f.date || invalid['brachy.fx.' + i + '.date'])))
+        fail('e_incomplete_date');
+      if (state.errors.some((e,i) => e.dose == null || invalid['errors.' + i + '.dose'])) fail('e_history_record');
+      if (invalid['tumour.rate']) fail('e_rate');
+      let opts = RT.options(m.p);
       const gv = state.given;
-      if (gv && gv.on && m.p.remaining && (gv.autoDose || gv.d > 0) && (gv.dates || gv.n > 0)) {
-        const slots = gv.dates ? gv.dates.map((d) => ({ day: RT.parseDate(d), slot: 0 })).concat((gv.bidDates || []).map((d) => ({ day: RT.parseDate(d), slot: 1 }))) : RT.customSlots(m.p, Math.round(gv.n), gv.sat, gv.sun, Math.round(gv.bid || 0));
-        if (slots.length && (!gv.autoDose || gv.dates || slots.length === gv.n)) {
-          m.given = gv.autoDose ? RT.customTumourMatch(m.p, slots) : RT.customOption(m.p, slots, gv.d);
+      if (gv && gv.on && m.p.remaining) {
+        if (!gv.autoDose && (invalid['given.d'] || !(gv.d > 0))) fail('e_given_dose');
+        let slots;
+        if (gv.dates) {
+          const one = new Set(gv.dates), two = new Set(gv.bidDates || []);
+          if (!one.size || one.size !== gv.dates.length || two.size !== (gv.bidDates || []).length ||
+              [...two].some(d => !one.has(d))) fail('e_given_count');
+          slots = [...one].map(d => ({ day: RT.parseDate(d), slot: 0 }))
+            .concat([...two].map(d => ({ day: RT.parseDate(d), slot: 1 })));
+        } else {
+          if (invalid['given.n'] || invalid['given.bid']) fail('e_given_count');
+          slots = RT.customSlots(m.p, gv.n, gv.sat, gv.sun, gv.bid ?? 0);
+          if (!slots.length || slots.length !== gv.n || slots.filter(x => x.slot).length !== (gv.bid ?? 0))
+            fail('e_given_count');
         }
-        if (m.given) { opts = opts.concat([m.given]); gv._dates = slots.filter((x) => !x.slot).map((x) => RT.iso(x.day)); gv._bid = slots.filter((x) => x.slot).map((x) => RT.iso(x.day)); m.cfg = toCase(state); }
+        m.given = gv.autoDose ? RT.customTumourMatch(m.p, slots) : RT.customOption(m.p, slots, gv.d);
+        if (!m.given) fail('e_given_match');
+        opts = opts.concat([m.given]);
+        gv._dates = slots.filter(x => !x.slot).map(x => RT.iso(x.day));
+        gv._bid = slots.filter(x => x.slot).map(x => RT.iso(x.day));
+        m.cfg = toCase(state);
       }
       m.dec = RT.decide(m.p, opts);
       m.rec0 = RT.recoverable(m.p, m.dec, 0.5); m.rec5 = RT.recoverable(m.p, m.dec, 5);
       m.sens = m.p.remaining ? RT.sensitivity(m.p, m.dec) : null;
       m.scen = null;
-      if (cfg.scenarios && m.p.missed.length) {
+      if (cfg.scenarios && m.p.missed.length && m.p.remaining) {
         const os = RT.currentOutageStart(m.p);
         m.outage = os; m.scen = RT.resumeScenarios(m.p, os, RT.candidateResumeDates(m.p, os, cfg.scenarios.days));
       }
@@ -256,7 +328,6 @@
   const helpEntry = (k) => tr.help(k) || (tr.t('gloss') || {})[k] || null;
   const hbtn = (k) => { const h = helpEntry(k); return h ? `<button type="button" class="help" data-gl="${k}" aria-label="${esc(tr.vm('help') + ': ' + h[0])}">?</button>` : ''; };
   const flab = (label, id, k) => `<span class="fl"><label for="${id}">${esc(label)}</label>${hbtn(k)}</span>`;
-  let invalid = {}; // bind -> raw text of a value that was refused (not applied to the state)
   const fld = (label, bind, val, attrs) => { const id = fid(bind), raw = bind in invalid ? invalid[bind].raw : val; return `<div class="f">${flab(label, id, hkey(bind))}<input data-bind="${bind}" id="${id}" value="${esc(raw == null ? '' : raw)}" ${attrs || 'type="number" step="any" inputmode="decimal"'}></div>`; };
   const sel = (label, bind, opts, extra, style) => { const id = fid(bind); return `<div class="f"${style ? ` style="${style}"` : ''}>${flab(label, id, hkey(bind))}<select data-bind="${bind}" id="${id}" ${extra || ''}>${opts}</select></div>`; };
   const chk = (label, bind, val, extra) => `<div class="chkw"><label class="chk"><input type="checkbox" data-bind="${bind}" id="${fid(bind)}" ${val ? 'checked' : ''}><span>${esc(label)}${extra || ''}</span></label>${hbtn(hkey(bind))}</div>`;
@@ -281,7 +352,7 @@
     'oars.*.bt': { req: 1, min: 0, max: 5, hi: 1.5 },
     'oars.*.repair': { gt: 0, max: 48, lo: 0.25, hi: 8, u: 'h' },
     'oars.*.limit': { gt: 0, max: 300, hi: 150, u: 'gy' },
-    'c.bid_interval_h': { req: 1, min: 1, max: 24, lo6: 1, u: 'h' },
+    'c.bid_interval_h': { req: 1, gt: 0, fn: v => v >= 24 ? VE('bid24') : null, lo6: 1, u: 'h' },
     'c.bid_max_dose': { req: 1, gt: 0, max: 10, lo: 1, hi: 3, u: 'gy' },
     'c.max_dose_per_fraction': { gt: 0, max: 30, lo: 1, u: 'gy' },
     'c.max_fractions_per_week': { int: 1, min: 1, max: 21, lo: 5, hi: 12 },
@@ -289,8 +360,8 @@
     'c.max_weekly_increase_pct': { min: 0, max: 500, hi: 50, u: 'pct' },
     'c.max_tumour_deficit_pct': { min: 0, max: 100, hi: 10, u: 'pct' },
     'c.max_late_increase_pct': { min: 0, max: 100, hi: 10, u: 'pct' },
-    'given.n': { int: 1, min: 1, max: 100 },
-    'given.d': { gt: 0, max: 30, lo: 1, hi: 25, u: 'gy' },
+    'given.n': { req: 1, int: 1, min: 1, max: 100 },
+    'given.d': { req: 1, gt: 0, max: 30, lo: 1, hi: 25, u: 'gy' },
     'given.bid': { int: 1, min: 0, max: 100, fn: (v) => (state.given.n != null && v > state.given.n ? VW('bid_n') : null) },
     start: { req: 1, date: 1 }, resume: { date: 1, after: 1 }, 'pc.from': { date: 1, after: 1 },
     'errors.*.date': { req: 1, date: 1, after: 1 }, 'brachy.fx.*.date': { req: 1, date: 1 },
@@ -301,6 +372,7 @@
     raw = raw == null ? '' : String(raw).trim();
     if (raw === '') return r.req ? VE('req') : null;
     if (r.date) {
+      try { RT.parseDate(raw); } catch (_) { return VE('invalidDate'); }
       const m = /^(\d{4,})-\d\d-\d\d$/.exec(raw); if (!m || +m[1] < 2000 || +m[1] > 2100) return VE('year');
       if (r.after && /^\d{4}-\d\d-\d\d$/.test(state.start || '') && b !== 'start' && raw < state.start) return VE('before_start', { a: tr.date(RT.parseDate(state.start)) });
       return null;
@@ -319,7 +391,7 @@
     if (r.min != null && v < r.min) return VE('min', { a: r.min, u });
     if (r.max != null && v > r.max) return VE('max', { a: r.max, u });
     if (r.fn) { const x = r.fn(v); if (x) return x; }
-    if (r.lo6 && v < 6) return VW('bid6');
+    if (r.lo6 && v < RT.MIN_BID_HOURS) return VW('bid6');
     if (r.lo != null && r.hi != null && (v < r.lo || v > r.hi)) return VW('typ', { a: r.lo, b: r.hi, u });
     if (r.hi != null && v > r.hi) return VW('hi', { b: r.hi, u });
     if (r.lo != null && v < r.lo) return VW('lo', { a: r.lo, u });
@@ -358,6 +430,11 @@
   }
   function renderVBar() { const el = $('#vbar'), h = vbarInner(); if (el && el.innerHTML !== h) el.innerHTML = h; } // unchanged → keep the nodes, so a click on them still lands
 
+  function dayLabel(k) {
+    if(k==='delivered' && !state.delivered)
+      return state.lang==='el'?'θεωρείται χορηγημένη':'assumed delivered';
+    return tr.t('lg_' + k);
+  }
   function calendarHtml(p, opt, interactive) {
     const s = state, first0 = Math.min(p.rx.start, p.missed.length ? p.missed[0] : p.rx.start);
     let last0 = p.plannedEnd;
@@ -367,7 +444,7 @@
     let first = first0 - RT.weekday(first0);
     if (!interactive && opt) { const fe = (p.missed.length ? p.missed[0] : p.resume); const f2 = fe - RT.weekday(fe) - 7; if (f2 > first) first = f2; }
     const last = last0 + (6 - RT.weekday(last0));
-    const delivered = new Set(p.delivered.map((f) => f.day)), missed = new Set(p.missed), planned = new Set(p.planned.map((f) => f.day));
+    const delivered = new Set(interactive && planningOnly(p) ? [] : p.delivered.map((f) => f.day)), missed = new Set(p.missed), planned = new Set(p.planned.map((f) => f.day));
     const nDel = new Map(); for (const f of p.delivered) nDel.set(f.day, (nDel.get(f.day) || 0) + 1);
     const errMap = new Map(p.doseErrors.map((e) => [e.day, e])), xtra = new Set(p.extraDates);
     const bt = new Map(p.fixed.map((f) => [f.day, f.dose]));
@@ -394,7 +471,7 @@
         if (nw.has(d)) { const n = nw.get(d).length; cls.push(n > 1 ? 'bid' : 'new'); if (n > 1) txt += '<small>×2</small>'; }
         if (d === p.plannedEnd) cls.push('endmark');
         if (d < p.rx.start) cls.push('out');
-        const words = cls.filter((k) => ({ delivered: 1, missed: 1, planned: 1, closed: 1, unavail: 1, chemo: 1 })[k] && !(k === 'planned' && cls.includes('missed'))).map((k) => tr.t('lg_' + (k === 'closed' ? 'holiday' : k))).join(', ');
+        const words = cls.filter((k) => ({ delivered: 1, missed: 1, planned: 1, closed: 1, unavail: 1, chemo: 1 })[k] && !(k === 'planned' && cls.includes('missed'))).map((k) => dayLabel(k === 'closed' ? 'holiday' : k)).join(', ');
         const lab = title + (words ? ' · ' + words : '');
         h += interactive ? `<button type="button" class="${cls.join(' ')}" data-day="${RT.iso(d)}" title="${esc(title)}" aria-label="${esc(lab)}" aria-pressed="${cls.includes('missed')}">${txt}</button>` : `<div class="${cls.join(' ')}" title="${esc(title)}">${txt}</div>`;
       }
@@ -404,7 +481,7 @@
   const legend = (keys) => '<div class="legend">' + keys.map((k) => {
     const st = { delivered: 'background:#33415f', missed: 'border:2px solid var(--bad)', planned: 'background:var(--accent-soft)', new: 'background:var(--accent)', bid: 'background:#0d3a99',
       holiday: 'background:repeating-linear-gradient(45deg,var(--panel),var(--panel) 3px,var(--line) 3px,var(--line) 5px)', bt: 'background:var(--bt)', unavail: 'border:2px dashed var(--warn)', chemo: 'background:var(--warn);border-radius:50%', end: 'box-shadow:0 0 0 2px var(--ink)', extra: 'background:#5a3fa0', err: 'box-shadow:inset 0 0 0 2px var(--warn)' }[k];
-    return `<span><i style="${st}"></i>${esc(tr.t('lg_' + k))}</span>`; }).join('') + '</div>';
+    return `<span><i style="${st}"></i>${esc(dayLabel(k))}</span>`; }).join('') + '</div>';
 
   // ------------------------------------------------------------------ inputs
   const fold = (k) => (state.ui && state.ui[k]) ? 'open' : '';
@@ -418,7 +495,7 @@
   }
   function deptSum() {
     const c = state.c, L = tr.t, y = (b) => (b ? '✓' : '✗');
-    let s = (proto ? (proto.name || L('proto_unnamed')) + (constraintsDiff(c, C0()).length || state.guidance !== proto.guidance ? ' *' : '') + ' · ' : '') + (state.guidance === 'rcr5_draft' ? L('guid_short5') : 'RCR 2019') + ' · ' + tr.wd2[5] + ' ' + y(c.allow_saturday) + ' · ' + tr.wd2[6] + ' ' + y(c.allow_sunday) + ' · BID ' + y(c.allow_bid) + ' · ' + L('sum_dose') + ' ' + y(c.allow_dose_change);
+    let s = (proto ? (proto.name || L('proto_unnamed')) + (constraintsDiff(c, C0()).length || state.guidance !== proto.guidance ? ' *' : '') + ' · ' : '') + (state.guidance === 'rcr5_draft' ? L('guid_short5') : 'RCR 2019') + ' · ' + tr.wd2[5] + ' ' + y(c.allow_saturday) + ' · ' + tr.wd2[6] + ' ' + y(c.allow_sunday) + ' · BID ' + y(c.allow_bid && !invalid['c.bid_interval_h'] && c.bid_interval_h >= RT.MIN_BID_HOURS) + ' · ' + L('sum_dose') + ' ' + y(c.allow_dose_change);
     s += ' · ' + (c.max_tumour_deficit_pct != null && c.max_late_increase_pct != null ? L('sum_tol') + ' ' + c.max_tumour_deficit_pct + '%\u00a0/\u00a0' + c.max_late_increase_pct + '%' : L('sum_notol'));
     return s;
   }
@@ -486,9 +563,8 @@
   }
   function givenSum() {
     const g = state.given; if (!g || !g.on) return tr.t('sum_none');
-    if (g.autoDose) return model && model.given ? model.given.nNew + ' × ' + model.given.d.toLocaleString(tr.lang, { maximumFractionDigits: 6 }) + ' Gy' : tr.t('given_no_solution');
-    if (g.dates) return (g.dates.length + (g.bidDates || []).length) + ' × ' + g.d + ' Gy';
-    return (g.n || '?') + ' × ' + (g.d || '?') + ' Gy';
+    const o = model && model.given;
+    return o ? o.nNew + ' × ' + o.d.toLocaleString(tr.lang, { maximumFractionDigits: 6 }) + ' Gy' : tr.t('given_no_solution');
   }
   function renderInputs() {
     const s = state, L = tr.t, site = RT.SITES[s.site] || {}, el = $('#inputs');
@@ -520,7 +596,7 @@
     const c = s.c;
     el.innerHTML = `
     <nav class="steps" aria-label="${esc(L('nav_label'))}">${L('nav').map((x, i) => `<button type="button" data-act="nav" data-i="${i + 1}"><b>${i + 1}</b>${esc(x)}</button>`).join('')}</nav>
-    <div class="card" tabindex="-1" id="sec-1"><h2><span class="step">1</span>${esc(L('case_step'))}</h2>
+<div class="setup">    <div class="card" tabindex="-1" id="sec-1"><h2><span class="step">1</span>${esc(L('case_step'))}</h2>
       ${sel(L('s_site'), 'site', og('RCR ' + L('cat') + ' 1', groups[1]) + og('RCR ' + L('cat') + ' 2', groups[2]) + og('RCR ' + L('cat') + ' 3', groups[3]) + og('—', groups.x), 'data-struct="1"')}
       <div class="meta" id="site-meta">${catPill}${allow}${ott}${noacc}</div>
       <details class="sub" data-fold="siteRules" ${fold('siteRules')}><summary>${esc(L('site_rules'))}${s.category !== 'auto' ? ' · ' + esc(L('edited')) : ''}</summary>
@@ -542,27 +618,18 @@
       ${s.brachy.on ? `<p class="hint" style="margin-top:6px">${esc(L('brachy_hint'))}</p>${s.brachy.fx.map((f, i) => `<div class="lvl">${fld(L('bt_date'), `brachy.fx.${i}.date`, f.date, 'type="date"')}${fld(L('bt_dose'), `brachy.fx.${i}.dose`, f.dose)}<button type="button" class="btn x" data-act="rm-bt" data-i="${i}" aria-label="${esc(L('remove'))}">✕</button></div>`).join('')}<div class="rowbtn" style="margin-top:6px"><button type="button" class="btn sm" data-act="add-bt">+ ${esc(L('add_bt'))}</button></div>` : ''}
       </details>
     </details>
-    <div class="card" tabindex="-1" id="sec-3"><h2><span class="step">3</span>${esc(L('s_gap'))}</h2><p class="hint"><span id="gap-instruction">${esc(L(s.mark === 'missed' ? 'gap_hint' : 'event_hint'))}</span>${hbtn('mark')}</p>
-      <label class="f"><span>${esc(L('calendar_action'))}</span><select id="calendar-action">
-        <option value="missed" ${s.mark === 'missed' ? 'selected' : ''}>${esc(L('m_missed'))}</option>
-        <optgroup label="${esc(L('other_events'))}">${['unavail', 'closed', 'extra', 'err', 'chemo'].map((m) => `<option value="${m}" ${s.mark === m ? 'selected' : ''}>${esc(L('m_' + m))}</option>`).join('')}</optgroup>
-      </select></label>
-      <div id="gapcal"></div>
-      <div class="fields">${fld(L('resume'), 'resume', s.resume, 'type="date"')}
-        ${sel(L('cause'), 'cause', ['', 'machine', 'holiday', 'toxicity', 'patient', 'other'].map((v) => `<option value="${v}" ${s.cause === v ? 'selected' : ''}>${esc(L('cause_' + v))}</option>`).join(''))}</div>
-      <p class="small" style="margin:4px 0 8px">${esc(L('resume_auto'))}</p>
-      <details class="sub" data-fold="hist" ${fold('hist') || ((s.errors.length || s.extra.length || s.pc.on) ? 'open' : '')}><summary>${esc(L('hist_title'))}${gl('hist')}</summary>
-        <p class="hint" style="margin-top:6px">${esc(L('hist_hint'))}</p>
-        <h3 class="mini">${esc(L('err_title'))}</h3>
-        ${s.errors.map((e, i) => `<div class="lvl">${fld(L('err_date'), `errors.${i}.date`, e.date, 'type="date"')}${fld(L('err_dose'), `errors.${i}.dose`, e.dose)}<button type="button" class="btn x" data-act="rm-err" data-i="${i}" aria-label="${esc(L('remove'))}">✕</button></div>`).join('') || `<p class="small" style="margin:0 0 6px">${esc(L('err_none'))}</p>`}
-        <div class="rowbtn" style="margin-top:4px"><button type="button" class="btn sm" data-act="add-err">+ ${esc(L('err_add'))}</button></div>
-        <h3 class="mini">${esc(L('pc_title'))}</h3>
-        ${chk(L('pc_on'), 'pc.on', s.pc.on)}
-        ${s.pc.on ? `<div class="fields" style="margin-top:8px">${fld(L('pc_from'), 'pc.from', s.pc.from, 'type="date"')}${fld(L('pc_n'), 'pc.n', s.pc.n, 'type="number" min="1" step="1" inputmode="numeric"')}${fld(L('pc_d'), 'pc.d', s.pc.d)}</div><p class="small" style="margin:6px 0 0">${esc(L('pc_hint'))}</p>` : ''}
-      </details>
-      ${chk(L('scen'), 'scen', s.scen)}
-      <div class="rowbtn"><a class="btn pri" href="#results">${esc(L('view_results'))}</a></div>
-    </div>
+    <details class="card fold" id="sec-5" data-fold="dept" ${fold('dept')}><summary><h2>${esc(L('s_dept'))}</h2><span class="fold-sum" id="dept-sum">${esc(deptSum())}</span></summary>${protoBox()}
+      <div class="f"><span class="fl"><label for="i-guidance">${esc(L('guid_label'))}</label>${gl('guidance')}</span><select data-bind="guidance" id="i-guidance" data-struct="1">${['rcr2019', 'rcr5_draft'].map((g) => `<option value="${g}" ${s.guidance === g ? 'selected' : ''}>${esc(L('guid_' + g))}</option>`).join('')}</select></div>
+      ${s.guidance === 'rcr5_draft' ? `<p class="small warnnote" style="margin:6px 0 10px">${esc(L('guid_draft_note'))} ${refs(['RCR5d'])}</p>` : `<p class="small" style="margin:6px 0 10px">${esc(L('guid_19_note'))} ${refs(['RCR19'])}</p>`}<p class="hint">${esc(L('dept_hint'))}</p>
+      <div class="sw">${chk(L('c_sat'), 'c.allow_saturday', c.allow_saturday)}${chk(L('c_sun'), 'c.allow_sunday', c.allow_sunday)}</div>
+      <div class="bid-capability">${chk(L('c_bid'), 'c.allow_bid', c.allow_bid, refs(['RCR19']))}
+        ${c.allow_bid ? `<div class="bid-settings"><p class="small">${esc(L('bid_timing_note'))}</p><div class="fields">${fld(L('c_bid_h'), 'c.bid_interval_h', c.bid_interval_h)}${fld(L('c_bid_max'), 'c.bid_max_dose', c.bid_max_dose)}</div>${chk(L('c_consec'), 'c.allow_consecutive_bid', c.allow_consecutive_bid)}</div>` : ''}
+      </div>
+      <div class="sw">${chk(L('c_dose'), 'c.allow_dose_change', c.allow_dose_change)}${chk(L('c_extra'), 'c.allow_extra_fractions', c.allow_extra_fractions)}${chk(L('c_chemo_daily'), 'c.chemo_daily', c.chemo_daily, refs(['RCR5d']))}</div>
+      <div class="fields">${fld(L('c_maxd'), 'c.max_dose_per_fraction', c.max_dose_per_fraction, `type="number" step="any" inputmode="decimal" placeholder="${esc(L('none_opt'))}"`)}${fld(L('c_week'), 'c.max_fractions_per_week', c.max_fractions_per_week, `type="number" step="1" inputmode="numeric" placeholder="${esc(L('none_opt'))}"`)}${fld(L('c_round'), 'c.dose_rounding', c.dose_rounding)}${fld(L('c_weekly'), 'c.max_weekly_increase_pct', c.max_weekly_increase_pct, `type="number" step="any" inputmode="decimal" placeholder="${esc(L('none_opt'))}"`)}</div>
+      <div class="fields" style="margin-top:12px">${fld(L('c_tolT'), 'c.max_tumour_deficit_pct', c.max_tumour_deficit_pct, `type="number" step="any" inputmode="decimal" placeholder="${esc(L('not_set'))}"`)}${fld(L('c_tolL'), 'c.max_late_increase_pct', c.max_late_increase_pct, `type="number" step="any" inputmode="decimal" placeholder="${esc(L('not_set'))}"`)}</div>
+      <p class="small" style="margin:6px 0 0">${esc(L('tol_hint'))}</p>
+    </details>
     <details class="card fold" id="sec-4" data-fold="bio" ${fold('bio')}><summary><h2>${esc(L('s_bio'))}</h2><span class="fold-sum" id="bio-sum">${esc(bioSum())}</span></summary>
       <h3 class="mini">${esc(L('tumour_timing'))}</h3>
       <div class="fields">${fld(L('tumour') + ' ' + L('ab'), 'tumour.ab', s.tumour.ab)}
@@ -581,18 +648,6 @@
       <div class="rowbtn"><button type="button" class="btn sm" data-act="add-oar">+ ${esc(L('add_oar'))}</button><button type="button" class="btn sm" data-act="site-defaults">${esc(L(protoSite(s.site) ? 'site_defaults_dept' : 'site_defaults'))}</button><button type="button" class="btn sm" data-act="proto-site">${esc(L('proto_site_save'))}</button>${protoSite(s.site) ? `<button type="button" class="btn sm" data-act="proto-site-rm">${esc(L('proto_site_rm'))}</button>` : ''}</div>
       ${protoSite(s.site) ? `<p class="small" style="margin:6px 0 0">${esc(L('proto_site_note'))}</p>` : ''}
     </details>
-    <details class="card fold" id="sec-5" data-fold="dept" ${fold('dept')}><summary><h2>${esc(L('s_dept'))}</h2><span class="fold-sum" id="dept-sum">${esc(deptSum())}</span></summary>${protoBox()}
-      <div class="f"><span class="fl"><label for="i-guidance">${esc(L('guid_label'))}</label>${gl('guidance')}</span><select data-bind="guidance" id="i-guidance" data-struct="1">${['rcr2019', 'rcr5_draft'].map((g) => `<option value="${g}" ${s.guidance === g ? 'selected' : ''}>${esc(L('guid_' + g))}</option>`).join('')}</select></div>
-      ${s.guidance === 'rcr5_draft' ? `<p class="small warnnote" style="margin:6px 0 10px">${esc(L('guid_draft_note'))} ${refs(['RCR5d'])}</p>` : `<p class="small" style="margin:6px 0 10px">${esc(L('guid_19_note'))} ${refs(['RCR19'])}</p>`}<p class="hint">${esc(L('dept_hint'))}</p>
-      <div class="sw">${chk(L('c_sat'), 'c.allow_saturday', c.allow_saturday)}${chk(L('c_sun'), 'c.allow_sunday', c.allow_sunday)}</div>
-      <div class="bid-capability">${chk(L('c_bid'), 'c.allow_bid', c.allow_bid, refs(['RCR19']))}
-        ${c.allow_bid ? `<div class="bid-settings"><p class="small">${esc(L('bid_timing_note'))}</p><div class="fields">${fld(L('c_bid_h'), 'c.bid_interval_h', c.bid_interval_h)}${fld(L('c_bid_max'), 'c.bid_max_dose', c.bid_max_dose)}</div>${chk(L('c_consec'), 'c.allow_consecutive_bid', c.allow_consecutive_bid)}</div>` : ''}
-      </div>
-      <div class="sw">${chk(L('c_dose'), 'c.allow_dose_change', c.allow_dose_change)}${chk(L('c_extra'), 'c.allow_extra_fractions', c.allow_extra_fractions)}${chk(L('c_chemo_daily'), 'c.chemo_daily', c.chemo_daily, refs(['RCR5d']))}</div>
-      <div class="fields">${fld(L('c_maxd'), 'c.max_dose_per_fraction', c.max_dose_per_fraction, `type="number" step="any" inputmode="decimal" placeholder="${esc(L('none_opt'))}"`)}${fld(L('c_week'), 'c.max_fractions_per_week', c.max_fractions_per_week, `type="number" step="1" inputmode="numeric" placeholder="${esc(L('none_opt'))}"`)}${fld(L('c_round'), 'c.dose_rounding', c.dose_rounding)}${fld(L('c_weekly'), 'c.max_weekly_increase_pct', c.max_weekly_increase_pct, `type="number" step="any" inputmode="decimal" placeholder="${esc(L('none_opt'))}"`)}</div>
-      <div class="fields" style="margin-top:12px">${fld(L('c_tolT'), 'c.max_tumour_deficit_pct', c.max_tumour_deficit_pct, `type="number" step="any" inputmode="decimal" placeholder="${esc(L('not_set'))}"`)}${fld(L('c_tolL'), 'c.max_late_increase_pct', c.max_late_increase_pct, `type="number" step="any" inputmode="decimal" placeholder="${esc(L('not_set'))}"`)}</div>
-      <p class="small" style="margin:6px 0 0">${esc(L('tol_hint'))}</p>
-    </details>
     <details class="card fold" id="sec-6" data-fold="given" ${fold('given')}><summary><h2>${esc(L('given'))}</h2><span class="fold-sum">${esc(givenSum())}</span></summary><p class="hint">${esc(L('given_hint'))}</p>
       <label class="f"><span>${esc(L('given_mode'))}</span><select id="given-mode">
         <option value="off" ${!s.given.on ? 'selected' : ''}>${esc(L('sum_none'))}</option>
@@ -602,14 +657,35 @@
       ${s.given.on && s.given.autoDose ? `<p class="hint" aria-live="polite" id="given-result">${esc(givenResult())}</p>` : ''}
       ${s.given.on ? (s.given.dates ? `<div class="fields" style="margin-top:8px">${s.given.autoDose ? '' : fld(L('given_d'), 'given.d', s.given.d)}</div><div id="gbuild">${builderHtml()}</div>`
         : `<div class="fields" style="margin-top:8px">${fld(L('given_n'), 'given.n', s.given.n, 'type="number" min="1" step="1" inputmode="numeric"')}${s.given.autoDose ? '' : fld(L('given_d'), 'given.d', s.given.d)}${fld(L('given_bid'), 'given.bid', s.given.bid, 'type="number" min="0" step="1" inputmode="numeric"')}</div><div class="sw" style="margin-top:8px">${chk(L('given_sat'), 'given.sat', s.given.sat)}${chk(L('given_sun'), 'given.sun', s.given.sun)}</div><div class="rowbtn"><button type="button" class="btn sm pri" data-act="given-cal">${esc(L('gb_open'))}</button>${hbtn('gbuild')}</div>`) : ''}
-    </details>`;
+    </details></div>    <div class="card" tabindex="-1" id="sec-3"><h2><span class="step">3</span>${esc(L('s_gap'))}</h2><p class="hint"><span id="gap-instruction">${esc(L(s.mark === 'missed' ? 'gap_hint' : 'event_hint'))}</span>${hbtn('mark')}</p>
+      <label class="f"><span>${esc(L('calendar_action'))}</span><select id="calendar-action">
+        <option value="missed" ${s.mark === 'missed' ? 'selected' : ''}>${esc(L('m_missed'))}</option>
+        <optgroup label="${esc(L('other_events'))}">${['unavail', 'closed', 'extra', 'err', 'chemo'].filter(m => !s.delivered || m !== 'extra').map((m) => `<option value="${m}" ${s.mark === m ? 'selected' : ''}>${esc(L('m_' + m))}</option>`).join('')}</optgroup>
+      </select></label>
+      <div id="gapcal"></div>
+      <div class="fields">${fld(L('resume'), 'resume', s.resume, 'type="date"')}
+        ${sel(L('cause'), 'cause', ['', 'machine', 'holiday', 'toxicity', 'patient', 'other'].map((v) => `<option value="${v}" ${s.cause === v ? 'selected' : ''}>${esc(L('cause_' + v))}</option>`).join(''))}</div>
+      <p class="small" style="margin:4px 0 8px">${esc(L('resume_auto'))}</p>
+      <details class="sub" data-fold="hist" ${fold('hist') || ((s.errors.length || s.extra.length || s.pc.on) ? 'open' : '')}><summary>${esc(L('hist_title'))}${gl('hist')}</summary>
+        <p class="hint" style="margin-top:6px">${esc(L(s.delivered ? 'history_note' : 'hist_hint'))}</p>
+        <h3 class="mini">${esc(L('err_title'))}</h3>
+        ${s.errors.map((e, i) => `<div class="lvl">${fld(L('err_date') + (e.slot === 1 ? ' · BID 2' : ''), `errors.${i}.date`, e.date, 'type="date"')}${fld(L('err_dose'), `errors.${i}.dose`, e.dose)}<button type="button" class="btn x" data-act="rm-err" data-i="${i}" aria-label="${esc(L('remove'))}">✕</button></div>`).join('') || `<p class="small" style="margin:0 0 6px">${esc(L('err_none'))}</p>`}
+        <div class="rowbtn" style="margin-top:4px"><button type="button" class="btn sm" data-act="add-err">+ ${esc(L('err_add'))}</button></div>
+        <h3 class="mini" ${s.delivered ? 'hidden' : ''}>${esc(L('pc_title'))}</h3>
+        ${s.delivered ? '' : chk(L('pc_on'), 'pc.on', s.pc.on)}
+        ${s.pc.on ? `<div class="fields" style="margin-top:8px">${fld(L('pc_from'), 'pc.from', s.pc.from, 'type="date"')}${fld(L('pc_n'), 'pc.n', s.pc.n, 'type="number" min="1" step="1" inputmode="numeric"')}${fld(L('pc_d'), 'pc.d', s.pc.d)}</div><p class="small" style="margin:6px 0 0">${esc(L('pc_hint'))}</p>` : ''}
+      </details>
+      ${chk(L('scen'), 'scen', s.scen)}
+      <div class="rowbtn"><a class="btn pri" href="#review">${esc(L('view_results'))}</a></div>
+    </div>
+`;
     renderGapCal(); renderBioNote(); validateAll();
   }
   // Own schedule picked day by day: a tap cycles none -> one fraction -> two fractions (BID) -> none.
   function builderHtml() {
     const g = state.given, L = tr.t; if (!model || !model.p) return '';
     const p = model.p, one = new Set(g.dates || []), two = new Set(g.bidDates || []);
-    let last0 = p.plannedEnd; for (const d of one) last0 = Math.max(last0, RT.parseDate(d));
+    let last0 = Math.max(p.resume, p.plannedEnd); for (const d of one) last0 = Math.max(last0, RT.parseDate(d));
     if (model.dec) for (const o of model.dec.feasible) if (o.family !== 'custom' && o.end > last0) last0 = o.end;
     last0 += 7;
     const first = p.resume - RT.weekday(p.resume), last = last0 + (6 - RT.weekday(last0));
@@ -635,7 +711,8 @@
     const n = one.size + two.size, o = model.given;
     let sum = `<b>${n}</b> ${esc(L('fx'))} · ${esc(L('gb_left'))} <b>${p.remaining}</b>`;
     if (o) sum += ` · ${esc(L('col_end'))} <b>${esc(tr.dshort(o.end))}</b> (${tr.sgi(o.ext)} ${esc(L('days'))})` + (o.nBid ? ` · BID ×${o.nBid}` : '') + `<br>Δ ${esc(L('col_t'))} <b class="${o.tumour.delta < -0.05 ? 'neg' : 'pos'}">${tr.sg(o.tumour.delta)} Gy</b>` + (o.oars[0] ? ` · Δ ${esc(o.oars[0].name)} <b class="${o.oars[0].delta > 0.05 ? 'neg' : 'pos'}">${tr.sg(o.oars[0].deltaPct)} %</b>` : '');
-    const warn = '';
+    const warn = o && o.rejected.length ? '<ul class="err">' +
+      o.rejected.map(r => '<li>' + esc(tr.reason(r)) + '</li>').join('') + '</ul>' : '';
     return `<p class="hint" style="margin:10px 0 0">${esc(L('gb_hint'))}${hbtn('gbuild')}</p>${h}
       <div class="legend"><span><i class="lg-new"></i>${esc(L('gb_k1'))}</span><span><i class="lg-bid"></i>${esc(L('gb_k2'))}</span><span><i class="lg-end"></i>${esc(L('lg_end'))}</span></div>
       <p class="small gb-sum" aria-live="polite">${n ? sum : esc(L('gb_empty'))}</p>${warn}
@@ -643,13 +720,15 @@
   }
   function builderRefresh(focusIso) {
     refresh(false);
-    const b = $('#gbuild'); if (b) b.innerHTML = builderHtml();
-    const fs = document.querySelector('#sec-6 .fold-sum'); if (fs) fs.textContent = givenSum();
     if (focusIso) { const x = document.querySelector('#gbuild [data-d="' + focusIso + '"]'); if (x) x.focus({ preventScroll: true }); }
   }
   function slotsToGiven(newFx) {
     const g = state.given, seen = new Set(); g.dates = []; g.bidDates = [];
     for (const f of newFx) { const iso = RT.iso(f.day); if (seen.has(iso)) { if (!g.bidDates.includes(iso)) g.bidDates.push(iso); } else { seen.add(iso); g.dates.push(iso); } }
+  }
+  function planningOnly(p) {
+    return !state.delivered && !p.missed.length && !p.extraDates.length &&
+      !p.hasDoseError && !p.planChange && !state.resume && !p.fixed.length;
   }
   function renderGapCal() {
     const box = $('#gapcal'); if (!box) return;
@@ -659,7 +738,14 @@
     const dates = p.missed.map(tr.dshort);
     const count = p.interruptions.reduce((total, interruption) => total + interruption[2], 0);
     const summary = dates.length ? `<p class="small intr"><b>${count} ${esc(L(count === 1 ? 'miss_one' : 'miss_many'))}</b> · ${esc(dates.join(', '))}</p>` : '';
-    box.innerHTML = calendarHtml(p, null, true) + summary + legend(keys);
+    const history = state.delivered ? '<details class="sub" id="delivery-history"><summary>' + esc(L('delivery_history')) +
+      ' · ' + p.delivered.length + '</summary><p class="small">' + esc(L('history_note')) + '</p><ol>' +
+      p.delivered.map(f => '<li>' + esc(tr.date(f.day)) + ' · #' + (f.slot + 1) + ' · ' + esc(f.dose) + ' Gy · ' +
+        esc(L('history_phase')) + ' ' + (f.phase + 1) + '</li>').join('') + '</ol></details>' : '';
+    const shown=keys.filter(k=>k==='planned'||k==='end'||k==='missed'||
+      (k==='delivered'?!planningOnly(p):k==='unavail'?state.unavailable.length:
+       k==='chemo'?p.c.chemo_dates.length:k==='holiday'?p.rx.closed.size:true));
+    box.innerHTML = calendarHtml(p, null, true) + summary + legend(shown) + history;
   }
   function thresholdDetails(p, course, label) {
     const L = tr.t;
@@ -697,7 +783,7 @@
     if (o.nNew > p.remaining) needs.push(L('extra_fx') + ' +' + (o.nNew - p.remaining));
     const flags = excluded ? o.rejected.concat(o.warnings) : o.warnings;
     const title = esc(tr.optTitle(o));
-    return `<tr><td>${excluded ? title : `<button type="button" class="linkbtn" data-opt="${esc(o.key)}" data-schedule="1">${title}</button>`}${o.recommended ? ' ★' : ''}</td>
+    return `<tr class="${model.sel===o?'chosen-row':''}"><td>${excluded ? title : `<button type="button" class="linkbtn" data-opt="${esc(o.key)}" data-schedule="1">${title}</button>`}${o.recommended ? ' ★' : ''}${model.sel===o?'<small class="row-marker">'+choiceText('Επιλεγμένο','Selected')+'</small>':''}</td>
       <td>${esc(tr.date(o.end))}</td><td class="n">${o.ext ? tr.sgi(o.ext) : '0'}</td>
       <td>${esc(needs.length ? needs.join(' · ') : L('usual_schedule'))}</td>
       <td>${flags.length ? `<details><summary class="schedule-flags">${esc(L('schedule_checks'))} (${flags.length})</summary><ul>${flags.map(w => `<li>${esc(tr.reason(w))}${refs(w.refs)}</li>`).join('')}</ul></details>` : '—'}</td></tr>`;
@@ -755,6 +841,9 @@
   try { compact = localStorage.getItem('rtgap.resultsView') !== 'expanded'; } catch (e) { /* session only */ }
   function scheduleImpact(m) {
     const p = m.p, L = tr.t;
+    const shortcut = !printing && m.base && m.sel && p.remaining ?
+      '<button type="button" class="ef-jump" data-review="effect">'+
+      choiceText('Μεταβολή EQD2 ανά ιστό','EQD2 change by tissue')+' <span aria-hidden="true">↓</span></button>' : '';
     const heading = `<h2>${esc(L('schedule_title'))}</h2>`;
     const title = printing ? heading : `<div class="schedule-head">${heading}
       <div class="seg lite" role="group" aria-label="${esc(L('layout'))}">
@@ -772,7 +861,7 @@
         ${datum('no_comp', end(base), shift(base))}
         ${datum('sel_end', end(sel), shift(sel), 'chosen ' + (sel ? extensionClass(p, sel) : ''))}
         ${datum('missed_fractions', missed + ' ' + L('fx'), left, missed || p.doseErrors.length ? 'warn' : '')}
-      </dl>${kpiHtml(m, true)}</section>`;
+      </dl>${kpiHtml(m, true)}${shortcut}</section>`;
     }
     const item = (key, value) => `<div><dt>${esc(L(key))}</dt><dd>${esc(value)}</dd></div>`;
     const metrics = [item('end_plan', tr.date(p.plannedEnd))];
@@ -781,18 +870,113 @@
       metrics.push(item('end_base', tr.date(m.base.end)), item('calendar_shift', m.base.ext ? tr.sgi(m.base.ext) : '0'), item('missed_fractions', String(missed)));
     }
     return `<section class="card schedule-impact">${title}<dl>${metrics.join('')}</dl>
-      ${!p.missed.length && !m.base ? `<p class="hint">${esc(L('pick_missed'))}</p>` : ''}</section>`;
+      ${!p.missed.length && !m.base && !p.hasDoseError ? `<p class="hint">${esc(L('pick_missed'))}</p>` : ''}${shortcut}</section>`;
+  }
+
+  // Review the selected schedule without altering planner decisions.
+  function choiceText(el,en){return state.lang==='el'?el:en;}
+  function choiceSummary(m,o){
+    return m.p.rx.multilevel
+      ? o.nNew+' '+tr.t('fx')+' · '+tr.date(o.end)
+      : tr.optShort(o);
+  }
+  function needsChoice(m){
+    return !!(m?.p?.remaining && m.sel && state.sel && state.sel!==m.sel.key);
+  }
+  function choicePanel(m,tab){
+    if(!m.p.remaining||!m.sel)return '';
+    const pick=m.sel, rec=m.dec.recommended, same=pick===rec;
+    const stale=needsChoice(m);
+    const label=choiceText('Επιλεγμένο σχήμα','Selected schedule');
+    const status=stale?choiceText('Η προηγούμενη επιλογή δεν είναι διαθέσιμη. Ελέγξτε το τρέχον σχήμα.','Previous choice unavailable. Review the current schedule.'):
+      !rec?choiceText('Χωρίς αυτόματη πρόταση','No automatic suggestion'):
+      same?choiceText('Συμπίπτει με την πρόταση','Matches suggestion'):
+      choiceText('Διαφέρει από την πρόταση','Differs from suggestion');
+    const review = stale
+      ? '<button type="button" class="btn sm" data-opt="'+esc(pick.key)+'">'+choiceText('Επιβεβαίωση σχήματος','Confirm schedule')+'</button>'
+      : rec&&!same
+      ? '<button type="button" class="btn sm" data-opt="'+esc(rec.key)+'">'+choiceText('Επιλογή πρότασης','Select suggestion')+'</button>':'';
+    const actions=tab==='rep'?'':'<button type="button" class="btn sm" data-review="report">'+choiceText('Στην αναφορά','Open report')+'</button>';
+    const effect=m.base?'<button type="button" class="btn sm" data-review="effect">'+choiceText('Επίδραση στους ιστούς','Tissue effects')+'</button>':'';
+    const compare=m.dec.feasible.length+m.dec.rejected.length>1
+      ? '<button type="button" class="btn sm" data-review="compare">'+choiceText('Σύγκριση Α / Β','Compare A / B')+'</button>':'';
+    return '<section id="choice" class="card'+(same&&!stale?'':' alternative')+'" aria-label="'+label+'">'+
+      '<div class="choice-body"><div class="choice-title">'+label+'<span role="status">'+status+'</span></div>'+
+      '<b>'+esc(tr.optTitle(pick))+'</b><small>'+esc(choiceSummary(m,pick))+'</small>'+
+      (rec&&!same?'<small>'+choiceText('Πρόταση RTGap','RTGap suggestion')+' · '+esc(tr.optTitle(rec))+'</small>':'')+
+      '</div><div class="choice-actions">'+review+effect+compare+actions+'</div></section>';
+  }
+  function exportContext(m){
+    const rec=m.dec.recommended, pick=m.sel;
+    if(!m.p.remaining||!pick)return '';
+    if(needsChoice(m))return '<div id="export-context" role="alert">'+
+      choiceText('Το προηγούμενο σχήμα δεν είναι πλέον διαθέσιμο. Επιβεβαιώστε το νέο σχήμα πριν από την εξαγωγή.',
+                 'Previous schedule unavailable. Confirm the new schedule before exporting.')+
+      '<p><button type="button" class="btn sm" data-opt="'+esc(pick.key)+'">'+
+      choiceText('Επιβεβαίωση','Confirm')+' · '+esc(tr.optTitle(pick))+'</button></p></div>';
+    const note=rec&&rec!==pick
+      ? choiceText('Το PDF περιλαμβάνει και την πρόταση του RTGap. Το φύλλο συνεδριών ακολουθεί μόνο την επιλογή σας.',
+                   'The PDF also includes the RTGap suggestion. The treatment sheet follows only your selection.')
+      : choiceText('Το ημερολόγιο της αναφοράς και το φύλλο συνεδριών ακολουθούν αυτό το σχήμα.',
+                   'The report calendar and the treatment sheet follow this schedule.');
+    return '<div id="export-context"><b>'+esc(tr.optTitle(pick))+'</b> · '+esc(choiceSummary(m,pick))+
+      '<p>'+note+'</p></div>';
+  }
+  function changeTable(m,A,B){
+    const make=o=>{
+      const days=new Map();
+      for(const f of o.newFx){
+        const list=days.get(f.day)||[];
+        list.push(f);
+        days.set(f.day,list);
+      }
+      return days;
+    };
+    const a=make(A),b=make(B);
+    const dates=[...new Set([...a.keys(),...b.keys()])].sort((x,y)=>x-y);
+    const fmt=v=>v.toLocaleString(state.lang==='el'?'el-GR':'en-GB',{maximumFractionDigits:6});
+    const content=(map,o,d)=>(map.get(d)||[]).map(f=>{
+      if(!m.p.rx.multilevel)return fmt(f.dose)+' Gy';
+      const levels=o.phaseDoses[f.phase];
+      return choiceText('Φάση ','Phase ')+(f.phase+1)+' · '+
+        Object.entries(levels).map(([k,v])=>k+' '+fmt(v)+' Gy').join(' / ');
+    }).join(' + ')||'—';
+    const diff=dates.map(d=>[d,content(a,A,d),content(b,B,d)]).filter(row=>row[1]!==row[2]);
+    const count=diff.length;
+    const label=choiceText('Ημέρες με διαφορά','Days with differences')+' · '+count;
+    if(!count)return '<p class="diff-empty">'+choiceText('Ίδιες ημερομηνίες και δόσεις EBRT στην εμφανιζόμενη ακρίβεια.','Same EBRT dates and doses at the precision shown.')+'</p>';
+    const head=choiceText('Ημερομηνία','Date');
+    return '<details id="day-diff" data-fold="dateChanges" '+(state.ui?.dateChanges===undefined&&count<=5?'open':fold('dateChanges'))+'><summary>'+label+'</summary>'+
+      '<table><thead><tr><th>'+head+'</th><th>A</th><th>B</th></tr></thead><tbody>'+
+      diff.map(([d,x,y])=>'<tr><th scope="row">'+esc(tr.date(d))+'</th><td>'+esc(x)+'</td><td>'+esc(y)+'</td></tr>').join('')+
+      '</tbody></table><small>'+choiceText('Μόνο τα υπόλοιπα κλάσματα EBRT. Η παύλα σημαίνει καμία συνεδρία. Το + χωρίζει τις συνεδρίες της ημέρας.',
+      'Remaining EBRT fractions only. A dash means no session. A plus separates sessions on the same day.')+'</small></details>';
+  }
+  function compareRole(m,o){
+    const labels=[];
+    if(o.rejected.length)labels.push(choiceText('Αποκλεισμένο','Excluded'));
+    if(m.sel===o)labels.push(choiceText('Επιλεγμένο','Selected'));
+    if(m.dec.recommended===o)labels.push(choiceText('Πρόταση','Suggestion'));
+    return '<span class="compare-role'+(o.rejected.length?' neg':'')+'">'+esc(labels.join(' · ')||choiceText('Εναλλακτικό','Alternative'))+'</span>';
   }
 
   function renderResults() {
     const out = $('#results'), L = tr.t, m = model;
     if (m.error) {
-      out.innerHTML = `<div id="vbar">${vbarInner()}</div><div class="card decision error"><div class="status">${esc(L('st_error'))}</div><div class="headline">${esc(L('errors'))}</div><ul class="err">${m.error.map((e) => `<li>${esc(tr.issue(e))}</li>`).join('')}</ul></div>`;
+      out.innerHTML = `<div id="impact" tabindex="-1"><div id="vbar">${vbarInner()}</div><div class="card decision error"><div class="status">${esc(L('st_error'))}</div><div class="headline">${esc(L('errors'))}</div><ul class="err">${m.error.map((e) => `<li>${esc(tr.issue(e))}</li>`).join('')}</ul></div></div>`;
       updateDock(); return;
     }
     const p = m.p, dec = m.dec, rec = dec.recommended;
     const B = { chart: '', opts: '', map: '', det: '', sens: '', scen: '', rep: '' };
     const empty = !p.missed.length && !m.base && dec.status === 'no_gap';
+    const completed = dec.status === 'completed_deviation';
+    if (completed) {
+      const deliveries = p.doseErrors.map(e => '<tr><td>' + esc(tr.date(e.day)) + ' · #' + (e.slot + 1) +
+        '</td><td>' + esc(e.intended) + ' Gy</td><td>' + esc(e.actual) + ' Gy</td></tr>').join('');
+      B.det = '<div class="card" id="completed-errors"><h2>' + esc(L('err_title')) + '</h2><table><thead><tr><th>' +
+        esc(L('dates')) + '</th><th>' + esc(L('planned_c')) + '</th><th>' + esc(L('actual_dose')) +
+        '</th></tr></thead><tbody>' + deliveries + '</tbody></table></div>';
+    }
     const brief = compact && !printing && p.remaining && m.base;
     const hasSensitivity = m.sens && rec && rec.family !== 'baseline';
     const pill = hasSensitivity ? `<span class="pill ${m.sens.sameFraction >= 0.9 ? 'c3' : 'c2'}">${esc(L(m.sens.sameFraction >= 0.9 ? 'robust_yes' : 'robust_no'))}</span>` : '';
@@ -806,9 +990,16 @@
       ${hasSensitivity ? `<p class="small" style="margin:0 0 8px">${collapse ? '' : pill} ${esc(L('unc'))} (${m.sens.n}): Δ ${esc(p.tumour.name === p.rx.primary || !p.rx.multilevel ? L('col_t').toLowerCase() : p.tumour.name)} ${tr.sg(m.sens.tumourPctRange[0])} … ${tr.sg(m.sens.tumourPctRange[1])} %${p.oars.length ? `, Δ ${esc(p.oars[0].name)} ${tr.sg(m.sens.oarPctRanges[p.oars[0].name][0])} … ${tr.sg(m.sens.oarPctRanges[p.oars[0].name][1])} %` : ''}; ${esc(L(brief ? 'method_same' : 'unc_same'))} ${Math.round(100 * m.sens.sameFraction)} %.</p>` : ''}
       ${m.rec0 != null ? `<p class="small" style="margin:0 0 8px">${esc(L('rec_line'))} ${refs(['PUTORA'])}: <b>${Math.round(100 * m.rec0)} %</b> ${esc(L('rec_fixed'))}${m.rec5 != null && m.rec5 > m.rec0 + 0.005 ? `, <b>${Math.round(100 * m.rec5)} %</b> ${esc(L('rec_5'))}` : ''}.${m.base && lcText(m.base) ? ` ${esc(L('ch_uncomp'))}: ${esc(L('lc').toLowerCase())} ${esc(lcText(m.base))}.` : ''}</p>` : ''}
       ${collapse ? '</details>' : ''}
+      ${!printing && rec && rec.warnings.length ? `<details class="model-detail cautions" data-fold="suggestionChecks" ${fold('suggestionChecks')}><summary>${state.lang==='el'?'Επισημάνσεις για την πρόταση':'Checks for this suggestion'} (${rec.warnings.length})</summary><ul class="warn">${rec.warnings.map(w=>`<li>${esc(tr.reason(w))}${refs(w.refs)}</li>`).join('')}</ul></details>` : ''}
       ${dec.candidates.length ? `<p class="small">${esc(L('weigh'))}: ${dec.candidates.map((o) => `<a href="#detail" data-opt="${o.key}">${esc(tr.optTitle(o))}</a>`).join(' · ')}</p>` : ''}
-      <details data-fold="why" ${fold('why')}><summary class="small">${esc(L('why'))} (${dec.trace.length})</summary><ol class="trace">${dec.trace.map((s) => `<li>${esc(tr.trace(s))}${refs(s.refs)}</li>`).join('')}</ol></details></div>`;
+      <details data-fold="why" ${completed ? 'open' : fold('why')}><summary class="small">${esc(L('why'))} (${dec.trace.length})</summary><ol class="trace">${dec.trace.map((s) => `<li>${esc(tr.trace(s))}${refs(s.refs)}</li>`).join('')}</ol></details></div>`;
     if (p.inputWarnings.length) h += `<div class="card"><h2>${esc(L('input_checks'))}</h2><ul class="warn" style="margin-top:0">${p.inputWarnings.map((w) => `<li>${esc(tr.issue(w))}</li>`).join('')}</ul></div>`;
+    if (m.given && m.given.rejected.length) {
+      h += '<div class="card decision error" id="given-excluded" role="status"><div class="status">' +
+        esc(L('given_excluded')) + '</div><ul class="err">' +
+        m.given.rejected.map(r => '<li>' + esc(tr.reason(r)) + '</li>').join('') + '</ul></div>';
+    }
+    const splitAt = h.length;
     if (!brief) h += kpiHtml(m);
     if (p.remaining && m.base) {
       B.chart += `<div class="card"><h2>${esc(L('chart_title'))} ${refs(['BCR', 'FOWLER'])}</h2><p class="hint">${esc(L('chart_sub'))}</p><div class="chartbox"><canvas id="chart" role="img" aria-label="${esc(L('chart_title'))}"></canvas></div>
@@ -839,24 +1030,29 @@
       }
     }
     const repLang = state.pdfLang || state.lang;
-    B.rep += `<div class="card" id="report"><h2>${esc(L('record'))}</h2>
+    B.rep += `<div class="card" id="report"><h2>${esc(L('record'))}</h2>${exportContext(m)}
       <div class="fields">${fld(L('case_ref'), 'caseRef', state.caseRef, 'type="text" autocomplete="off"')}${fld(L('calc_by'), 'calcBy', state.calcBy, 'type="text"')}${fld(L('checked_by'), 'checkedBy', state.checkedBy, 'type="text"')}
         <label class="f"><span>${esc(L('pdf_lang'))}</span><select data-bind="pdfLang" id="i-pdfLang"><option value="el" ${repLang === 'el' ? 'selected' : ''}>Ελληνικά</option><option value="en" ${repLang === 'en' ? 'selected' : ''}>English</option></select></label></div>
-      <div class="rowbtn"><button type="button" class="btn pri" data-act="pdf">${esc(L('pdf'))}</button><button type="button" class="btn" data-act="print">${esc(L('print'))}</button>${model.sel && model.p.remaining ? `<button type="button" class="btn" data-act="sheet">${esc(L('sheet_btn'))}</button>` : ''}<button type="button" class="btn" data-act="json">${esc(L('json'))}</button><button type="button" class="btn" data-act="copysum">${esc(L('copy_sum'))}</button><button type="button" class="btn" data-act="copy">${esc(L('copy_json'))}</button>
+      <div class="rowbtn"><button type="button" class="btn pri" data-act="pdf" ${needsChoice(m)?'disabled':''}>${esc(L('pdf'))}</button><button type="button" class="btn" data-act="print" ${needsChoice(m)?'disabled':''}>${esc(L('print'))}</button>${model.sel && model.p.remaining ? `<button type="button" class="btn" data-act="sheet" ${needsChoice(m)?'disabled':''}>${esc(L('sheet_btn'))}</button>` : ''}<button type="button" class="btn" data-act="json">${esc(L('json'))}</button><button type="button" class="btn" data-act="copysum" ${needsChoice(m)?'disabled':''}>${esc(L('copy_sum'))}</button><button type="button" class="btn" data-act="copy">${esc(L('copy_json'))}</button>
         <label class="btn" style="position:relative;overflow:hidden">${esc(L('import'))}<input type="file" id="imp" accept=".json,application/json" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label></div>
       <p class="small" style="margin:10px 0 0">${esc(L('checksum'))}: <span class="num" style="word-break:break-all">${m.checksum}</span> · RTGap ${RT.VERSION}</p></div>`;
     B.rep += shareHtml() + savedHtml();
     const wantPre = ((state.ui && state.ui.tab) === 'an') || !(B.det + B.chart + B.opts);
     const onAn = (state.ui && state.ui.tab) === 'an';
-    const panes = { plan: B.det + B.chart, opts: B.opts + B.map, an: B.sens + (onAn && p.remaining && m.base ? mcHtml(m) : '') + B.scen + (wantPre ? preflightHtml() : ' '), rep: B.rep };
+    const panes = { plan: effects(m, m.base, m.sel) + B.det + B.chart, opts: B.opts + B.map, an: completed ? '' : B.sens + (onAn && p.remaining && m.base ? mcHtml(m) : '') + B.scen + (wantPre ? preflightHtml() : ' '), rep: B.rep };
     const avail = ['plan', 'opts', 'an', 'rep'].filter((k) => panes[k]);
     let tab = (state.ui && state.ui.tab) || 'plan'; if (!avail.includes(tab)) tab = avail[0];
+    if(printing&&(needsChoice(m)||document.body.classList.contains('updating-case')||Object.keys(invalid).length)){
+      out.textContent=choiceText('Ελέγξτε τα στοιχεία και επιβεβαιώστε το σχήμα πριν από την εκτύπωση.',
+                                 'Check inputs and confirm the schedule before printing.');
+      return;
+    }
     if (printing) { out.innerHTML = `<pre class="printsum">${esc(summaryText())}</pre>` + h + avail.map((k) => `<h2 class="printh">${esc(L('tab_' + k))}</h2>` + (k === 'an' ? B.sens + B.scen + preflightHtml() : panes[k])).join(''); out.querySelectorAll('details[data-fold="why"]').forEach((d) => { d.open = true; }); drawChart(); drawMap(); return; }
     if (empty) h += `<details class="card" data-fold="caseTools" ${fold('caseTools')}><summary>${esc(L('case_tools'))}</summary>`;
     if (avail.length > 1) h += `<div class="tabs" role="tablist" id="tabs">${avail.map((k) => `<button type="button" role="tab" data-act="tab" data-tab="${k}" aria-selected="${k === tab}">${esc(L('tab_' + k))}${k === 'opts' ? ` <span class="cnt">${dec.feasible.length}</span>` : ''}</button>`).join('')}</div>`;
     h += `<div class="pane" role="tabpanel">${panes[tab]}</div>`;
     if (empty) h += '</details>';
-    out.innerHTML = h;
+    out.innerHTML = '<div id="impact" tabindex="-1">'+h.slice(0,splitAt)+'</div><div id="review" tabindex="-1"><a class="return-link" href="#sec-3">'+(state.lang==='el'?'Επιστροφή στο ημερολόγιο':'Back to calendar')+'</a>'+choicePanel(m,tab)+h.slice(splitAt)+'</div>';
     drawChart(); drawMap(); updateDock();
   }
   // ---- published estimates of the time factor for the chosen site (never applied by default)
@@ -888,7 +1084,9 @@
   }
   function mcOptions(m) {
     const d = m.dec, list = [], add = (o, role) => { if (o && !list.some((x) => x.o === o)) list.push({ o, role }); };
-    add(d.recommended || d.candidates[0], 'rec'); add(m.sel, 'sel'); add(m.given, 'given'); add(m.base, 'base');
+    add(d.recommended || d.candidates[0], 'rec'); add(m.sel, 'sel');
+    if (m.given && !m.given.rejected.length) add(m.given, 'given');
+    add(m.base, 'base');
     return list;
   }
   const mcSpread = () => (state.ui && state.ui.mcSpread) || 1;
@@ -1002,6 +1200,9 @@
     return h;
   }
   // ---- two schedules side by side
+  function effects(m, a, b, pair = false) {
+    return window.RTEffects.render(m, a, b, pair, { lang: state.lang, tr, esc, hasTime: RT.hasTime });
+  }
   function compareHtml(m) {
     const L = tr.t, p = m.p, dec = m.dec, all = dec.feasible.concat(dec.rejected); if (all.length < 2) return '';
     const ui = state.ui || {}, base = all.find((o) => o.family === 'baseline');
@@ -1010,32 +1211,31 @@
     if (B === A) B = all.find((o) => o !== A);
     const excl = (o) => dec.rejected.includes(o);
     const sel = (id, cur) => `<select id="${id}" aria-label="${id === 'cmp-a' ? 'A' : 'B'}">${all.map((o) => `<option value="${esc(o.key)}" ${o === cur ? 'selected' : ''}>${excl(o) ? '✗ ' : ''}${esc(tr.optTitle(o))}</option>`).join('')}</select>`;
-    // rows: [label, value A, value B, text A, text B, which direction is better (+1 higher, -1 lower, 0 none), threshold]
-    const rows = [[L('remaining'), null, null, o => o.nNew + ' × ' + tr.f2(o.d) + ' Gy', 0],
-      [L('ends'), null, null, o => tr.dshort(o.end), 0],
-      [L('kpi_ext') + ' (' + L('days') + ')', o => o.ext, null, o => tr.sgi(o.ext), -1, 0.5],
-      [L('cmp_wkend'), o => o.nSat + o.nSun, null, o => String(o.nSat + o.nSun), -1, 0.5],
-      [L('cmp_bid'), o => o.nBid, null, o => String(o.nBid), -1, 0.5],
-      [(p.rx.multilevel ? p.tumour.name : L('col_t')) + ' · Δ EQD2 (Gy)', o => o.tumour.delta, null, o => tr.sg(o.tumour.delta), 1, 0.05]]
-      .concat(A.levels.map((r, i) => [r.name + ' · Δ EQD2 (Gy)', o => o.levels[i].delta, null, o => tr.sg(o.levels[i].delta), 1, 0.05]),
-        A.oars.map((r, i) => [r.name + ' · Δ %', o => o.oars[i].deltaPct, null, o => tr.sg(o.oars[i].deltaPct), -1, 0.05]),
-        [[L('acute_row') + ' · Δ %', o => o.weeklyInc, null, o => tr.sg(o.weeklyInc), -1, 0.5], [L('cmp_warn'), o => o.warnings.length + o.rejected.length, null, o => String(o.warnings.length + o.rejected.length), -1, 0.5]]);
-    const proA = [], proB = [];
-    const body = rows.map(([lab, val, , txt, dir, eps]) => {
-      let ca = '', cb = '';
-      if (val && dir) { const a = val(A), b = val(B); if (Math.abs(a - b) > eps) { const aBetter = dir > 0 ? a > b : a < b; if (aBetter) { ca = 'better'; proA.push(lab.split(' · ')[0]); } else { cb = 'better'; proB.push(lab.split(' · ')[0]); } } }
-      return `<tr><td style="text-align:left">${esc(lab)}</td><td class="n ${ca}">${esc(txt(A))}</td><td class="n ${cb}">${esc(txt(B))}</td></tr>`;
+    // Highlight differences without ranking tissues.
+    const rows = [
+      [L('remaining'), o => p.rx.multilevel ? o.nNew+' '+L('fx') : o.nNew+' × '+tr.f2(o.d)+' Gy'],
+      [L('ends'), o => tr.dshort(o.end)],
+      [L('kpi_ext')+' ('+L('days')+')', o => tr.sgi(o.ext)],
+      [L('cmp_wkend'), o => String(o.nSat + o.nSun)],
+      [L('cmp_bid'), o => String(o.nBid)],
+      [(p.rx.multilevel ? p.tumour.name : L('col_t'))+' · Δ EQD2 (Gy)', o => tr.sg(o.tumour.delta)],
+      ...A.levels.map((r,i) => [r.name+' · Δ EQD2 (Gy)', o => tr.sg(o.levels[i].delta)]),
+      ...A.oars.map((r,i) => [r.name+' · Δ %', o => tr.sg(o.oars[i].deltaPct)]),
+      [L('acute_row')+' · Δ %', o => tr.sg(o.weeklyInc)],
+      [L('cmp_warn'), o => String(o.warnings.length + o.rejected.length)]
+    ];
+    const body=rows.map(([lab,txt])=>{
+      const a=txt(A),b=txt(B);
+      return `<tr class="${a!==b?'diff-value':''}"><td>${esc(lab)}</td><td class="n">${esc(a)}</td><td class="n">${esc(b)}</td></tr>`;
     }).join('');
-    const col = (o, tag, pros) => `<div class="cmpcol"><div class="cmphead"><span class="cmptag ${tag === 'A' ? 'a' : 'b'}">${tag}</span><b>${esc(tr.optTitle(o))}</b></div>
-      <p class="small" style="margin:2px 0 6px">${esc(tr.optShort(o))}${excl(o) ? ` · <span class="neg">${esc(L('cmp_excl'))}: ${esc(o.rejected.map((w) => tr.reason(w)).join('; '))}</span>` : ''}</p>
+    const col = (o, tag) => `<div class="cmpcol"><div class="cmphead"><span class="cmptag ${tag === 'A' ? 'a' : 'b'}">${tag}</span><b>${esc(tr.optTitle(o))}</b></div>
+      <p class="small" style="margin:2px 0 6px">${esc(choiceSummary(m,o))}${excl(o) ? ` · <span class="neg">${esc(L('cmp_excl'))}: ${esc(o.rejected.map((w) => tr.reason(w)).join('; '))}</span>` : ''}</p>
       ${calendarHtml(p, o, false)}
-      <p class="small" style="margin:6px 0"><b>${esc(L('cmp_pro'))}:</b> ${pros.length ? esc(pros.join(', ')) : '–'}</p>
       ${excl(o) ? '' : `<button type="button" class="btn sm ${m.sel === o ? '' : 'pri'}" data-opt="${esc(o.key)}">${esc(m.sel === o ? L('cmp_selected') : L('cmp_use'))}</button>`}</div>`;
-    return `<details class="card" id="compare" data-fold="compare" ${printing ? 'open' : fold('compare')}><summary>${esc(L('cmp_title'))}</summary><p class="hint">${esc(L('cmp_hint'))}</p>
-      <div class="cmppick"><label><span class="cmptag a">A</span>${sel('cmp-a', A)}</label><button type="button" class="btn sm" data-act="cmp-swap" aria-label="swap">⇄</button><label><span class="cmptag b">B</span>${sel('cmp-b', B)}</label></div>
+    return `<details class="card" id="compare" data-fold="compare" ${printing ? 'open' : fold('compare')}><summary>${esc(L('cmp_title'))}</summary><p class="hint">${choiceText('Η σύγκριση δεν αλλάζει το επιλεγμένο σχήμα. Με χρώμα φαίνονται οι διαφορές.','Comparing leaves your selection unchanged. Shading indicates differences.')}</p>
+      <div class="cmppick"><label><span class="cmptag a">A</span>${sel('cmp-a', A)}${compareRole(m,A)}</label><button type="button" class="btn sm" data-act="cmp-swap" aria-label="${choiceText('Εναλλαγή Α και Β','Swap A and B')}">⇄</button><label><span class="cmptag b">B</span>${sel('cmp-b', B)}${compareRole(m,B)}</label></div>${effects(m,A,B,true)}${changeTable(m,A,B)}
       <div class="scroll"><table class="cmptable"><thead><tr><th></th><th><span class="cmptag a">A</span></th><th><span class="cmptag b">B</span></th></tr></thead><tbody>${body}</tbody></table></div>
-      <p class="small" style="margin:6px 0 12px"><span class="better" style="padding:1px 6px;border-radius:4px">${esc(L('cmp_legend'))}</span></p>
-      <div class="cmpgrid">${col(A, 'A', proA)}${col(B, 'B', proB)}</div></details>`;
+      <div class="cmpgrid">${col(A, 'A')}${col(B, 'B')}</div></details>`;
   }
   function extensionClass(p, option) {
     return option.ext > (p.rules.max ?? 0) ? 'bad' : (option.ext > (p.rules.ideal || 0) ? 'warn' : 'ok');
@@ -1076,7 +1276,7 @@
     return `<div class="card"><h2>${esc(L('share_title'))}</h2><p class="hint">${esc(L('share_hint'))}</p><div class="rowbtn" style="margin-top:0"><button type="button" class="btn" data-act="share">${esc(L('share_btn'))}</button></div></div>`;
   }
   function writeCase(label, keepBoth) {
-    if (Object.keys(invalid).length) return { error: 'save_invalid' };
+    if (Object.keys(invalid).length || (model && model.error)) return { error: 'save_invalid' };
     const base = (label.trim() || (tr.siteName(state.site, RT.SITES[state.site]) + ' ' + state.start)).slice(0, 80);
     try {
       const list = JSON.parse(localStorage.getItem(CKEY) || '[]');
@@ -1118,12 +1318,17 @@
     lines.push('RTGap ' + RT.VERSION + ' — ' + L('rep_title') + (state.caseRef ? ' — ' + state.caseRef : ''));
     lines.push(L('s_site') + ': ' + tr.siteName(p.siteId, p.site) + (p.rules.category ? ' (RCR ' + p.rules.category + ')' : ''));
     lines.push(L('missed_n') + ': ' + (p.missed.length ? p.missed.map(tr.dshort).join(', ') : '–') + (p.rules.gapCause ? ' · ' + L('cause_' + p.rules.gapCause) : ''));
-    if (p.doseErrors.length) lines.push(L('err_title') + ': ' + p.doseErrors.map((e) => tr.dshort(e.day) + ' ' + tr.f2(e.actual) + ' Gy (' + L('planned_c').toLowerCase() + ' ' + tr.f2(e.intended) + ')').join(', '));
+    if (p.doseErrors.length) lines.push(L('err_title') + ': ' + p.doseErrors.map((e) => tr.dshort(e.day) + (e.slot === 1 ? ' · BID 2' : '') + ' ' + tr.f2(e.actual) + ' Gy (' + L('planned_c').toLowerCase() + ' ' + tr.f2(e.intended) + ')').join(', '));
     if (p.planChange) lines.push(L('pc_title') + ': ' + tr.dshort(p.planChange.from) + ', ' + p.planChange.n + ' × ' + p.planChange.d + ' Gy');
     lines.push(L('guid_label') + ': ' + L('guid_' + (p.rules.guidance || 'rcr2019')));
     lines.push(L('st_' + m.dec.status) + ': ' + tr.head(m.dec.head));
+    if (m.dec.status === 'completed_deviation') lines.push(...m.dec.trace.map(tr.trace));
+    if (m.given && m.given.rejected.length) lines.push(L('given_excluded'), ...m.given.rejected.map(tr.reason));
     if (o && p.remaining) {
-      lines.push(L('remaining') + ': ' + tr.optShort(o));
+      lines.push(choiceText('Επιλεγμένο σχήμα','Selected schedule')+' · '+tr.optTitle(o));
+      if(needsChoice(m))lines.push(choiceText('Εκκρεμεί επιβεβαίωση σχήματος','Schedule confirmation pending'));
+      if(m.dec.recommended && o!==m.dec.recommended)lines.push(choiceText('Πρόταση RTGap','RTGap suggestion')+' · '+tr.optTitle(m.dec.recommended));
+      lines.push(L('remaining') + ': ' + choiceSummary(m,o));
       lines.push('Δ EQD2: ' + [o.tumour].concat(o.levels, o.oars).map((r) => r.name + ' ' + tr.sg(r.delta) + ' Gy').join(', ') + ' · ' + L('acute_row') + ' ' + tr.sg(o.weeklyInc) + ' %');
       for (const w of o.warnings) lines.push('• ' + tr.reason(w));
     }
@@ -1272,7 +1477,7 @@
     const L = tr.t;
     $('#tagline').textContent = L('tagline');
     $('#herochips').innerHTML = L('chips').map((c) => `<span>${esc(c)}</span>`).join('');
-    $('#foot-ver').textContent = 'v' + RT.VERSION;
+    $('#foot-ver').textContent = 'v' + RT.VERSION + ' · Clarity';
     $('#foot-dev').innerHTML = esc(L('dev')) + ': <b>Konstantinos Vasilopoulos, PhD Candidate</b>';
     $('#foot-contact').innerHTML = CONTACT ? esc(L('contact')) + ': <a href="mailto:' + esc(CONTACT) + '">' + esc(CONTACT) + '</a>' : '';
     $('#foot-lic').innerHTML = esc(L('lic')) + ' <a href="https://github.com/konsvasilopoulos/RTGap" target="_blank" rel="noopener">' + esc(L('src')) + '</a>';
@@ -1303,7 +1508,7 @@
     $('#aboutbtn').textContent = L('about_btn'); $('#undo').title = L('undo'); $('#undo').setAttribute('aria-label', L('undo')); $('#redo').title = L('redo'); $('#redo').setAttribute('aria-label', L('redo')); undoBtn();
     $('#foot-site').innerHTML = HOSTED ? '<a href="welcome.html">' + esc(L('welcome_link')) + '</a> · <a href="validation.html">' + esc(L('val_link')) + '</a>' : ''; setTheme(theme());
     $('#about').innerHTML = `<div class="modal-in" role="document"><button type="button" class="btn sm close" data-act="about-close" aria-label="close">✕</button>
-      <div class="about-head"><h2>RT<i>Gap</i> <span>v${RT.VERSION}</span></h2><p>${esc(L('about_lead'))}</p></div>
+      <div class="about-head"><h2>RT<i>Gap</i> <span>v${RT.VERSION} · Clarity</span></h2><p>${esc(L('about_lead'))}</p></div>
       <div class="feats">${L('feats').map(([a, b]) => `<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('')}</div>
       <div id="install-slot"></div>
       <h3>${esc(L('about_valid_t'))}</h3><p>${esc(L('about_valid').replace('{a}', SELF.filter((x) => x.ok).length + '/' + SELF.length))}</p>
@@ -1469,11 +1674,15 @@
   const exportJson = () => JSON.stringify({ rtgap: RT.VERSION, software: 'RTGap', case: model.cfg, protocol: {} }, null, 1);
   const fileStem = () => 'RTGap-' + (state.caseRef ? state.caseRef.replace(/[^\w\-]+/g, '_').slice(0, 40) + '-' : '') + (model.checksum || '').slice(0, 8);
   async function makeSheet() {
+    if (needsChoice(model)) return null;
+    if (Object.keys(invalid).length || document.body.classList.contains('updating-case')) return null;
     if (!model || model.error || !model.sel) return null;
     const lang = state.pdfLang || state.lang;
     return window.RTPDF.buildSheet({ model, tr: I.make(lang), lang, meta: { caseRef: state.caseRef, title: state.title }, inputJson: exportJson() });
   }
   async function makePdf() {
+    if (needsChoice(model)) return null;
+    if (Object.keys(invalid).length || document.body.classList.contains('updating-case')) return null;
     if (!model || model.error) return null;
     const lang = state.pdfLang || state.lang;
     return window.RTPDF.build({ model, tr: I.make(lang), lang, meta: { caseRef: state.caseRef, calcBy: state.calcBy, checkedBy: state.checkedBy, title: state.title }, inputJson: exportJson(), lc: (oo) => { const keep = tr; tr = I.make(lang); try { return lcText(oo); } finally { tr = keep; } }, hand: (pp, oo, tt) => { const keep = tr; tr = I.make(lang); try { return handText(pp, oo, tt); } finally { tr = keep; } } });
@@ -1490,12 +1699,14 @@
   let focusDay = null, printing = false;
   function announce() {
     const el = $('#sr-status'); if (!el || !model) return;
-    el.textContent = model.error ? tr.t('st_error') : tr.t('st_' + model.dec.status) + ': ' + tr.head(model.dec.head);
+    el.textContent = (Object.keys(invalid).length || model.error) ? tr.t('st_error') : tr.t('st_' + model.dec.status) + ': ' + tr.head(model.dec.head);
     if (focusDay) { const b = document.querySelector('#gapcal [data-day="' + focusDay + '"]'); if (b) b.focus({ preventScroll: true }); focusDay = null; }
   }
   function refresh(full) {
-    compute(); persist(); setTimeout(announce, 0);
+    compute(); document.body.classList.remove('updating-case'); persist(); setTimeout(announce, 0);
     if (full) { renderStatic(); renderInputs(); } else { renderGapCal(); renderBioNote(); const ps = $('#proto-status'); if (ps) ps.innerHTML = protoStatus(); const ds = $('#dept-sum'); if (ds) ds.textContent = deptSum(); const bs = $('#bio-sum'); if (bs) bs.textContent = bioSum(); $('#rx-summary').textContent = prescriptionSummary(); const tt = $('#rx-total'); if (tt) tt.textContent = ((state.n || 0) * (state.d || 0)).toFixed(2) + ' Gy'; refreshSiteMeta(); }
+    const builder = $('#gbuild');
+    if (!full && builder) builder.innerHTML = builderHtml();
     const summary = document.querySelector('#sec-6 .fold-sum');
     if (summary) summary.textContent = givenSum();
     const result = $('#given-result');
@@ -1542,11 +1753,13 @@
     if (t.id === 'tool-picker') { showTool(t.value); return; }
     if (t.dataset.tool) { toolState[t.dataset.tool] = num(t.value); renderTools(); return; }
     const b = t.dataset.bind; if (!b) return;
+    const immediate = t.type === 'date' || b.startsWith('errors.') ||
+      ['c.bid_interval_h', 'given.n', 'given.bid', 'given.d', 'tumour.rate'].includes(b);
     let v;
     if (t.type === 'checkbox') v = t.checked; else if (TEXT_BINDS.test(b)) v = t.value; else v = num(t.value);
     if (t.type !== 'checkbox' && VR[hkey(b)]) {
       const bad = !!(t.validity && t.validity.badInput), res = bad ? VE('nan') : vcheck(b, t.value);
-      if (res && res.lvl === 'err') { invalid[b] = { raw: t.value, bad }; res.kept = keptMsg(b); showV(t, res); renderVBar(); return; }
+      if (res && res.lvl === 'err') { invalid[b] = { raw: t.value, bad }; res.kept = keptMsg(b); showV(t, res); renderVBar(); if (immediate) { clearTimeout(timer); refresh(false); } return; }
       const had = b in invalid; delete invalid[b]; showV(t, res); if (had) renderVBar();
     }
     if ((b === 'n' || /\.n$/.test(b)) && v != null) v = Math.round(v);
@@ -1561,7 +1774,7 @@
     if (b === 'pc.on' && v && model && model.p && !state.pc.from) { state.pc.from = state.resume || (model.p.missed.length ? RT.iso(model.p.resume) : ''); state.pc.n = model.p.remaining; state.pc.d = +model.p.dCur.toFixed(3); }
 
     if (b === 'brachy.on' && v && !state.brachy.fx.length && model && model.p) state.brachy.fx = [0, 7, 14, 21].map((k) => ({ date: RT.iso(model.p.plannedEnd + 3 + k), dose: 7 }));
-    if (b === 'site') { const d = siteDefaults(v); state.tumour = d.tumour; state.oars = d.oars; state.category = 'auto'; }
+    if (b === 'site') { const d = siteDefaults(v); state.tumour = d.tumour; state.oars = d.oars; state.category = 'auto'; delete state.caseRules; }
     if (['caseRef', 'calcBy', 'checkedBy', 'pdfLang'].includes(b)) { persist(); return; }
     if (b === 'model') {
       state.ui = state.ui || {};
@@ -1569,12 +1782,32 @@
     }
     const struct = t.dataset.struct || t.type === 'checkbox' && (b === 'c.allow_bid' || b === 'multi' || b === 'brachy.on' || b === 'pc.on') || b === 'tumour.mode' || /levels\.\d+\.name$/.test(b) && ev.type === 'change';
     clearTimeout(timer);
-    if (struct || ev.type === 'change' && (t.type === 'checkbox' || t.tagName === 'SELECT' || t.type === 'date')) refresh(!!struct || b === 'holidays' || b === 'scen' || t.type === 'date');
-    else timer = setTimeout(() => refresh(false), 160);
+    if (immediate || struct || ev.type === 'change' && (t.type === 'checkbox' || t.tagName === 'SELECT' || t.type === 'date')) refresh(!!struct || b === 'holidays' || b === 'scen' || (t.type === 'date' && ev.type === 'change'));
+    else {
+      document.body.classList.add('updating-case');
+      timer = setTimeout(() => refresh(false), 160);
+    }
     if (b === 'c.allow_bid') document.getElementById(fid(b)).focus({ preventScroll: true });
   }
   function toggle(arr, v) { const i = arr.indexOf(v); if (i >= 0) arr.splice(i, 1); else arr.push(v); }
   function onClick(ev) {
+    const move=ev.target.closest('[data-review]');
+    if(move){
+      const comparing=move.dataset.review==='compare', visual=move.dataset.review==='effect';
+      state.ui=state.ui||{};
+      state.ui.tab=comparing?'opts':visual?'plan':'rep';
+      if(comparing){
+        state.ui.compare=true;
+        const m=model;
+        state.ui.cmpA=m.sel.key;
+        state.ui.cmpB=[m.dec.recommended,m.base,...m.dec.feasible,...m.dec.rejected]
+          .find(x=>x&&x!==m.sel)?.key;
+      }
+      persist();renderResults();
+      const dest=$(comparing?'#compare':visual?'#tissue-effect':'#report');
+      if(dest){dest.tabIndex=-1;dest.focus({preventScroll:true});dest.scrollIntoView({block:'start'});}
+      return;
+    }
     if (ev.target.classList && ev.target.classList.contains('modal')) { ev.target.hidden = true; return; }
     const t = ev.target.closest('[data-ref],[data-gl],[data-act],[data-day],[data-opt],[data-lang]'); if (!t) { if (!ev.target.closest('#refpop')) $('#refpop').hidden = true; return; }
     if (t.dataset.ref) { ev.preventDefault(); showRef(t.dataset.ref); return; }
@@ -1582,8 +1815,11 @@
     if (t.dataset.lang) { state.lang = t.dataset.lang; tr = I.make(state.lang); refresh(true); return; }
     if (t.dataset.day) { focusDay = t.dataset.day;
       const d = t.dataset.day, m = state.mark, p0 = model && model.p, dd = RT.parseDate(d);
+      if (state.delivered && (m === 'extra' || (m === 'missed' && state.delivered.some(f => f.date === d)))) {
+        toast(tr.t('history_note')); return;
+      }
       if (m === 'err') {
-        const i = state.errors.findIndex((e) => e.date === d);
+        const i = state.errors.findIndex((e) => e.date === d && !e.slot);
         if (i >= 0) state.errors.splice(i, 1);
         else {
           const f = p0 && p0.delivered.find((x) => x.day === dd && x.slot === 0);
@@ -1601,7 +1837,10 @@
       if (m === 'missed' && state.resume && state.missed.length && state.resume <= state.missed.slice().sort().pop()) state.resume = '';
       refresh(false); const r = $('#i-resume'); if (r) r.value = state.resume; return;
     }
-    if (t.dataset.opt) { ev.preventDefault(); state.sel = t.dataset.opt; state.ui = state.ui || {}; state.ui.tab = 'plan'; if (t.dataset.schedule) state.ui.tissueTable = true; compute(); persist(); renderResults(); if (t.dataset.schedule && $('#detail')) { const d = $('#detail'); d.tabIndex = -1; d.focus({ preventScroll: true }); d.scrollIntoView({ block: 'start' }); return; } { const tb = $('#tabs'); if (tb && t.tagName !== 'A') tb.scrollIntoView({ behavior: 'smooth', block: 'start' }); } if (t.tagName === 'A') { const d = $('#detail'); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
+    if (t.dataset.opt) { ev.preventDefault(); state.sel = t.dataset.opt; state.ui = state.ui || {}; state.ui.tab = 'plan'; if (t.dataset.schedule) state.ui.tissueTable = true; compute(); persist(); renderResults(); if ($('#choice')) {
+      const current=$('#choice'); current.tabIndex=-1;
+      current.focus({preventScroll:true});current.scrollIntoView({block:'start'});return;
+    } if (t.dataset.schedule && $('#detail')) { const d = $('#detail'); d.tabIndex = -1; d.focus({ preventScroll: true }); d.scrollIntoView({ block: 'start' }); return; } { const tb = $('#tabs'); if (tb && t.tagName !== 'A') tb.scrollIntoView({ behavior: 'smooth', block: 'start' }); } if (t.tagName === 'A') { const d = $('#detail'); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
     const a = t.dataset.act, i = +t.dataset.i, j = +t.dataset.j;
     if (a === 'results-view') {
       compact = t.dataset.view === 'compact';
@@ -1645,7 +1884,14 @@
       g.dates.sort(); g.bidDates.sort(); builderRefresh(d); return;
     }
     if (a === 'given-cal' || a === 'given-copy') {
-      const g = state.given, m = model, src = a === 'given-cal' && m && m.given ? m.given : m && m.dec && (m.dec.recommended || m.dec.candidates[0] || m.dec.feasible.find((o) => o.family !== 'custom'));
+      const g = state.given, m = model;
+      let src = m && m.given;
+      if (a === 'given-copy') {
+        if (!m || !m.p || invalid['c.bid_interval_h']) return;
+        const dec = RT.decide(m.p);
+        src = dec.recommended || dec.candidates[0] || dec.feasible[0];
+        if (!src) { toast(tr.t('given_no_solution')); return; }
+      }
       if (src) { slotsToGiven(src.newFx); if (a === 'given-copy' || !(g.d > 0)) g.d = Math.round(src.d * 1000) / 1000; } else { g.dates = []; g.bidDates = []; }
       if (!(g.d > 0) && m && m.p) g.d = m.p.dRef;
       refresh(true); return;
@@ -1675,7 +1921,7 @@
       const cons = {}; for (const k of constraintsDiff(state.c, RT.CONSTRAINT_DEFAULTS)) cons[k] = state.c[k];
       proto = { name: nm, constraints: cons, sites: proto ? proto.sites : {}, guidance: state.guidance || 'rcr2019' }; saveProto(); toast(tr.t('proto_saved')); refresh(true); return;
     }
-    if (a === 'proto-apply') { if (proto) { state.c = Object.assign(C0(), { chemo_dates: state.c.chemo_dates || [] }); state.guidance = proto.guidance; refresh(true); } return; }
+    if (a === 'proto-apply') { if (proto) { state.c = Object.assign(C0(), { chemo_dates: state.c.chemo_dates || [] }); state.guidance = proto.guidance; delete state.caseRules; refresh(true); } return; }
     if (a === 'proto-export') {
       if (!proto) return;
       const out = { name: proto.name, generator: 'RTGap ' + RT.VERSION, saved: new Date().toISOString().slice(0, 10), guidance: proto.guidance, constraints: proto.constraints, sites: proto.sites };
@@ -1698,7 +1944,8 @@
     if (a === 'print') { window.print(); return; }
     if (a === 'undo') { timeTravel(hist, fut); return; }
     if (a === 'redo') { timeTravel(fut, hist); return; }
-    if (a === 'cmp-swap') { const x = $('#cmp-a').value; state.ui = state.ui || {}; state.ui.cmpA = $('#cmp-b').value; state.ui.cmpB = x; renderResults(); return; }
+    if (a === 'cmp-swap') { const x = $('#cmp-a').value; state.ui = state.ui || {}; state.ui.cmpA = $('#cmp-b').value; state.ui.cmpB = x; persist(); renderResults();
+      $('#compare [data-act="cmp-swap"]')?.focus({preventScroll:true}); return; }
     if (a === 'install') { if (installEvt) { installEvt.prompt(); installEvt = null; fillInstall(); } return; }
     if (a === 'backup') {
       const out = { app: 'RTGap', kind: 'backup', version: RT.VERSION, saved: new Date().toISOString(), cases: loadCases(), protocol: proto, current: JSON.parse(JSON.stringify(state)) };
@@ -1750,8 +1997,18 @@
     }
     if (a === 'case-load') { const c = loadCases()[+t.dataset.i]; if (c && c.state) { if ($('#case-dialog').open) $('#case-dialog').close(); const s2 = Object.assign(baseState(), c.state); s2.oars.forEach(fixOar); loadState(s2); toast(c.name); } return; }
     if (a === 'case-del') { const list = loadCases(); list.splice(+t.dataset.i, 1); storeCases(list); renderResults(); renderTriage(); renderAudit(); return; }
-    if (a === 'add-err') { const p0 = model && model.p, f = p0 && p0.delivered.length ? p0.delivered[p0.delivered.length - 1] : null; state.errors.push({ date: f ? RT.iso(f.day) : '', dose: f ? +f.dose.toFixed(3) : null }); refresh(true); return; }
-    if (a === 'rm-err') { state.errors.splice(+t.dataset.i, 1); refresh(true); return; }
+    if (a === 'add-err') { const p0 = model && model.p, f = p0 && p0.delivered.length ? p0.delivered[p0.delivered.length - 1] : null; state.errors.push({ date: f ? RT.iso(f.day) : '', dose: f ? +f.dose.toFixed(3) : null, slot: f ? f.slot : 0 }); refresh(true); return; }
+    if (a === 'rm-err') {
+      const row = +t.dataset.i;
+      state.errors.splice(row, 1);
+      const old = invalid; invalid = {};
+      for (const [bind, value] of Object.entries(old)) {
+        const match = /^errors\.(\d+)\.(.+)$/.exec(bind);
+        if (!match || +match[1] < row) invalid[bind] = value;
+        else if (+match[1] > row) invalid['errors.' + (+match[1] - 1) + '.' + match[2]] = value;
+      }
+      refresh(true); return;
+    }
     if (a === 'copysum') { try { navigator.clipboard.writeText(summaryText()).then(() => toast(tr.t('copied')), () => toast(tr.t('save_fail'))); } catch (e) { toast(tr.t('save_fail')); } return; }
     if (a === 'copy') { try { navigator.clipboard.writeText(exportJson()).then(() => toast(tr.t('copied')), () => toast(tr.t('save_fail'))); } catch (e) { toast(tr.t('save_fail')); } return; }
     if (a === 'sheet') { const old = t.textContent; t.textContent = tr.t('busy'); t.disabled = true; makeSheet().then((blob) => blob && saveFile(fileStem() + '-sheet.pdf', blob, 'application/pdf')).catch(() => toast(tr.t('save_fail'))).then(() => { t.textContent = old; t.disabled = false; }); return; }
@@ -1764,7 +2021,7 @@
     if (v === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', v);
     const b = $('#theme'); if (b) { b.innerHTML = '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="' + (v === 'dark' ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.8"/>' + (v === 'auto' ? '<path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/>' : '') + '</svg>'; b.title = tr.t('theme_' + v); b.setAttribute('aria-label', tr.t('theme_' + v)); }
   }
-  function loadState(s) { s.lang = state.lang; state = s; invalid = {}; tr = I.make(state.lang); refresh(true); }
+  function loadState(s) { const notice = $('#import-error'); if (notice) notice.remove(); s.lang = state.lang; state = s; invalid = {}; tr = I.make(state.lang); refresh(true); }
   // ------------------------------------------------------------------ guided tour
   // Walks through the page on a ready example. The case that was open is put back when the tour closes.
   const TOUR = [
@@ -1867,24 +2124,27 @@
       const f = t.files && t.files[0]; if (!f) return;
       f.text().then((txt) => {
         const ign = []; proto = normProto(JSON.parse(txt), ign); saveProto();
+        const notice = $('#import-error'); if (notice) notice.remove();
         state.c = Object.assign(C0(), { chemo_dates: state.c.chemo_dates || [] }); state.guidance = proto.guidance;
         refresh(true); toast(tr.t('proto_loaded') + (ign.length ? ' ' + tr.t('proto_ignored') + ': ' + ign.slice(0, 4).join(', ') + (ign.length > 4 ? '…' : '') : ''));
-      }).catch(() => toast(tr.t('proto_fail'))); return;
+      }).catch(e => e.validation ? explainImportError(e) : toast(tr.t('proto_fail'))); return;
     }
-    if (t.id === 'cmp-a' || t.id === 'cmp-b') { state.ui = state.ui || {}; state.ui[t.id === 'cmp-a' ? 'cmpA' : 'cmpB'] = t.value; renderResults(); return; }
+    if (t.id === 'cmp-a' || t.id === 'cmp-b') { state.ui = state.ui || {}; state.ui[t.id === 'cmp-a' ? 'cmpA' : 'cmpB'] = t.value; persist(); renderResults();
+      document.getElementById(t.id)?.focus({preventScroll:true}); return; }
     if (t.id === 'bk-imp') {
       const f = t.files && t.files[0]; if (!f) return;
       f.text().then((txt) => {
         const j = JSON.parse(txt); if (j.app !== 'RTGap' || !Array.isArray(j.cases)) throw new Error('not a backup');
+        const backupProtocol = j.protocol && normProto(j.protocol);
         const list = loadCases(); let n = 0;
         for (const c of j.cases.slice().reverse()) { if (!c || !c.name || !c.state) continue; const k = list.findIndex((x) => x.name === c.name); if (k >= 0) list.splice(k, 1); list.unshift(c); n++; }
         storeCases(list);
-        if (j.protocol) { proto = normProto(j.protocol); saveProto(); }
+        if (backupProtocol) { proto = backupProtocol; saveProto(); }
         refresh(true); renderTriage(); renderAudit(); toast(n + ' ' + tr.t('bk_done') + (j.protocol ? ' · ' + tr.t('proto_title') : ''));
       }).catch(() => toast(tr.t('bk_fail'))); return;
     }
     if (t.id === 'csv-imp') { const f = t.files && t.files[0]; if (!f) return; f.text().then((txt) => { const r = importCsv(txt); renderResults(); renderTriage(); renderAudit(); toast(r.ok + ' ' + tr.t('csv_ok') + (r.bad.length ? ' · ' + tr.t('csv_bad') + ' ' + r.bad.slice(0, 8).join(', ') : '')); }).catch(() => toast(tr.t('csv_fail'))); return; }
-    if (t.id === 'imp') { const f = t.files && t.files[0]; if (!f) return; f.text().then((txt) => { const j = JSON.parse(txt); loadState(fromCase(j.case || j)); }).catch(() => toast(tr.t('import_fail'))); return; }
+    if (t.id === 'imp') { const f = t.files && t.files[0]; if (!f) return; t.value = ''; f.text().then((txt) => { const j = JSON.parse(txt); loadState(fromCase(j.case || j, j.case && j.protocol || {})); }).catch(explainImportError); return; }
     onInput(ev);
   });
   document.addEventListener('click', onClick);
@@ -1946,7 +2206,23 @@
     new MutationObserver(watch).observe($('#results'), { childList: true }); watch();
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (heroDone) drawHero('full'); });
+  function explainImportError(e) {
+    const why = e && e.validation && e.errors.length ? tr.issue(e.errors[0]) : '';
+    const old = $('#import-error');
+    if (old) old.remove();
+    const box = document.createElement('div');
+    box.id = 'import-error';
+    box.className = 'toast';
+    box.setAttribute('role','alert');
+    box.textContent = tr.t('import_unchanged') + ' ' + (why || tr.t('import_fail')) + ' ';
+    const close = document.createElement('button');
+    close.type = 'button'; close.className = 'linkbtn'; close.textContent = tr.t('tour_close');
+    close.onclick = () => box.remove(); box.appendChild(close);
+    document.body.appendChild(box);
+
+  }
   if (hot && hot.snapshot) hot.snapshot(() => state);
   if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || null);
+  if (linkError) explainImportError(linkError);
   window.__rtgap = { fromCase, toCase, loadState, shareUrl, get state() { return state; }, model: () => model };
 })();

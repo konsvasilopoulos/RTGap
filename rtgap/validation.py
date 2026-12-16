@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from .rules import MIN_BID_HOURS
 from .schedule import WEEKDAY_NAMES
 
 CASE_KEYS = {"title", "site", "protocol", "category", "prescription", "gap", "tumour", "oars", "rules",
@@ -76,7 +77,7 @@ def check_planner(p) -> Issues:
         if e.actual > 2.5 * e.intended:
             warn.append(f"Dose error on {_d(e.date)}: {e.actual:g} Gy is more than 2.5 × the intended "
                         f"{e.intended:g} Gy. Check the value; LQ is uncertain at large doses.")
-    if p.remaining == 0:
+    if p.remaining == 0 and not p.has_dose_error:
         warn.append("All prescribed fractions have been delivered: nothing to compensate.")
 
     for d in p.unavailable:
@@ -104,8 +105,8 @@ def check_planner(p) -> Issues:
     for f in getattr(p, "fixed", []):
         if f.date < rx.start:
             warn.append(f"Brachytherapy fraction on {_d(f.date)} is before the start of external beam treatment.")
-    if p.c.bid_interval_h < 6:
-        warn.append(f"BID interval {p.c.bid_interval_h:g} h is below the RCR minimum of 6 h.")
+    if p.c.bid_interval_h < MIN_BID_HOURS:
+        warn.append(f"BID interval {p.c.bid_interval_h:g} h is below the RCR minimum of {MIN_BID_HOURS:g} h.")
     if p.c.dose_rounding and p.c.dose_rounding > 0.1:
         warn.append(f"Dose rounding {p.c.dose_rounding:g} Gy is coarse.")
     return Issues(err, warn)

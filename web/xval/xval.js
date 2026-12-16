@@ -60,6 +60,6 @@ const st = RT.selfTest(); st.forEach((s) => { if (!s.ok) fail(-1, 'selftest ' + 
 const j = RT.joiner(70, 2, 8, 4); if (Math.abs(j.d - 1.7419) > 1e-3 || j.n !== 36 || j.practical !== 1.72) fail(-1, 'joiner');
 console.log(`cases ${ref.length}, compared ${checked}, options compared ${nopts}, mismatches ${bad}`);
 try { const fs2 = require('fs'), f = __dirname + '/summary.json', old = JSON.parse(fs2.readFileSync(f, 'utf8'));
-  if (!bad && (old.cases !== ref.length || old.options !== nopts)) fs2.writeFileSync(f, JSON.stringify(Object.assign(old, { cases: ref.length, compared: checked, options: nopts, mismatches: bad, date: new Date().toISOString().slice(0, 10) })));
+  if (!bad && (old.cases !== ref.length || old.compared !== checked || old.options !== nopts)) fs2.writeFileSync(f, JSON.stringify(Object.assign(old, { cases: ref.length, compared: checked, options: nopts, mismatches: bad, date: new Date().toISOString().slice(0, 10) })));
 } catch (e) { /* summary is optional */ }
 process.exit(bad ? 1 : 0);

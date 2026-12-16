@@ -21,23 +21,24 @@ from .analysis import candidate_resume_dates, resume_scenarios, sensitivity
 from .config import load_file, planner_from_dict
 from .decide import decide
 from .schedule import parse_date
-from .validation import ValidationError
 from .error import joiner_correction
 from .report import html_report, text_report
 from .rules import load_library
 
 
 def _plan(args) -> int:
-    cfg = load_file(args.case)
-    if "case" in cfg and "prescription" not in cfg:          # file produced by 'rtgap extract'
-        protocol = cfg.get("protocol") or {}
-        cfg = cfg["case"]
-    else:
-        protocol = load_file(args.protocol) if args.protocol else (
-            load_file(cfg["protocol"]) if cfg.get("protocol") else {})
     try:
+        cfg = load_file(args.case)
+        if "case" in cfg and "prescription" not in cfg:          # file produced by 'rtgap extract'
+            protocol = cfg.get("protocol") or {}
+            cfg = cfg["case"]
+        else:
+            protocol = load_file(args.protocol) if args.protocol else (
+                load_file(cfg["protocol"]) if cfg.get("protocol") else {})
+        if args.outage_start:
+            parse_date(args.outage_start)
         planner, custom = planner_from_dict(cfg, protocol)
-    except ValidationError as exc:
+    except ValueError as exc:
         print(exc, file=sys.stderr)
         return 2
     dec = decide(planner, planner.options() + custom)
@@ -49,7 +50,7 @@ def _plan(args) -> int:
         sc_cfg["outage_start"] = args.outage_start
         sc_cfg.setdefault("days", args.days)
     scenarios, outage = None, None
-    if sc_cfg.get("outage_start"):
+    if planner.remaining and sc_cfg.get("outage_start"):
         outage = parse_date(sc_cfg["outage_start"])
         dates = [parse_date(d) for d in sc_cfg.get("resume_dates", []) or []] or \
             candidate_resume_dates(planner, outage, int(sc_cfg.get("days", 10)))

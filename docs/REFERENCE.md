@@ -78,6 +78,78 @@ gap:
   plan_change: {from: 2026-10-19, n_fractions: 27, dose_per_fraction: 2.05}   # optional
 ```
 
+### Explicit delivery records
+
+When supplied, `gap.delivered` lists **all** external-beam deliveries before
+resumption. Omitting it enables calendar inference. An empty array records
+zero deliveries. The web importer accepts dates in YYYY-MM-DD format and
+positive numeric reference doses in Gy. Slot and phase count from zero in
+the file and from one in the displayed list. For a second same-day fraction
+use slot 1 and include slot 0 for that day. A separate dose correction must
+identify a unique date and slot. The dose in the original record is then
+the intended dose and the correction supplies the actual dose.
+
+Do not combine an explicit list with additional delivery dates or a prior
+plan change. The web app rejects these ambiguous combinations. To change
+a date in the read-only list, edit and reimport the source file. Verify
+the displayed count, phase and dose before interpreting any output.
+
+### BID interval and schedule size
+
+The engine defaults to six hours if the interval is omitted. A supplied
+value must be numeric, positive and less than 24 hours. A valid interval
+below six hours is retained for historical calculations and excludes
+future twice-daily options under [RCR 2019 §5.2, p. 17](https://www.rcr.ac.uk/media/z5jgmrhd/rcr-publications_the-timely-delivery-of-radical-radiotherapy-guidelines-for-the-management-of-unscheduled-treatment-interruptions-4th-edition_january-2019.pdf#page=17).
+The engine uses one interval for all same-day pairs. It cannot represent
+different actual and future intervals within one case.
+
+In quick entry, n fractions with b BID days need n − b distinct dates.
+The builder places the second fractions only on regular treatment days.
+If the chosen dates cannot supply b pairs, the app stops and offers
+calendar entry. Both manual and calculated dose modes use this check.
+For explicit dates, each BID date must occur in the first-slot list.
+Use unique dates in each list. The accepted count alone does not establish
+clinical or logistical feasibility.
+
+## Case checks in 1.12.0
+
+Use real calendar dates in `YYYY-MM-DD` form in case files. For example, 2026-02-30 is rejected. After a failed import, the desktop app shows an error and retains the previously loaded case.
+
+Specify at most one tumour time rate in each set of overrides. Use `k_bed_per_day` in Gy BED per day or `dprolif_eqd2_per_day` in Gy EQD2 per day. Each must be a finite, non-negative number. Zero is explicit. Providing both in one layer is an error, even if they agree. A case rate replaces either protocol rate, which in turn replaces either site rate. Other inherited parameters such as the kick-off time remain in place unless overridden. Check the warning if a positive rate has no kick-off time. No time correction is applied in that situation.
+
+The final schedule is checked for clashes with recorded deliveries, resumption, closed or unavailable dates, fixed brachytherapy dates and inconsistent slots. Extra fractions are counted from the number of new fractions above the remaining count, independently of the method label. A department schedule that fails a constraint stays visible with its reasons and is excluded from selection. A separate feasible option may still be available.
+
+When no fractions remain and a dose deviation was explicitly recorded in `gap.dose_errors`, the result is `completed_deviation`. Review the recorded and intended doses and the modelled EQD2 change without time correction. There is no prospective recommendation, resumption date or treatment sheet. A different dose in a delivery record alone does not establish an error.
+
+The planner compares a limited set of candidate calendars. The absence of an automatic match does not establish that no feasible calendar exists. These checks cover software behaviour only. The tool is for research and education.
+
+## Clarity desktop comparison
+
+Open **Examples → Calendar · Missed Friday** and choose **EQD2 change by tissue**. The first chart compares continuing without compensation and the selected option. **Compare A / B** compares two options without changing the selection. Only a separate selection action changes the plan under review. Excluded options retain their reasons and have no selection button.
+
+Each row represents one target or OAR in planner order. In both views the signed value in Gy is the modelled EQD2 of the full course minus the EQD2 of the original course for that same tissue. The zero line represents that tissue's original plan. It is neither a constraint nor a clinical threshold. The scale is symmetric and shared within a chart. It can change when options change. Markers use separate lanes, shapes and numeric columns. The absolute-value table gives the original and both comparison values. Values use two decimals with extra precision for small nonzero deltas. Magnitudes below 1e-9 Gy are displayed as zero to suppress floating-point noise.
+
+[The renderer](../web/effects.js) reads the [existing engine](../web/engine.js) results, including the configured model, tissue ratios, time term where active, delivered fractions, remaining fractions and any fixed components. A dose ratio is a modelling assumption. The chart provides no spatial dose information, complication probability or clinical approval. It does not change option ranking. The adjacent date table covers remaining EBRT fractions only, at displayed dose precision. It cannot establish biological equivalence.
+
+The synthetic example starts on 5 January 2026 with 35 fractions of 2 Gy and misses 13 February. With its supplied settings, the uncompensated course ends on 23 February instead of 20 February. The expected target change for these inputs is −3 × 0.9 / (1 + 2/10) = −2.25 Gy EQD2. This arithmetic check is specific to the example. It does not calibrate parameters for another case.
+
+The separate [experimental calendar search](../validation/calendar_review/search.js) covers a restricted fixed-dose weekday course with at most 14 calendar days from resumption through planned completion. It does not change the suggestion, selection or exports. A search exceeding 4,096 final checks returns no partial list. Outside its scope, open the explanation in the results column. Do not infer infeasibility from the absence of a match.
+
+The PDF retains the model suggestion alongside the selected schedule. The treatment sheet follows the selection. Input JSON records inputs, not an approved schedule. If the selected key becomes unavailable and a replacement is displayed, confirm a feasible selection before exporting. A change to inputs may also change dates or doses under the same key. Review them again after editing.
+
+### Reproduce the release checks
+
+Run the Python and Node commands in the README, then build with `python web/build.py`. With Playwright, Chromium and PyMuPDF installed, set `CHROMIUM` to the browser executable if needed. Run from the project root.
+
+```sh
+python validation/desktop_entry.py
+python validation/desktop_summary.py
+python -m validation.selection_test
+python validation/review_20261215/desktop.py
+```
+
+These tests check software behaviour using synthetic data. Port agreement does not independently validate the model.
+
 ## How a case is decided
 
 1. **Site library** (`rtgap sites`). 26 entries cover RCR categories 1–3,
@@ -86,10 +158,10 @@ gap:
    (no acceleration), palliative, and a generic entry. Each entry gives the
    prolongation allowance (ideal / maximum), the tumour parameters and
    default OARs.
-2. **Every method is generated**: no compensation; Saturdays;
-   Saturdays + Sundays; BID; weekend + BID; same end date with fewer and
-   larger fractions; prolongation with raised d; extra fractions. Dose-solved
-   methods come in *match tumour* and *match late* variants.
+2. **Candidate methods** include no compensation, weekend slots, BID,
+   combinations of weekend and BID, fewer and larger fractions with the
+   original end date, prolongation with raised d and extra fractions.
+   Dose-solved methods come in *match tumour* and *match late* variants.
 3. **Rules exclude options, and the reason is always shown.**
    - RCR: BID with d > 2.2 Gy; BID on a chemotherapy day (5th-edition draft).
    - Site: overall-time cap; no acceleration.
@@ -315,7 +387,7 @@ should be revisited when it is published.
 
 * DVH-based OAR evaluation from DICOM RT Dose (cf. O'Shea et al., JACMP 2022)
 * Incomplete repair across consecutive BID days
-* Dose errors on the second fraction of a BID day in the web app (the case file already supports `slot`)
+* Direct selection of first or second fraction when adding a dose correction on the web calendar. Imported second-slot corrections are preserved.
 * Update the library when the RCR 5th edition is final
 * Retrospective validation on real cases and an independent second check
 

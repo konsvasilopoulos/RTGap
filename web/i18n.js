@@ -106,7 +106,7 @@
         ['How sure is it?', '81-combination parameter sweep, resume-date scenarios, trade-off map, check-by-hand worksheet.'],
         ['Ready for the department', 'Department protocol, PDF report in Greek or English, treatment sheet for radiographers.'],
         ['Private and offline', 'One file, no server: nothing leaves the device. Open source (AGPL-3.0).']],
-      about_valid_t: 'Validation', about_valid: 'Built-in self-test against published worked examples: {a} pass on this device. The engine exists twice, in Python (77 tests) and in JavaScript, and the two agree on 928 randomised cases. RadComp agrees on 9 plain LQ schedules. LQL-Equiv-web agrees on BED for 5 repopulation schedules and on BED and EQD2 for 6 large-fraction schedules.',
+      about_valid_t: 'Validation', about_valid: 'Built-in self-test against published worked examples: {a} pass on this device. Python passed __PYTEST__ tests. Of __CASES__ synthetic inputs, Python and JavaScript both rejected __REJECTED__. We compared __OPTIONS__ schedules for the remaining __COMPARED__ inputs and found __MISMATCH__ differences in the fields tested. RadComp agrees on 9 plain LQ schedules. LQL-Equiv-web agrees on BED for 5 repopulation schedules and on BED and EQD2 for 6 large-fraction schedules.',
       about_use_t: 'Intended use', about_cite_t: 'How to cite',
       share_title: 'Share this case', share_hint: 'A link that opens this case in RTGap. The case travels inside the link itself, not through a server. The title, case reference and names are left out.', share_btn: 'Copy link to this case', share_ok: 'Link copied.',
       saved_title: 'Cases saved on this device', saved_hint: 'Kept only in this browser. Use a case number, not a patient name.', saved_name: 'Name or case number', saved_save: 'Save', saved_none: 'No saved cases yet.', saved_done: 'Case saved on this device.',
@@ -165,6 +165,8 @@
       map_title: 'Trade-off map', map_sub: 'Every option as a point: change in tumour dose against change in the reference late tissue. The origin is the prescribed plan. Tap a point to select it.', map_x: 'Δ late tissue (%)', map_y: 'Δ tumour (%)', map_feas: 'feasible', map_excl: 'excluded', map_given: 'entered schedule',
       lc: 'Local control (rule of thumb)', lc_txt: 'about −{a} to −{b} %', lc_none: 'no loss expected', lc_hint: 'Tumour shortfall expressed in days of repopulation × 1.0–1.4 % per day. A rough guide for fast-growing tumours, not a TCP model.',
       rec_line: 'Recoverable share of the uncompensated tumour loss', rec_fixed: 'without raising any late dose', rec_5: 'accepting up to +5 % late dose',
+      actual_dose: 'Delivered dose', given_excluded: 'Department schedule excluded', import_unchanged: 'Import failed. The previous case is still displayed.',
+      delivery_history: 'Imported deliveries', history_phase: 'Phase', history_note: 'These records replace the inferred history. To change a delivery date, correct the source file and import it again.',
       given_mode: 'Dose per fraction', given_enable: 'Enter a known dose', given_auto: 'Calculate from fraction count', given_result: 'Target: planned tumour BED. Reference dose per fraction after rounding:', given_no_solution: 'No matching schedule for these inputs.', given: 'Custom schedule comparison', given_hint: 'Enter a schedule to evaluate it beside the calculated options. Useful for checking past decisions.', given_n: 'Fractions after the gap', given_d: 'Dose per fraction (Gy)', given_sat: 'Uses Saturdays', given_sun: 'Uses Sundays', given_bid: 'BID days', given_title: 'Entered schedule',
       ptf_title: 'Published estimates for this site', ptf_apply: 'Apply', ptf_apply_tk: 'Apply T_k', ptf_on: 'Applied', ptf_none: 'The library holds no published site-specific estimate for this site; the RCR generic value is used.',
       ptf_caveat: 'These come from retrospective series and carry a wide uncertainty. Nothing is applied unless you choose it; the default stays the RCR generic value.',
@@ -180,7 +182,7 @@
       gb_open: 'Pick the days on a calendar', gb_hint: 'Tap a day: one fraction, tap again for two (BID), once more to clear. The result updates at once.', gb_k0: 'no fraction', gb_k1: 'one fraction', gb_k2: 'two fractions (BID)',
       gb_left: 'remaining in the plan', gb_empty: 'No days picked yet.', gb_fewer: '{n} fewer than the fractions that remain in the plan.', gb_more: '{n} more than the fractions that remain in the plan.',
       gb_copy: 'Start from the suggestion', gb_clear: 'Clear days', gb_quick: 'Back to quick entry',
-      tf_apply: 'Apply the published time factor', tf_note: 'Published estimate of the dose lost per day of prolongation for this site. It is linear over the whole course (T_k = 0), so only differences of EQD2_T between schedules are meaningful.', st_no_action: 'No compensation needed', st_clinical_decision: 'Clinical decision needed', st_no_gap: 'Nothing to compensate', st_error: 'Check the input',
+      tf_apply: 'Apply the published time factor', tf_note: 'Published estimate of the dose lost per day of prolongation for this site. It is linear over the whole course (T_k = 0), so only differences of EQD2_T between schedules are meaningful.', st_no_action: 'No compensation needed', st_clinical_decision: 'Clinical decision needed', st_completed_deviation: 'Dose deviation for review', st_no_gap: 'Nothing to compensate', st_error: 'Check the input',
       why: 'How the decision was reached', weigh: 'Options to weigh',
       chart_title: 'Biological dose to the tumour over time', chart_sub: 'Cumulative EQD2 of the primary level, corrected for repopulation after T_k',
       ch_planned: 'as prescribed', ch_uncomp: 'no compensation', ch_sel: 'selected option', ch_gy: 'Gy EQD2',
@@ -340,7 +342,7 @@
         ['Πόσο σίγουρο είναι;', 'Σάρωση 81 συνδυασμών παραμέτρων, σενάρια επανέναρξης, χάρτης επιλογών, έλεγχος με το χέρι.'],
         ['Έτοιμο για το τμήμα', 'Πρωτόκολλο τμήματος, αναφορά PDF σε ελληνικά ή αγγλικά, φύλλο θεραπείας για τεχνολόγους.'],
         ['Ιδιωτικό και εκτός σύνδεσης', 'Ένα αρχείο, χωρίς διακομιστή: τίποτα δεν φεύγει από τη συσκευή. Ανοιχτός κώδικας (AGPL-3.0).']],
-      about_valid_t: 'Επικύρωση', about_valid: 'Ενσωματωμένος αυτοέλεγχος με δημοσιευμένα λυμένα παραδείγματα: {a} επιτυχείς σε αυτή τη συσκευή. Η μηχανή υπάρχει δύο φορές, σε Python (77 tests) και σε JavaScript, και οι δύο συμφωνούν σε 928 τυχαία περιστατικά. Το RadComp συμφωνεί σε 9 σχήματα LQ. Το LQL-Equiv-web συμφωνεί στο BED για 5 σχήματα με επαναπληθυσμό και στα BED και EQD2 για 6 σχήματα μεγάλων κλασμάτων.',
+      about_valid_t: 'Επικύρωση', about_valid: 'Ενσωματωμένος αυτοέλεγχος με δημοσιευμένα λυμένα παραδείγματα: {a} επιτυχείς σε αυτή τη συσκευή. Πέρασαν __PYTEST__ δοκιμές Python. Από __CASES__ συνθετικές εισόδους, οι δύο μηχανές απέρριψαν __REJECTED__. Για τις υπόλοιπες __COMPARED__ συγκρίθηκαν __OPTIONS__ σχήματα με __MISMATCH__ διαφορές στα πεδία που ελέγχθηκαν. Το RadComp συμφωνεί σε 9 σχήματα LQ. Το LQL-Equiv-web συμφωνεί στο BED για 5 σχήματα με επαναπληθυσμό και στα BED και EQD2 για 6 σχήματα μεγάλων κλασμάτων.',
       about_use_t: 'Προβλεπόμενη χρήση', about_cite_t: 'Πώς να το αναφέρετε',
       share_title: 'Κοινοποίηση περιστατικού', share_hint: 'Σύνδεσμος που ανοίγει αυτό το περιστατικό στο RTGap. Το περιστατικό ταξιδεύει μέσα στον ίδιο τον σύνδεσμο, όχι μέσω διακομιστή. Ο τίτλος, ο κωδικός περιστατικού και τα ονόματα δεν περιλαμβάνονται.', share_btn: 'Αντιγραφή συνδέσμου περιστατικού', share_ok: 'Ο σύνδεσμος αντιγράφηκε.',
       saved_title: 'Περιστατικά αποθηκευμένα στη συσκευή', saved_hint: 'Φυλάσσονται μόνο σε αυτόν τον browser. Χρησιμοποιήστε αριθμό περιστατικού, όχι όνομα ασθενούς.', saved_name: 'Όνομα ή αριθμός περιστατικού', saved_save: 'Αποθήκευση', saved_none: 'Δεν υπάρχουν αποθηκευμένα περιστατικά.', saved_done: 'Το περιστατικό αποθηκεύτηκε στη συσκευή.',
@@ -399,6 +401,8 @@
       map_title: 'Χάρτης επιλογών', map_sub: 'Κάθε επιλογή ως σημείο: μεταβολή της δόσης του όγκου έναντι της μεταβολής στον όψιμο ιστό αναφοράς. Η αρχή των αξόνων είναι το αρχικό πλάνο. Πατήστε ένα σημείο για να το επιλέξετε.', map_x: 'Δ όψιμου ιστού (%)', map_y: 'Δ όγκου (%)', map_feas: 'εφικτή', map_excl: 'αποκλεισμένη', map_given: 'δοθέν σχήμα',
       lc: 'Τοπικός έλεγχος (εμπειρικός κανόνας)', lc_txt: 'περίπου −{a} έως −{b} %', lc_none: 'δεν αναμένεται απώλεια', lc_hint: 'Το έλλειμμα του όγκου εκφρασμένο σε ημέρες επαναπληθυσμού × 1.0–1.4 % ανά ημέρα. Αδρή εκτίμηση για ταχέως αναπτυσσόμενους όγκους, όχι μοντέλο TCP.',
       rec_line: 'Ανακτήσιμο μέρος της απώλειας του όγκου', rec_fixed: 'χωρίς αύξηση δόσης στους όψιμους ιστούς', rec_5: 'με αποδοχή έως +5 % στους όψιμους',
+      actual_dose: 'Χορηγηθείσα δόση', given_excluded: 'Αποκλεισμός σχήματος τμήματος', import_unchanged: 'Η εισαγωγή απέτυχε. Εμφανίζεται το προηγούμενο περιστατικό.',
+      delivery_history: 'Χορηγήσεις από αρχείο', history_phase: 'Φάση', history_note: 'Το ιστορικό προέρχεται από το αρχείο. Για αλλαγή ημερομηνίας χορήγησης, διορθώστε το αρχείο και εισαγάγετέ το ξανά.',
       given_mode: 'Δόση ανά κλάσμα', given_enable: 'Εισαγωγή γνωστής δόσης', given_auto: 'Υπολογισμός από τα κλάσματα', given_result: 'Στόχος η αρχική BED του όγκου. Δόση αναφοράς ανά κλάσμα μετά τη στρογγυλοποίηση:', given_no_solution: 'Δεν προκύπτει σχήμα για τα επιλεγμένα στοιχεία.', given: 'Σύγκριση σχήματος τμήματος', given_hint: 'Δώστε ένα σχήμα για να αξιολογηθεί δίπλα στις υπολογισμένες επιλογές. Χρήσιμο για έλεγχο παλαιών αποφάσεων.', given_n: 'Κλάσματα μετά τη διακοπή', given_d: 'Δόση ανά κλάσμα (Gy)', given_sat: 'Με Σάββατα', given_sun: 'Με Κυριακές', given_bid: 'Ημέρες BID', given_title: 'Δοθέν σχήμα',
       ptf_title: 'Δημοσιευμένες εκτιμήσεις για αυτόν τον εντοπισμό', ptf_apply: 'Εφαρμογή', ptf_apply_tk: 'Εφαρμογή T_k', ptf_on: 'Εφαρμόστηκε', ptf_none: 'Η βιβλιοθήκη δεν έχει δημοσιευμένη εκτίμηση ειδικά για αυτόν τον εντοπισμό· χρησιμοποιείται η γενική τιμή του RCR.',
       ptf_caveat: 'Προέρχονται από αναδρομικές σειρές και έχουν μεγάλη αβεβαιότητα. Τίποτα δεν εφαρμόζεται αν δεν το επιλέξετε· η προεπιλογή μένει η γενική τιμή του RCR.',
@@ -414,7 +418,7 @@
       gb_open: 'Διαλέξτε τις ημέρες στο ημερολόγιο', gb_hint: 'Πατήστε μια ημέρα: ένα κλάσμα· ξανά για δύο (BID)· άλλη μία για καθαρισμό. Το αποτέλεσμα ενημερώνεται αμέσως.', gb_k0: 'χωρίς κλάσμα', gb_k1: 'ένα κλάσμα', gb_k2: 'δύο κλάσματα (BID)',
       gb_left: 'απομένουν στο πλάνο', gb_empty: 'Δεν έχετε διαλέξει ημέρες ακόμη.', gb_fewer: '{n} λιγότερα από τα κλάσματα που απομένουν στο πλάνο.', gb_more: '{n} περισσότερα από τα κλάσματα που απομένουν στο πλάνο.',
       gb_copy: 'Ξεκινήστε από την πρόταση', gb_clear: 'Καθαρισμός ημερών', gb_quick: 'Πίσω στη γρήγορη εισαγωγή',
-      tf_apply: 'Εφαρμογή δημοσιευμένου παράγοντα χρόνου', tf_note: 'Δημοσιευμένη εκτίμηση της δόσης που χάνεται ανά ημέρα παράτασης για αυτόν τον εντοπισμό. Είναι γραμμική σε όλη τη θεραπεία (T_k = 0), άρα νόημα έχουν μόνο οι διαφορές EQD2_T μεταξύ σχημάτων.', st_no_action: 'Δεν χρειάζεται αντιστάθμιση', st_clinical_decision: 'Χρειάζεται κλινική απόφαση', st_no_gap: 'Τίποτα προς αντιστάθμιση', st_error: 'Ελέγξτε τα στοιχεία',
+      tf_apply: 'Εφαρμογή δημοσιευμένου παράγοντα χρόνου', tf_note: 'Δημοσιευμένη εκτίμηση της δόσης που χάνεται ανά ημέρα παράτασης για αυτόν τον εντοπισμό. Είναι γραμμική σε όλη τη θεραπεία (T_k = 0), άρα νόημα έχουν μόνο οι διαφορές EQD2_T μεταξύ σχημάτων.', st_no_action: 'Δεν χρειάζεται αντιστάθμιση', st_clinical_decision: 'Χρειάζεται κλινική απόφαση', st_completed_deviation: 'Απόκλιση δόσης προς έλεγχο', st_no_gap: 'Τίποτα προς αντιστάθμιση', st_error: 'Ελέγξτε τα στοιχεία',
       why: 'Πώς προέκυψε η απόφαση', weigh: 'Επιλογές προς στάθμιση',
       chart_title: 'Βιολογική δόση στον όγκο στον χρόνο', chart_sub: 'Αθροιστική EQD2 του κύριου επιπέδου, διορθωμένη για επαναπληθυσμό μετά το T_k',
       ch_planned: 'όπως συνταγογραφήθηκε', ch_uncomp: 'χωρίς αντιστάθμιση', ch_sel: 'επιλεγμένο σχήμα', ch_gy: 'Gy EQD2',
@@ -684,13 +688,13 @@
   const VMSG = {
     en: { req: 'Required.', nan: 'Not a number.', int: 'Enter a whole number.', min: 'Must be at least {a}{u}.', gt: 'Must be greater than {a}{u}.', max: 'Must be at most {a}{u}.',
       typ: 'Unusual value (usually {a}–{b}{u}). Check for a typo.', hi: 'Unusually high (usually up to {b}{u}). Check for a typo.', lo: 'Unusually low (usually at least {a}{u}). Check for a typo.',
-      year: 'Check the year.', before_start: 'Before the first fraction ({a}).', bid6: 'Below the RCR minimum of 6 h between two fractions on the same day.',
+      invalidDate: 'Check the calendar date.', year: 'Check the year.', before_start: 'Before the first fraction ({a}).', bid24: 'The interval must be less than 24 h.', bid6: 'Below the RCR minimum of 6 h between two fractions on the same day.',
       ratio: 'Give numbers ≥ 0, one per phase separated by "/" (e.g. 0.9/0.1).', err_big: 'More than 2.5 × the planned {a} Gy. Check the value.', bid_n: 'More BID days than fractions.',
       kept: 'Not applied: the calculation keeps the previous value ({a}).', bar1: 'One field was not applied because its value is not valid:', barN: '{n} fields were not applied because their values are not valid:',
       help: 'Help', tip_more: 'Click for the references.', u: { gy: ' Gy', h: ' h', d: ' days', pct: ' %', '': '' } },
     el: { req: 'Υποχρεωτικό πεδίο.', nan: 'Δεν είναι αριθμός.', int: 'Δώστε ακέραιο αριθμό.', min: 'Πρέπει να είναι τουλάχιστον {a}{u}.', gt: 'Πρέπει να είναι μεγαλύτερο από {a}{u}.', max: 'Πρέπει να είναι το πολύ {a}{u}.',
       typ: 'Ασυνήθιστη τιμή (συνήθως {a}–{b}{u}). Ελέγξτε για τυπογραφικό λάθος.', hi: 'Ασυνήθιστα υψηλή τιμή (συνήθως έως {b}{u}). Ελέγξτε για τυπογραφικό λάθος.', lo: 'Ασυνήθιστα χαμηλή τιμή (συνήθως τουλάχιστον {a}{u}). Ελέγξτε για τυπογραφικό λάθος.',
-      year: 'Ελέγξτε το έτος.', before_start: 'Πριν από το πρώτο κλάσμα ({a}).', bid6: 'Κάτω από το ελάχιστο των 6 ωρών του RCR μεταξύ δύο κλασμάτων της ίδιας ημέρας.',
+      invalidDate: 'Ελέγξτε την ημερομηνία.', year: 'Ελέγξτε το έτος.', before_start: 'Πριν από το πρώτο κλάσμα ({a}).', bid24: 'Το διάστημα πρέπει να είναι μικρότερο από 24 ώρες.', bid6: 'Κάτω από το ελάχιστο των 6 ωρών του RCR μεταξύ δύο κλασμάτων της ίδιας ημέρας.',
       ratio: 'Δώστε αριθμούς ≥ 0, έναν ανά φάση χωρισμένους με «/» (π.χ. 0.9/0.1).', err_big: 'Πάνω από 2.5 × τη σχεδιασμένη δόση των {a} Gy. Ελέγξτε την τιμή.', bid_n: 'Περισσότερες ημέρες BID από τα κλάσματα.',
       kept: 'Δεν εφαρμόστηκε: ο υπολογισμός κρατά την προηγούμενη τιμή ({a}).', bar1: 'Ένα πεδίο δεν εφαρμόστηκε γιατί η τιμή του δεν είναι έγκυρη:', barN: '{n} πεδία δεν εφαρμόστηκαν γιατί οι τιμές τους δεν είναι έγκυρες:',
       help: 'Βοήθεια', tip_more: 'Κλικ για τις παραπομπές.', u: { gy: ' Gy', h: ' ώρες', d: ' ημέρες', pct: ' %', '': '' } },
@@ -715,7 +719,7 @@
         sat_bid: el ? 'Σάββατα + BID' : 'Saturdays + BID', satsun_bid: el ? 'Σάββατα + Κυριακές + BID' : 'Saturdays + Sundays + BID' };
       let s;
       if (b === 'none') s = el ? 'Καμία αντιστάθμιση' : 'No compensation';
-      else if (acc[b] && !x.solved) s = acc[b] + (el ? ', ίδια d' : ', same d');
+      else if (acc[b] && !x.solved) s = acc[b] + (el ? ', ίδια δόση ανά κλάσμα' : ', same dose per fraction');
       else if (acc[b]) s = acc[b] + ', ' + sgi(x.ext) + (el ? ' ημ., νέα d' : ' d, new d');
       else if (b.indexOf('same_end') === 0) {
         s = (el ? 'Ίδια λήξη, ' + x.n + ' κλ. αντί ' + x.k : 'Same end date, ' + x.n + ' fx instead of ' + x.k);
@@ -735,7 +739,7 @@
       const extras = [];
       if (o.nSat) extras.push(o.nSat + (el ? ' Σάβ.' : ' Sat'));
       if (o.nSun) extras.push(o.nSun + (el ? ' Κυρ.' : ' Sun'));
-      if (o.nBid) extras.push(o.nBid + (el ? ' ημέρες BID' : ' BID days'));
+      if (o.nBid) extras.push(o.nBid + (o.nBid===1 ? (el?' ημέρα BID':' BID day') : (el?' ημέρες BID':' BID days')));
       return o.nNew + ' × ' + f2(o.d) + ' Gy, ' + (el ? 'λήξη ' : 'ends ') + date(o.end) + ' (' + sgi(o.ext) + (el ? ' ημ.)' : ' d)') + (extras.length ? ' · ' + extras.join(', ') : '');
     }
     function optMethod(o) {
@@ -759,10 +763,17 @@
         x_sat: el ? 'Δεν γίνεται θεραπεία το Σάββατο (τμήμα)' : 'Saturday treatment not available (department)',
         x_sun: el ? 'Δεν γίνεται θεραπεία την Κυριακή (τμήμα)' : 'Sunday treatment not available (department)',
         x_bid: el ? 'Δεν γίνεται BID (τμήμα)' : 'BID not available (department)',
+        x_bid_interval: () => el ? 'BID με διάστημα ' + p.h + ' ωρών, κάτω από το ελάχιστο των 6 ωρών του RCR' : 'BID interval of ' + p.h + ' h below the RCR minimum of 6 h',
         x_bid_dose: () => el ? 'BID με d = ' + f2(p.d) + ' Gy > ' + p.max + ' Gy' : 'BID with d = ' + f2(p.d) + ' Gy > ' + p.max + ' Gy',
         x_bid_chemo: el ? 'BID σε ημέρα χημειοθεραπείας (μη καθημερινή χημειοθεραπεία ή d > 1.5 Gy)' : 'BID on a chemotherapy day (non-daily chemotherapy or d > 1.5 Gy)',
         x_bid_consec: el ? 'BID σε συνεχόμενες ημέρες (τμήμα)' : 'BID on consecutive days (department)',
         x_dose_change: el ? 'Δεν επιτρέπεται αλλαγή της δόσης ανά κλάσμα (τμήμα)' : 'Change of dose per fraction not permitted (department)',
+        x_slot: () => (el ? 'Διπλή ή μη έγκυρη θέση κλάσματος στις ' : 'Duplicate or invalid fraction slot on ') + date(p.day),
+        x_delivered: () => (el ? 'Υπάρχει ήδη χορήγηση στις ' : 'A fraction was already delivered on ') + date(p.day),
+        x_before_resume: () => date(p.day) + (el ? ' πριν από την επανέναρξη' : ' is before the resume date'),
+        x_brachy: () => (el ? 'Σύμπτωση με βραχυθεραπεία στις ' : 'Fixed brachytherapy on ') + date(p.day),
+        x_unavailable: () => (el ? 'Μη διαθέσιμη ημέρα ' : 'Unavailable treatment day ') + date(p.day),
+        x_extra_cap: () => el ? p.extra + ' επιπλέον κλάσματα με όριο ' + p.max : p.extra + ' extra fractions exceed the limit of ' + p.max,
         x_extra: el ? 'Δεν επιτρέπονται επιπλέον κλάσματα (τμήμα)' : 'Extra fractions not permitted (department)',
         x_max_d: () => el ? 'd = ' + f2(p.d) + ' Gy πάνω από το όριο του τμήματος (' + p.max + ' Gy)' : 'd = ' + f2(p.d) + ' Gy above the department maximum (' + p.max + ' Gy)',
         x_week: () => el ? p.n + ' κλάσματα σε μία εβδομάδα > όριο τμήματος ' + p.max : p.n + ' fractions in one week > department maximum ' + p.max,
@@ -800,7 +811,7 @@
         t_no_dose_comp: el ? 'Το βήμα 5 δεν εφαρμόζεται: χωρίς επιπλέον δόση για αυτό το σχήμα (σχέδιο RCR 5ης έκδ.). Η θεραπεία συνεχίζεται με την προγραμματισμένη δόση ανά κλάσμα.' : 'Step 5 does not apply: no extra dose for this schedule (RCR 5th ed. draft). Treatment continues at the planned dose per fraction.',
         t_multi: () => (el ? p.list.length + ' διακοπές στη θεραπεία (' : p.list.length + ' interruptions in this course (') + p.list.map((x) => dshort(x[0]) + (x[1] !== x[0] ? '–' + dshort(x[1]) : '') + ': ' + x[2] + (el ? ' ημ.' : ' d')).join(', ') + (el ? '). Η παράταση μετρά σε όλη τη θεραπεία, από την αρχική ημερομηνία λήξης.' : '). The prolongation is counted over the whole course, from the original end date.'),
         t_plan_change: () => el ? 'Από ' + dshort(p.from) + ' το πλάνο άλλαξε σε ' + p.n + ' × ' + p.d + ' Gy (προηγούμενη αντιστάθμιση)· οι στόχοι μένουν της αρχικής συνταγογράφησης.' : 'From ' + dshort(p.from) + ' the plan was changed to ' + p.n + ' × ' + p.d + ' Gy (earlier compensation); the targets remain those of the original prescription.',
-        t_err: () => (el ? 'Λάθος δόσης σε ' + p.n + (p.n === 1 ? ' κλάσμα: ' : ' κλάσματα: ') + sg(p.dphys, 2) + ' Gy στο επίπεδο αναφοράς· EQD2 ' : 'Dose error on ' + p.n + (p.n === 1 ? ' delivered fraction: ' : ' delivered fractions: ') + sg(p.dphys, 2) + ' Gy to the reference level; EQD2 ') + (p.tname || (el ? 'όγκου' : 'tumour')) + ' ' + sg(p.t, 2) + ' Gy' + (p.lname ? ', ' + p.lname + ' ' + sg(p.l, 2) + ' Gy' : '') + (el ? ' (χωρίς παράγοντα χρόνου).' : ' (no time factor).'),
+        t_err: () => (el ? 'Λάθος δόσης σε ' + p.n + (p.n === 1 ? ' κλάσμα: ' : ' κλάσματα: ') + sg(p.dphys, 2) + ' Gy στο επίπεδο αναφοράς · ΔEQD2 ' : 'Dose error on ' + p.n + (p.n === 1 ? ' delivered fraction: ' : ' delivered fractions: ') + sg(p.dphys, 2) + ' Gy to the reference level · ΔEQD2 ') + (p.tname || (el ? 'όγκου' : 'tumour')) + ' ' + sg(p.t, 2) + ' Gy' + (p.lname ? ', ' + p.lname + ' ' + sg(p.l, 2) + ' Gy' : '') + (el ? ' (χωρίς παράγοντα χρόνου).' : ' (no time factor).'),
         t_err_over: el ? 'Η δόση που δόθηκε φτάνει ήδη το συνολικό στόχο: το λάθος δεν διορθώνεται με τα υπόλοιπα κλάσματα. Κλινική απόφαση.' : 'The delivered dose already reaches the intended total: the error cannot be corrected with the remaining fractions. Clinical decision.',
         t_err_small: el ? 'Η διόρθωση Joiner είναι μικρότερη από τη στρογγυλοποίηση της δόσης: τα υπόλοιπα κλάσματα μένουν ως έχουν.' : 'The Joiner correction is smaller than the dose rounding: the remaining fractions stay as planned.',
         t_err_sabr: el ? 'Κανόνας εντοπισμού: χωρίς τροποποιημένο σχήμα (SABR)· το λάθος δόσης χρειάζεται κλινική απόφαση.' : 'Site rule: no modified scheduling (SABR); the dose error needs a clinical decision.',
@@ -831,7 +842,9 @@
     }
     function head(h) {
       const p = h.p || {};
-      const m = { h_no_gap: el ? 'Δεν έχει σημειωθεί διακοπή: τίποτα προς αντιστάθμιση.' : 'No interruption is marked: nothing to compensate.',
+      const m = {
+        h_completed_deviation: el ? 'Ολοκληρώθηκαν τα κλάσματα εξωτερικής ακτινοβόλησης. Η ομάδα χρειάζεται να αξιολογήσει την απόκλιση. Δεν προτείνεται αυτόματη διόρθωση.' : 'All external-beam fractions delivered. A recorded dose deviation needs team review. No automatic correction is proposed.',
+        h_no_gap: el ? 'Δεν έχει σημειωθεί διακοπή: τίποτα προς αντιστάθμιση.' : 'No interruption is marked: nothing to compensate.',
         h_noaccel: el ? 'Συνέχιση με την προγραμματισμένη δόση ανά κλάσμα (χωρίς επιτάχυνση για αυτόν τον εντοπισμό).' : 'Continue at the planned dose per fraction (no acceleration for this site).',
         h_all_excluded: el ? 'Οι κανόνες αποκλείουν κάθε επιλογή: χρειάζεται κλινική απόφαση.' : 'The rules exclude every option: a clinical decision is needed.',
         h_none: el ? 'Η παράταση είναι εντός του επιτρεπτού. Η θεραπεία συνεχίζεται ως έχει.' : 'The prolongation is within the allowance. Treatment continues unchanged.',
@@ -850,7 +863,19 @@
       const p = w.p || {};
       const m = {
         e_site: () => el ? 'Άγνωστος εντοπισμός: ' + p.site : 'Unknown site: ' + p.site,
+        e_rate: el ? 'Η τιμή K ή Dprolif πρέπει να είναι μη αρνητικός αριθμός.' : 'Enter a finite, non-negative value for K or Dprolif.',
+        e_incomplete_date: el ? 'Διορθώστε το πεδίο ημερομηνίας πριν από τον υπολογισμό.' : 'Correct the date before calculating.',
+        e_dual_rate: el ? 'Δηλώστε μόνο μία παράμετρο επαναποικισμού, K ή Dprolif. Το αρχείο περιέχει και τις δύο.' : 'Enter only one repopulation rate, K or Dprolif. The file contains both.',
+        e_date: () => (el ? 'Μη έγκυρη ημερομηνία. Χρησιμοποιήστε ΕΕΕΕ-ΜΜ-ΗΗ. ' : 'Invalid calendar date. Use YYYY-MM-DD. ') + String(p.value ?? '').slice(0, 32),
         e_generic: () => (el ? 'Μη έγκυρα στοιχεία: ' : 'Invalid input: ') + p.msg,
+        e_history_loss: el ? 'Η εφαρμογή δεν μπορεί να διατηρήσει όλους τους κανόνες ή τις παραμέτρους του αρχείου. Ελέγξτε τα πεδία του αρχείου.' : 'Some case rules or parameters cannot be preserved. Check the input fields.',
+        e_history_conflict: el ? 'Το αναλυτικό ιστορικό δεν συνδυάζεται με ξεχωριστές αναπληρώσεις ή αλλαγή πλάνου.' : 'Explicit history cannot be combined with extra deliveries or a plan change.',
+        e_duplicate_correction: el ? 'Υπάρχουν δύο διορθώσεις δόσης για το ίδιο κλάσμα. Κρατήστε μία ανά χορήγηση.' : 'Two dose corrections refer to the same fraction. Keep one correction per delivery.',
+        e_history_record: el ? 'Ελέγξτε ημερομηνία, σειρά, δόση και φάση στο ιστορικό χορηγήσεων.' : 'Check dates, slots, doses and phases in the delivery history.',
+        e_given_dose: el ? 'Ελέγξτε τη δόση ανά κλάσμα στο σχήμα τμήματος.' : 'Check the dose per fraction in the department schedule.',
+        e_given_match: t('given_no_solution'),
+        e_given_count: el ? 'Το σχήμα τμήματος δεν χωρά με αυτό το πλήθος κλασμάτων και ημερών BID. Αλλάξτε τις ημέρες ή επιλέξτε ημερομηνίες στο ημερολόγιο.' : 'The requested fraction and BID counts cannot fit. Change the available days or select dates on the calendar.',
+        e_bid_hours: el ? 'Συμπληρώστε έγκυρο διάστημα BID μεγαλύτερο από 0 και μικρότερο από 24 ώρες.' : 'Enter a BID interval greater than 0 and less than 24 hours.',
         e_outage: el ? 'Η έναρξη βλάβης χρειάζεται και ημερομηνία επανέναρξης.' : 'An outage start needs a resume date.',
         e_missed_before: () => el ? 'Η χαμένη ημέρα ' + date(p.d) + ' είναι πριν από την έναρξη της θεραπείας (' + date(p.start) + ').' : 'Missed day ' + date(p.d) + ' is before the start of treatment (' + date(p.start) + ').',
         e_resume_before: () => el ? 'Η επανέναρξη (' + date(p.r) + ') πρέπει να είναι μετά την τελευταία χαμένη ημέρα (' + date(p.m) + ').' : 'The resume date (' + date(p.r) + ') must be after the last missed day (' + date(p.m) + ').',

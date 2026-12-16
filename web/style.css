@@ -132,10 +132,10 @@ ul.notes { margin: 6px 0 0; padding-left: 18px; color: var(--muted); font-size: 
 
 /* decision */
 .decision { border-left: 6px solid var(--accent); background: linear-gradient(100deg, var(--accent-soft), var(--panel) 46%); }
-.decision.no_action { background: linear-gradient(100deg, var(--good-soft), var(--panel) 46%); } .decision.clinical_decision { background: linear-gradient(100deg, var(--warn-soft), var(--panel) 46%); } .decision.error { background: linear-gradient(100deg, var(--bad-soft), var(--panel) 46%); }
-.decision.no_action { border-left-color: var(--good); } .decision.clinical_decision { border-left-color: var(--warn); } .decision.error { border-left-color: var(--bad); }
+.decision.no_action { background: linear-gradient(100deg, var(--good-soft), var(--panel) 46%); } .decision:is(.clinical_decision, .completed_deviation) { background: linear-gradient(100deg, var(--warn-soft), var(--panel) 46%); } .decision.error { background: linear-gradient(100deg, var(--bad-soft), var(--panel) 46%); }
+.decision.no_action { border-left-color: var(--good); } .decision:is(.clinical_decision, .completed_deviation) { border-left-color: var(--warn); } .decision.error { border-left-color: var(--bad); }
 .status { font: 500 0.74rem/1 var(--f-num); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
-.decision.no_action .status { color: var(--good); } .decision.clinical_decision .status { color: var(--warn); } .decision.error .status { color: var(--bad); }
+.decision.no_action .status { color: var(--good); } .decision:is(.clinical_decision, .completed_deviation) .status { color: var(--warn); } .decision.error .status { color: var(--bad); }
 .headline { font: 600 1.65rem/1.15 var(--f-display); margin: 6px 0 6px; }
 .subline { font: 0.92rem/1.4 var(--f-num); color: var(--muted); margin: 0 0 8px; }
 ol.trace { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 5px; font-size: 0.9rem; max-width: 76ch; }
@@ -430,6 +430,9 @@ body.touring .dock { display: none !important; }
 #case-dialog h2 { margin: 0 0 8px; }
 #case-dialog .rowbtn { flex-wrap: wrap; }
 #case-save-error { color: var(--bad); }
+
+#import-error { width: min(660px, 85vw); line-height: 1.55; white-space: normal; }
+#import-error button { color: inherit; text-decoration: underline; }
 
 /* Desktop schedule summary. The full report uses the original print layout. */
 @media screen {

@@ -30,6 +30,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 
 from .gap import GapPlanner, Option
+from .rules import MIN_BID_HOURS
 from .schedule import bid_dates, has_consecutive_bid
 
 FAMILY_RANK = {"error": 0, "weekend": 1, "bid": 2, "weekend_bid": 3, "accel_dose": 4, "same_end": 5,
@@ -46,7 +47,7 @@ EDITION_RULES = {
 
 @dataclass
 class Decision:
-    status: str                      # no_gap | no_action | recommended | clinical_decision
+    status: str                      # no_gap | completed_deviation | no_action | recommended | clinical_decision
     headline: str
     recommended: Option | None
     trace: list[str] = field(default_factory=list)
@@ -60,6 +61,25 @@ def rejection_reasons(p: GapPlanner, o: Option) -> list[str]:
     c, r = p.c, p.rules
     d = o.max_level_dose          # highest dose per fraction to any dose level
     why: list[str] = []
+    # Apply limits to the final dates and counts, regardless of how the option was built.
+    history = {f.date for f in p.delivered}
+    fixed = {f.date for f in p.fixed}
+    slots = set()
+    for f in o.new_fractions:
+        day = f.date
+        if (day, f.slot) in slots or f.slot not in (0, 1) or (f.slot == 1 and (day, 0) not in slots):
+            why.append(f"Invalid or duplicate fraction slot on {day}")
+        slots.add((day, f.slot))
+        if f.slot != 0:
+            continue
+        if day in history:
+            why.append(f"{day} already contains a delivered fraction")
+        elif day < p.resume:
+            why.append(f"{day} is before the resume date")
+        elif day in fixed:
+            why.append(f"{day} conflicts with fixed brachytherapy")
+        elif day in p.unavailable:
+            why.append(f"{day} is unavailable or closed")
     if o.n_saturdays and not c.allow_saturday:
         why.append("Saturday treatment not available (local)")
     if o.n_sundays and not c.allow_sunday:
@@ -67,6 +87,8 @@ def rejection_reasons(p: GapPlanner, o: Option) -> list[str]:
     if o.n_bid_days:
         if not c.allow_bid:
             why.append("BID not available (local)")
+        if c.bid_interval_h < MIN_BID_HOURS:
+            why.append(f"BID interval {c.bid_interval_h:g} h below the RCR minimum of {MIN_BID_HOURS:g} h")
         if d > c.bid_max_dose + 1e-9:
             why.append(f"BID with d = {d:.2f} Gy > {c.bid_max_dose:g} Gy (RCR)")
         if c.chemo_dates:
@@ -79,8 +101,11 @@ def rejection_reasons(p: GapPlanner, o: Option) -> list[str]:
             why.append("BID on consecutive days (local)")
     if abs(o.scale - p.s0) > 1e-9 and not c.allow_dose_change:
         why.append("change of dose per fraction not permitted (local)")
-    if o.family == "extra" and not c.allow_extra_fractions:
+    extra = o.n_new - p.remaining
+    if extra > 0 and not c.allow_extra_fractions:
         why.append("extra fractions not permitted (local)")
+    elif extra > 0 and extra > c.max_extra_fractions:
+        why.append(f"{extra} extra fractions exceed the local maximum of {c.max_extra_fractions}")
     if c.max_dose_per_fraction is not None and d > c.max_dose_per_fraction + 1e-9:
         why.append(f"d = {d:.2f} Gy above the local maximum of {c.max_dose_per_fraction:g} Gy")
     if c.max_fractions_per_week is not None:
@@ -92,7 +117,7 @@ def rejection_reasons(p: GapPlanner, o: Option) -> list[str]:
         why.append(f"peak 7-day dose +{o.weekly_increase_pct:.0f} % > local maximum of +{c.max_weekly_increase_pct:g} % (acute reactions)")
     if r.max_overall_time_days is not None and o.overall_time > r.max_overall_time_days:
         why.append(f"overall time {o.overall_time} d > {r.max_overall_time_days} d ({r.site_name or 'site'} rule)")
-    if r.no_dose_compensation and o.family != "error" and (abs(o.scale - p.s0) > 1e-9 or o.family == "extra"):
+    if r.no_dose_compensation and o.family != "error" and (abs(o.scale - p.s0) > 1e-9 or extra > 0):
         why.append("no extra dose after an interruption of this schedule (RCR 5th ed. draft: 1-week breast)")
     if r.no_acceleration and o.family != "baseline":
         why.append("modified scheduling not appropriate for this site (RCR: no acceleration for SABR)")
@@ -158,6 +183,10 @@ def _sort_key(o: Option):
 # --------------------------------------------------------------------------- #
 def decide(p: GapPlanner, options: list[Option] | None = None) -> Decision:
     opts = p.options() if options is None else list(options)
+    if p.remaining == 0 and p.has_dose_error:
+        return Decision("completed_deviation",
+                        "All external-beam fractions delivered. A recorded dose deviation needs team review. "
+                        "No automatic correction is proposed.", None, trace=[_dose_error_summary(p)])
     if p.remaining == 0 or not opts:
         return Decision("no_gap", "No fractions remaining: nothing to compensate.", None)
 
@@ -295,15 +324,20 @@ def decide(p: GapPlanner, options: list[Option] | None = None) -> Decision:
                 "without raising the late-tissue dose beyond tolerance.", candidates=cands)
 
 
-def _decide_error(p: GapPlanner, opts, feasible, rejected, base, ideal, mx, trace, done):
-    """Dose-error branch. Returns a Decision, or None to continue with the gap flow."""
+def _dose_error_summary(p: GapPlanner) -> str:
     errs = p.dose_errors
     dphys = sum(e.actual - e.intended for e in errs)
     t_eff = p.error_effect(p.tumour)
     l_eff = p.error_effect(p.oars[0]) if p.oars else None
-    trace.append(f"Dose error on {len(errs)} delivered fraction{'s' if len(errs) > 1 else ''}: {dphys:+.2f} Gy to the reference level; "
-                 f"EQD2 {p.tumour.name} {t_eff:+.2f} Gy"
-                 + (f", {p.oars[0].name} {l_eff:+.2f} Gy" if l_eff is not None else "") + " (no time factor).")
+    late = f", {p.oars[0].name} {l_eff:+.2f} Gy" if l_eff is not None else ""
+    return (f"Dose deviation on {len(errs)} delivered fraction{'s' if len(errs) > 1 else ''}. "
+            f"Reference dose change {dphys:+.2f} Gy. "
+            f"ΔEQD2 {p.tumour.name} {t_eff:+.2f} Gy{late} (no time factor).")
+
+
+def _decide_error(p: GapPlanner, opts, feasible, rejected, base, ideal, mx, trace, done):
+    """Dose-error branch. Returns a Decision, or None to continue with the gap flow."""
+    trace.append(_dose_error_summary(p))
     err_all = [o for o in opts if o.family == "error"]
     if p.joiner_target() is None:
         trace.append("The delivered dose already reaches the intended total: the error cannot be corrected by "

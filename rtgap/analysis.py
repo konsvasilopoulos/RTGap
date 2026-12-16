@@ -149,9 +149,13 @@ def resume_scenarios(p: GapPlanner, outage_start: dt.date, resume_dates) -> list
     pc = init.get("plan_change")
     if pc is not None and pc[0] > outage_start:
         pc = None
+    # Reuse pre-outage records before applying dose errors. An explicit [] is meaningful.
+    history = init.get("delivered")
+    if history is not None:
+        history = [f for f in history if f.date < outage_start]
     for r in sorted(resume_dates):
         missed = outage_missed(p, outage_start, r)
-        q = p.variant(missed_dates=earlier + missed, resume_date=r, delivered=None,
+        q = p.variant(missed_dates=earlier + missed, resume_date=r, delivered=history,
                       extra_delivered=extra, dose_errors=errs, plan_change=pc)
         dec = decide(q)
         base = next(o for o in dec.feasible + dec.rejected if o.family == "baseline") if q.remaining else None

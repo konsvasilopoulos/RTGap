@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.12.0 · Clarity — 2026-12-16
+
+* Review the prescription, interruption calendar and projected dates together on desktop. Both compact and detailed views remain available.
+* Compare EQD2 changes for the targets and organs at risk against each tissue's original plan. Expand the absolute values or compare two options and inspect just the changed EBRT dates.
+* Distinguish the selected schedule from the model suggestion in the workspace, PDF and treatment sheet. Confirm a replacement if the selected option is no longer available.
+* Try the synthetic missed-Friday example. The separate experimental calendar search only reads eligible cases and cannot select a plan.
+* Include the reviewed 1.11.2 candidate fixes below for input validation, prospective BID eligibility, history and final schedule checks. A previously accepted input can now produce an error or an excluded option. Check the original data when reopening a case.
+* [Interpretation, limits and reproduction](docs/REFERENCE.md#clarity-desktop-comparison). Research and education only.
+
 ## 1.11.1 — 2026-11-23
 * Calculate the 2 Gy reference fraction with the selected tissue model, including transitions below 2 Gy.
 * Show tumour BED change relative to the prescription, tissue-specific thresholds and parameter sources.

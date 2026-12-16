@@ -81,6 +81,11 @@ def history_lines(p: GapPlanner) -> list[str]:
     return out
 
 
+def _course_status(s):
+    resume = f", resume {_fmt_date(s['resume'])}" if s['remaining'] else ""
+    return f"{s['delivered']} delivered, {s['remaining']} remaining{resume}"
+
+
 def text_report(p: GapPlanner, dec: Decision, sens=None, scenarios=None) -> str:
     s = p.summary()
     rx = p.rx
@@ -88,7 +93,7 @@ def text_report(p: GapPlanner, dec: Decision, sens=None, scenarios=None) -> str:
          f"Prescription : {rx.describe()}",
          f"Dates        : start {_fmt_date(rx.start)}, planned end {_fmt_date(s['planned_end'])} (T = {s['planned_T']} d)",
          f"Missed       : {', '.join(d.isoformat() for d in s['missed']) or '-'}",
-         f"Status       : {s['delivered']} delivered, {s['remaining']} remaining, resume {_fmt_date(s['resume'])}",
+         f"Status       : {_course_status(s)}",
          *[f"History      : {h}" for h in history_lines(p)],
          f"Rules        : {_rules_line(p)}",
          f"Local        : {_constraints_line(p)}",
@@ -360,9 +365,10 @@ def html_report(p: GapPlanner, dec: Decision, title: str = "Gap compensation",
     last = last + dt.timedelta(days=6 - last.weekday())
     n_before = sum(1 for f in p.delivered if f.date < first)
 
-    cls = {"recommended": "", "no_action": "na", "clinical_decision": "cd", "no_gap": "na"}[dec.status]
+    cls = {"recommended": "", "no_action": "na", "clinical_decision": "cd", "completed_deviation": "cd", "no_gap": "na"}[dec.status]
     label = {"recommended": "Recommended", "no_action": "No compensation needed",
-             "clinical_decision": "Clinical decision needed", "no_gap": "Nothing to do"}[dec.status]
+             "clinical_decision": "Clinical decision needed", "completed_deviation": "Dose deviation for review",
+             "no_gap": "Nothing to do"}[dec.status]
     cand = ""
     if dec.candidates:
         cand = ("<p class='note'>Options to weigh: " +
@@ -425,7 +431,7 @@ window.addEventListener('beforeprint',()=>document.querySelectorAll('details').f
 <div class="card"><dl>
 <dt>Prescription</dt><dd>{e(rx.describe())} · {_fmt_date(rx.start)} → {_fmt_date(s['planned_end'])} (T = {s['planned_T']} d)</dd>
 <dt>Missed</dt><dd>{', '.join(_fmt_date(d) for d in s['missed']) or '-'}</dd>
-<dt>Status</dt><dd>{s['delivered']} delivered, {s['remaining']} remaining, resume {_fmt_date(s['resume'])}</dd>
+<dt>Status</dt><dd>{_course_status(s)}</dd>
 {''.join(f"<dt>History</dt><dd>{e(h)}</dd>" for h in history_lines(p))}
 <dt>Rules</dt><dd>{e(_rules_line(p))}</dd>{notes_block}{proto}
 <dt>Local</dt><dd>{e(_constraints_line(p))}</dd>

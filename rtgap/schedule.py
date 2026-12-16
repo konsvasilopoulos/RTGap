@@ -36,7 +36,14 @@ def parse_date(value) -> dt.date:
         return value.date()
     if isinstance(value, dt.date):
         return value
-    return dt.date.fromisoformat(str(value).strip())
+    if isinstance(value, str) and len(value) == 10:
+        try:
+            day = dt.date.fromisoformat(value)
+            if day.isoformat() == value:
+                return day
+        except ValueError:
+            pass
+    raise ValueError(f"Invalid calendar date {value!r}. Expected YYYY-MM-DD.")
 
 
 def parse_weekdays(values: Iterable) -> tuple[int, ...]:

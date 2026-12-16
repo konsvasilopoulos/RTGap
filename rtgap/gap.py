@@ -366,7 +366,19 @@ class GapPlanner:
         seq = [rx.phase_of(i) for i in range(n_total)]      # phase of the i-th fraction given
         self.s0 = 1.0                                       # current scale of the plan (after an earlier change)
         pc_from, pc_alloc, pc_scale = None, None, 1.0
-        if delivered is None:
+        if delivered is not None:
+            if self.extra_dates or plan_change is not None:
+                raise ValueError("Explicit delivery history cannot be combined with extra_delivered or plan_change")
+            seen = set()
+            delivered = sorted(delivered)
+            for f in delivered:
+                if (f.date < rx.start or f.date in self.missed or not math.isfinite(f.dose)
+                        or f.dose <= 0 or not 0 <= f.phase < len(rx.phases)
+                        or f.slot not in (0, 1) or (f.date, f.slot) in seen
+                        or (f.slot == 1 and (f.date, 0) not in seen)):
+                    raise ValueError(f"Invalid or duplicate explicit fraction on {f.date.isoformat()}")
+                seen.add((f.date, f.slot))
+        else:
             missed = set(self.missed)
             dates = [f.date for f in self.planned if f.date < self.resume and f.date not in missed]
             slots = [(d, 0) for d in dates]
@@ -402,7 +414,7 @@ class GapPlanner:
                 ph = seq[i]
                 sc = pc_scale if (pc_from is not None and d >= pc_from) else 1.0
                 delivered.append(Fraction(d, sl, sc * rx.ref_dose(ph), ph))
-        self.delivered = sorted(delivered)
+        self.delivered = delivered  # both explicit records and generated slots are ordered above
         if any(f.date >= self.resume for f in self.delivered):
             raise ValueError("delivered fractions must be before the resume date")
 
@@ -410,10 +422,14 @@ class GapPlanner:
         self.dose_errors: list[DoseError] = []
         if errs_in:
             idx = {(f.date, f.slot): i for i, f in enumerate(self.delivered)}
+            corrected = set()
             for d, sl, x in errs_in:
+                if (d, sl) in corrected:
+                    raise ValueError(f"Duplicate correction on {d.isoformat()}, slot {sl}")
+                corrected.add((d, sl))
                 if (d, sl) not in idx:
                     raise ValueError(f"dose error on {d.isoformat()}: no fraction was delivered that day")
-                if x <= 0:
+                if not math.isfinite(x) or x <= 0:
                     raise ValueError(f"dose error on {d.isoformat()}: the delivered dose must be > 0 "
                                      "(a fraction that was not given is a missed date)")
                 i = idx[(d, sl)]
@@ -825,6 +841,9 @@ class GapPlanner:
     def custom_option(self, title: str, dates: Sequence[dt.date], bid_dates_: Sequence[dt.date] = (),
                       strategy: str = "match_tumour", dose: float | None = None) -> Option:
         """User-defined pattern. ``strategy``: keep_d | match_tumour | match_late | dose."""
+        if (not dates or len(set(dates)) != len(dates) or len(set(bid_dates_)) != len(bid_dates_)
+                or not set(bid_dates_).issubset(dates)):
+            raise ValueError("Use unique treatment dates and select BID dates from those dates")
         slots = [Fraction(d, 0) for d in dates] + [Fraction(d, 1) for d in bid_dates_]
         if strategy == "keep_d":
             return self.evaluate("custom", title, "User defined", slots, self.d_cur, "keep_d")

@@ -136,8 +136,14 @@
     const siteName = tr.siteName(p.siteId, p.site);
     d.kv([[L('rep_case'), (meta.caseRef || '–') + (meta.title ? ' · ' + meta.title : '')], [L('s_site'), siteName + (p.rules.category ? ' · RCR ' + L('cat') + ' ' + p.rules.category : '')]]);
 
+    if(m.sel&&p.remaining){
+      const different=dec.recommended&&m.sel!==dec.recommended;
+      const title=a.lang==='el'?'Επιλεγμένο σχήμα':'Selected schedule';
+      d.text(title+' · '+tr.optTitle(m.sel),{size:10,weight:600,after:3});
+      if(different)d.text(a.lang==='el'?'Η επιλογή διαφέρει από την πρόταση του RTGap.':'The selection differs from the RTGap suggestion.',{size:10,color:COL.warn,after:5});
+    }
     // decision box
-    const stCol = { recommended: COL.accent, no_action: COL.good, clinical_decision: COL.warn, no_gap: COL.good }[dec.status];
+    const stCol = { recommended: COL.accent, no_action: COL.good, clinical_decision: COL.warn, completed_deviation: COL.warn, no_gap: COL.good }[dec.status];
     const boxTop = d.y; d.y += 10;
     d.text(L('st_' + dec.status).toUpperCase(), { size: 8.5, fam: MONO, color: stCol, indent: 14, after: 2 });
     d.text(tr.head(dec.head), { size: 15, weight: 600, fam: SERIF, indent: 14, after: 2, lh: 20 });
@@ -150,6 +156,10 @@
     if (dec.candidates.length) d.text(L('weigh') + ': ' + dec.candidates.map((o) => tr.optTitle(o)).join(' · '), { size: 9.8, color: COL.warn, after: 2 });
     if (p.inputWarnings.length) { d.text(L('input_checks'), { size: 10, weight: 600, after: 3 }); d.bullets(p.inputWarnings.map((w) => tr.issue(w)), { color: COL.warn }); }
 
+    if (m.given && m.given.rejected.length) {
+      d.text(L('given_excluded'), { size: 10, weight: 600, color: COL.bad, after: 3 });
+      d.bullets(m.given.rejected.map(r => tr.reason(r)), { color: COL.bad });
+    }
     // summary
     d.h2(L('rep_summary'));
     const rxLine = rx.multilevel ? rx.phases.map((ph, i) => (ph.name || L('phase') + ' ' + (i + 1)) + ': ' + ph.n + ' × (' + Object.entries(ph.levels).filter(([, v]) => v > 0).map(([k, v]) => k + ' ' + v).join(', ') + ') Gy').join('; ') + ' → ' + rx.levelNames.map((k) => k + ' ' + (+rx.totalLevel(k).toFixed(2)) + ' Gy').join(', ')
@@ -161,20 +171,21 @@
       [L('missed_n'), p.missed.length ? p.missed.map(tr.dshort).join(', ') : '–'], [L('cause'), L('cause_' + (p.rules.gapCause || ''))],
     ].concat(p.interruptions.length > 1 ? [[L('intr_n'), p.interruptions.map((x, i) => (i + 1) + ') ' + tr.dshort(x[0]) + (x[1] !== x[0] ? '–' + tr.dshort(x[1]) : '') + ' (' + x[2] + ' ' + L('fx') + ')').join(' · ')]] : [],
       p.extraDates.length ? [[L('lg_extra'), p.extraDates.map(tr.dshort).join(', ')]] : [],
-      p.doseErrors.length ? [[L('err_title'), p.doseErrors.map((e) => tr.dshort(e.day) + ': ' + tr.f2(e.actual) + ' Gy (' + L('planned_c').toLowerCase() + ' ' + tr.f2(e.intended) + ')').join(' · ')]] : [],
+      p.doseErrors.length ? [[L('err_title'), p.doseErrors.map((e) => tr.dshort(e.day) + (e.slot === 1 ? ' · BID 2' : '') + ': ' + tr.f2(e.actual) + ' Gy (' + L('planned_c').toLowerCase() + ' ' + tr.f2(e.intended) + ')').join(' · ')]] : [],
       p.planChange ? [[L('pc_title'), tr.dshort(p.planChange.from) + ': ' + p.planChange.n + ' × ' + p.planChange.d + ' Gy']] : [], [
-      [L('status_line'), p.delivered.length + ' ' + L('delivered_n') + ', ' + p.remaining + ' ' + L('remaining_n') + '; ' + L('resume').toLowerCase() + ' ' + tr.date(p.resume)],
+      [L('status_line'), p.delivered.length + ' ' + L('delivered_n') + ', ' + p.remaining + ' ' + L('remaining_n') + (p.remaining ? ' · ' + L('resume').toLowerCase() + ' ' + tr.date(p.resume) : '')],
       [L('allowance'), p.rules.max != null ? L('ideal') + ' ≤ ' + p.rules.ideal + ', ' + L('max') + ' ≤ ' + p.rules.max + ' ' + L('days') + (p.rules.maxOTT ? '; ' + L('ott_cap') + ' ≤ ' + p.rules.maxOTT + ' ' + L('days') : '') + ' [1]' : '–'],
       [L('tumour'), tum],
     ].concat(p.oars.map((o, i) => [o.name, 'α/β = ' + o.ab + ' Gy; ' + L('ratio').toLowerCase() + ' ' + (Array.isArray(o.ratio) ? o.ratio.map((x) => +x.toFixed(3)).join('/') : o.ratio) + (o.repairH ? '; T½ ' + o.repairH + ' h' : '') + (o.maxEqd2 != null ? '; ' + L('limit') + ' ' + o.maxEqd2 : '') + '; EQD2 ' + p.plannedOars[i].toFixed(1) + ' Gy'])).concat([
-      [L('dept_line'), L('guid_' + (p.rules.guidance || 'rcr2019')) + ' · ' + (m.cfg && m.cfg.audit && m.cfg.audit.protocol ? L('proto_title') + ': ' + m.cfg.audit.protocol + ' · ' : '') + L('c_sat') + ': ' + yn(c.allow_saturday) + ' · ' + L('c_sun') + ': ' + yn(c.allow_sunday) + ' · BID: ' + yn(c.allow_bid) + ' (≥ ' + c.bid_interval_h + ' h, d ≤ ' + c.bid_max_dose + ' Gy) · ' + L('c_dose') + ': ' + yn(c.allow_dose_change) + ' · ' + L('c_extra') + ': ' + yn(c.allow_extra_fractions) + (c.max_dose_per_fraction != null ? ' · d ≤ ' + c.max_dose_per_fraction + ' Gy' : '') + (c.max_fractions_per_week != null ? ' · ≤ ' + c.max_fractions_per_week + ' ' + L('fx') + '/wk' : '') + (c.max_weekly_increase_pct != null ? ' · ' + L('c_weekly') + ' ' + c.max_weekly_increase_pct : '') + ' · ' + L('c_tolT') + ' ' + (c.max_tumour_deficit_pct == null ? L('not_set') : c.max_tumour_deficit_pct) + ' · ' + L('c_tolL') + ' ' + (c.max_late_increase_pct == null ? L('not_set') : c.max_late_increase_pct)],
+      [L('dept_line'), L('guid_' + (p.rules.guidance || 'rcr2019')) + ' · ' + (m.cfg && m.cfg.audit && m.cfg.audit.protocol ? L('proto_title') + ': ' + m.cfg.audit.protocol + ' · ' : '') + L('c_sat') + ': ' + yn(c.allow_saturday) + ' · ' + L('c_sun') + ': ' + yn(c.allow_sunday) + ' · BID: ' + yn(c.allow_bid && c.bid_interval_h >= RT.MIN_BID_HOURS) + ' (' + c.bid_interval_h + ' h, d ≤ ' + c.bid_max_dose + ' Gy) · ' + L('c_dose') + ': ' + yn(c.allow_dose_change) + ' · ' + L('c_extra') + ': ' + yn(c.allow_extra_fractions) + (c.max_dose_per_fraction != null ? ' · d ≤ ' + c.max_dose_per_fraction + ' Gy' : '') + (c.max_fractions_per_week != null ? ' · ≤ ' + c.max_fractions_per_week + ' ' + L('fx') + '/wk' : '') + (c.max_weekly_increase_pct != null ? ' · ' + L('c_weekly') + ' ' + c.max_weekly_increase_pct : '') + ' · ' + L('c_tolT') + ' ' + (c.max_tumour_deficit_pct == null ? L('not_set') : c.max_tumour_deficit_pct) + ' · ' + L('c_tolL') + ' ' + (c.max_late_increase_pct == null ? L('not_set') : c.max_late_increase_pct)],
     ])));
     const notes = tr.siteNotes(p.siteId, p.site); if (notes.length) { d.text(L('site_notes'), { size: 10, weight: 600, after: 3 }); d.bullets(notes); }
 
     // schedule
     const o = m.sel;
     if (o && p.remaining) {
-      d.h2(L('rep_selected') + ': ' + tr.optTitle(o));
+      d.h2(a.lang==='el'?'Επιλεγμένο σχήμα':'Selected schedule');
+      d.text(tr.optTitle(o),{size:11,weight:600,after:4});
       const mm = tr.optMethod(o); d.text(mm.text + ' ' + refTxt(mm.refs), { size: 9.8, color: COL.muted, after: 6 });
       calendar(d, p, o, tr);
       const rem = rx.multilevel ? Object.keys(o.phaseCounts).sort().map((ph) => (rx.phases[ph].name || L('phase') + ' ' + (+ph + 1)) + ': ' + o.phaseCounts[ph] + ' × (' + Object.entries(o.phaseDoses[ph]).map(([k, v]) => k + ' ' + v.toFixed(2)).join(', ') + ') Gy').join('; ') + ' (' + L('scale') + ' ' + o.scale.toFixed(3) + ')'
@@ -190,12 +201,12 @@
       if (o.warnings.length) { d.text(L('warnings'), { size: 10, weight: 600, after: 3 }); d.bullets(o.warnings.map((w) => tr.reason(w) + ' ' + refTxt(w.refs)), { color: COL.warn }); }
     }
     // all options
-    if (p.remaining && dec.feasible.length) {
+    if (p.remaining && (dec.feasible.length || dec.rejected.length)) {
       d.h2(L('rep_all'));
       const late = p.oars[0];
       const cols = [{ label: L('col_option'), w: late ? 0.42 : 0.54 }, { label: 'd (Gy)', w: 0.09, align: 'r' }, { label: 'Δ ' + (rx.multilevel ? p.tumour.name : L('col_t')), w: 0.12, align: 'r' }].concat(late ? [{ label: 'Δ ' + late.name, w: 0.12, align: 'r' }] : [], [{ label: L('col_n'), w: 0.06, align: 'r' }, { label: L('col_end'), w: 0.12, align: 'r' }, { label: L('col_ext'), w: 0.07, align: 'r' }]);
       const row = (x, ex) => [{ t: (x.recommended ? '★ ' : '') + tr.optTitle(x) + (ex ? '\n' + x.rejected.map((w) => '✕ ' + tr.reason(w) + ' ' + refTxt(w.refs)).join('\n') : ''), weight: x === o ? 600 : 400 }, { t: x.d.toFixed(2), mono: true }, { t: tr.sg(x.tumour.delta), mono: true, color: x.tumour.delta < -0.05 ? COL.bad : COL.ink }].concat(late ? [{ t: tr.sg(x.oars[0].delta), mono: true, color: x.oars[0].delta > 0.05 ? COL.bad : COL.ink }] : [], [{ t: String(x.nNew), mono: true }, { t: tr.dshort(x.end), mono: true }, { t: tr.sgi(x.ext), mono: true }]);
-      d.table(cols, dec.feasible.map((x) => row(x, false)));
+      if (dec.feasible.length) d.table(cols, dec.feasible.map((x) => row(x, false)));
       d.text(L('col_delta') + '.', { size: 8.8, color: COL.muted, after: 6 });
       if (dec.rejected.length) { d.text(L('excluded'), { size: 10, weight: 600, after: 4 }); d.table(cols, dec.rejected.map((x) => row(x, true))); }
     }
@@ -255,6 +266,8 @@
     const rxLine = rx.multilevel ? rx.levelNames.map((k) => k + ' ' + (+rx.totalLevel(k).toFixed(2)) + ' Gy').join(', ') : rx.n + ' × ' + rx.refDose(0) + ' Gy = ' + (+rx.totalDose.toFixed(2)) + ' Gy';
     d.kv([[L('rep_case'), (meta.caseRef || '–') + (meta.title ? ' · ' + meta.title : '')], [L('s_site'), tr.siteName(p.siteId, p.site)], [L('rx_line'), rxLine],
       [L('sheet_schedule'), tr.optTitle(o)], [L('status_line'), p.delivered.length + ' ' + L('delivered_n') + ' · ' + o.nNew + ' ' + L('sheet_to_give') + ' · ' + L('ends').toLowerCase() + ' ' + tr.date(o.end)]]);
+    if(m.dec.recommended&&m.sel!==m.dec.recommended)
+      d.text(a.lang==='el'?'Η επιλογή διαφέρει από την πρόταση του RTGap.':'The selection differs from the RTGap suggestion.',{size:10,color:COL.warn,after:4});
     // key instructions
     const notes = [];
     const changed = Math.abs(o.scale - p.s0) > 1e-9;

@@ -38,7 +38,7 @@ footer { padding: 24px 0 40px; color: var(--mut); font-size: .88rem; border-top:
 <p class="lead" data-el="Τι έχει ελεγχθεί, με τι, και τι όχι ακόμη. Οι πίνακες αυτής της σελίδας υπολογίζονται τώρα, στον browser σας, με την ίδια μηχανή που τρέχει στην εφαρμογή." data-en="What has been checked, against what, and what has not been checked yet. The tables on this page are calculated now, in your browser, by the same engine that runs in the app."></p>
 <div class="nums">
   <div><b id="n-self">–</b><span data-el="τιμές αυτοελέγχου σωστές σε αυτή τη συσκευή" data-en="self-test values correct on this device"></span></div>
-  <div><b>__CASES__</b><span data-el="τυχαία περιστατικά όπου οι δύο μηχανές συμφωνούν" data-en="randomised cases on which the two engines agree"></span></div>
+  <div><b>__CASES__</b><span data-el="συνθετικές είσοδοι · __COMPARED__ συγκρίθηκαν, __REJECTED__ απορρίφθηκαν και από τις δύο μηχανές" data-en="synthetic inputs · __COMPARED__ compared, __REJECTED__ rejected by both engines"></span></div>
   <div><b>__PYTEST__</b><span data-el="αυτόματα tests σε Python" data-en="automated Python tests"></span></div>
   <div><b id="n-rad">–</b><span data-el="σχήματα σε συμφωνία με το RadComp" data-en="schedules in agreement with RadComp"></span></div>
   <div><b id="n-lql">–</b><span data-el="σχήματα εντός ανοχής στο συγκρίσιμο μέγεθος" data-en="schedules within tolerance vs LQL-Equiv"></span></div>
@@ -54,7 +54,9 @@ footer { padding: 24px 0 40px; color: var(--mut); font-size: .88rem; border-top:
   <h2 data-el="2 · Δύο ανεξάρτητες υλοποιήσεις" data-en="2 · Two independent implementations"></h2>
   <p class="sub" data-el="Το ίδιο μοντέλο είναι γραμμένο δύο φορές: σε Python (βιβλιοθήκη και γραμμή εντολών) και σε JavaScript (η εφαρμογή). Σε κάθε αλλαγή του κώδικα, τυχαία περιστατικά περνούν και από τις δύο και τα αποτελέσματα συγκρίνονται." data-en="The same model is written twice: in Python (library and command line) and in JavaScript (the app). At every change of the code, randomised cases go through both and the results are compared."></p>
   <div class="scroll"><table><tbody>
-    <tr><td data-el="Περιστατικά" data-en="Cases"></td><td class="n">__CASES__</td></tr>
+    <tr><td data-el="Σύνολο εισόδων" data-en="Total inputs"></td><td class="n">__CASES__</td></tr>
+    <tr><td data-el="Αποδεκτές είσοδοι που συγκρίθηκαν" data-en="Accepted inputs compared"></td><td class="n">__COMPARED__</td></tr>
+    <tr><td data-el="Απορρίψεις και από τις δύο μηχανές" data-en="Rejected by both engines"></td><td class="n">__REJECTED__</td></tr>
     <tr><td data-el="Σχήματα που συγκρίθηκαν (δόση ανά κλάσμα, EQD2 όγκου και οργάνων, λήξη, απόφαση)" data-en="Schedules compared (dose per fraction, tumour and organ EQD2, end date, decision)"></td><td class="n">__OPTIONS__</td></tr>
     <tr><td data-el="Διαφορές" data-en="Mismatches"></td><td class="n ok">__MISMATCH__</td></tr>
     <tr><td data-el="Αυτόματα tests Python (μοντέλο LQ, ημερολόγιο, κανόνες RCR, ιστορικό, LQ-L)" data-en="Automated Python tests (LQ model, calendar, RCR rules, history, LQ-L)"></td><td class="n">__PYTEST__</td></tr>

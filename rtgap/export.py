@@ -34,6 +34,12 @@ def results_dict(p: GapPlanner, dec: Decision, sens=None, scenarios=None, audit_
         "feasible": [option_dict(o) for o in dec.feasible],
         "excluded": [option_dict(o) for o in dec.rejected],
     }
+    if dec.status == "completed_deviation":
+        out["summary"]["resume"] = None
+        out["decision"]["dose_deviations"] = [
+            {"date": e.date, "slot": e.slot, "intended_Gy": e.intended, "actual_Gy": e.actual}
+            for e in p.dose_errors
+        ]
     if sens is not None:
         out["sensitivity"] = {"n": sens.n, "grid": sens.grid, "option": sens.option_title,
                               "tumour_delta_range": sens.tumour_range,

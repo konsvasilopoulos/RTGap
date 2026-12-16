@@ -2,9 +2,6 @@
 from os import getenv
 from shutil import which
 
-from playwright.sync_api import sync_playwright
-from validation.review_20261215.desktop import pdf
-from validation.review_20261215.desktop import URL as WORK
 
 CAPTURE = """
 window.printed=[];
@@ -17,6 +14,9 @@ CanvasRenderingContext2D.prototype.fillText=function(...args){
 
 
 def exercise(browser, lang):
+    # This optional desktop runner requires PyMuPDF and Playwright only when executed.
+    from validation.review_20261215.desktop import URL as WORK, pdf
+
     ctx = browser.new_context(offline=True, reduced_motion="reduce",
                               viewport={"width":1366,"height":768})
     ctx.add_init_script(CAPTURE)
@@ -120,6 +120,8 @@ def exercise(browser, lang):
 
 
 if __name__ == "__main__":
+    from playwright.sync_api import sync_playwright
+
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=getenv("CHROMIUM") or which("chromium"))
         try:

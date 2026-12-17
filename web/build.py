@@ -17,7 +17,7 @@ def with_counts(text):
 
 html = (here / "index.tpl.html").read_text("utf-8")
 rep = {"/*__CSS__*/": "style.css", "/*__ENGINE__*/": "engine.js", "/*__I18N__*/": "i18n.js", "/*__PDF__*/": "pdf.js", "/*__APP__*/": "app.js"}
-rep.update({"/*__DESKCSS__*/": "workspace.css", "/*__WORKSPACE__*/": "workspace.js",
+rep.update({"/*__ORBIT__*/":"orbit.css", "/*__ATLAS__*/":"atlas.js","/*__DESKCSS__*/": "workspace.css", "/*__WORKSPACE__*/": "workspace.js",
             "/*__EFFECTS__*/": "effects.js", "/*__EFFECTCSS__*/": "effects.css"})
 for token, name in (("SEARCH", "search.js"), ("CALENDAR", "preview.js"), ("CALCSS", "preview.css")):
     rep["/*__" + token + "__*/"] = "../validation/calendar_review/" + name

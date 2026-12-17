@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.13.0 · Orbit — 2026-12-17
+
+* Explore a synthetic missed Friday interactively on the welcome page. The application preserves the original case.
+* Search existing site profiles, organs at risk, time estimates and bibliography in either language with Ctrl K or ⌘ K. See [coverage and limitations](docs/REFERENCE.md#orbit-parameter-and-source-search).
+* Compare end dates in aligned rows. Preview, suggestion and explicit selection labels follow the same state across the desktop summary, detail, legend and schedule list.
+* Respect reduced motion. The calculation engine and default numerical values are unchanged.
+
 ## 1.12.1 · Clarity — 2026-12-17
 
 * Mark a missed session in one click. Click again or remove its date below the calendar to undo.

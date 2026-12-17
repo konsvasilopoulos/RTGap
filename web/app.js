@@ -883,7 +883,7 @@
     if (o.nNew > p.remaining) needs.push(L('extra_fx') + ' +' + (o.nNew - p.remaining));
     const flags = excluded ? o.rejected.concat(o.warnings) : o.warnings;
     const title = esc(tr.optTitle(o));
-    return `<tr class="${model.explicit&&model.sel===o?'chosen-row':''}"><td>${excluded ? title : `<button type="button" class="linkbtn" data-opt="${esc(o.key)}" data-schedule="1">${title}</button>`}${o.recommended ? ' ★' : ''}${model.sel===o?'<small class="row-marker">'+choiceText('Επιλεγμένο','Selected')+'</small>':''}</td>
+    return `<tr class="${model.explicit&&model.sel===o?'chosen-row':''}"><td>${excluded ? title : `<button type="button" class="linkbtn" data-opt="${esc(o.key)}" data-schedule="1">${title}</button>`}${o.recommended ? ' ★' : ''}${model.sel===o?'<small class="row-marker">'+viewLabel(model)+'</small>':''}</td>
       <td>${esc(tr.date(o.end))}</td><td class="n">${o.ext ? tr.sgi(o.ext) : '0'}</td>
       <td>${esc(needs.length ? needs.join(' · ') : L('usual_schedule'))}</td>
       <td>${flags.length ? `<details><summary class="schedule-flags">${esc(L('schedule_checks'))} (${flags.length})</summary><ul>${flags.map(w => `<li>${esc(tr.reason(w))}${refs(w.refs)}</li>`).join('')}</ul></details>` : '—'}</td></tr>`;
@@ -905,7 +905,7 @@
     const row = (r, tum) => `<tr><td>${esc(r.name)}${tum && RT.hasTime(p.tumour) ? ' <span class="small">' + esc(L('eq_time')) + '</span>' : ''}</td><td class="n">${tr.f1(r.planned)}</td><td class="n">${tr.f1(r.eqd2)}</td>${dcell(r.delta, tum)}<td class="n">${tr.sg(r.deltaPct)} %</td></tr>`;
     const thresholds = thresholdDetails(p, o.course, 'thresholds');
     const byDay = [...RT.groupByDay(o.newFx).entries()].sort((a, b) => a[0] - b[0]);
-    return `<div class="card" id="detail"><h2>${esc(L('detail'))}: ${esc(tr.optTitle(o))}</h2><p class="hint">${esc(m.text)}${refs(m.refs)}</p>
+    return `<div class="card" id="detail"><h2>${esc(viewLabel(model))} · ${esc(tr.optTitle(o))}</h2><p class="hint">${esc(m.text)}${refs(m.refs)}</p>
       <div class="split"><div>${calendarHtml(p, o, false)}${legend(['delivered', 'missed', 'new', 'bid', 'holiday', 'end'].concat(p.fixed.length ? ['bt'] : []))}</div>
       <div class="grow"><dl class="kv"><dt>${esc(L('remaining'))}</dt><dd>${rem}</dd><dt>${esc(L('ends'))}</dt><dd>${esc(tr.date(o.end))} · ${esc(L('ot'))} ${o.T} ${esc(L('days'))} (${tr.sgi(o.ext)} ${esc(L('vs_plan'))})</dd>${lcHtml(o)}</dl>${thresholds}
       <details data-fold="tissueTable" ${printing ? 'open' : fold('tissueTable')}><summary>${esc(L('tissues'))} · EQD2</summary><div class="scroll" style="margin-top:10px"><table><thead><tr><th>${esc(L('tissues'))}</th><th>${esc(L('planned_c'))}</th><th>${esc(L('eqd2'))}</th><th>Δ Gy</th><th>Δ %</th></tr></thead><tbody>${row(o.tumour, true)}${o.levels.map((r) => row(r, true)).join('')}${o.oars.map((r) => row(r, false)).join('')}<tr><td>${esc(L('acute_row'))}</td><td class="n">${tr.f1(o.weeklyPlanned)}</td><td class="n">${tr.f1(o.weeklyPeak)}</td>${dcell(o.weeklyPeak - o.weeklyPlanned, false)}<td class="n">${tr.sg(o.weeklyInc)} %</td></tr></tbody></table></div></details><p class="small" style="margin:6px 0 0">${esc(L('acute_hint'))}</p></div></div>
@@ -956,7 +956,7 @@
       const missed = p.interruptions.reduce((sum, gap) => sum + gap[2], 0);
       const left = p.remaining + ' ' + L('plan_left') + (p.doseErrors.length ? ' · ' + p.doseErrors.length + ' ' + L('lg_err') : '');
       const target = p.rules.max == null ? '' : L('cat_target') + ' ≤ ' + p.rules.max + ' ' + L('days');
-      return `<section class="card schedule-impact condensed">${title}<dl>
+      return `<section class="card schedule-impact condensed">${title}${needsChoice(m)?'<p class="preview-note">'+esc(pendingText(m))+'</p>':''}<dl>
         ${datum('orig_end', tr.date(p.plannedEnd), target)}
         ${datum('no_comp', end(base), shift(base))}
         ${datum('sel_end', end(sel), shift(sel), 'chosen ' + (sel ? extensionClass(p, sel) : ''))}
@@ -1105,7 +1105,7 @@
     const collapse = brief && (hasSensitivity || m.rec0 != null);
     let h = `<div id="vbar">${vbarInner()}</div>` + scheduleImpact(m);
     if (!empty || printing) h += `<div class="card decision ${dec.status}" id="decision">
-      ${brief && rec && m.sel && rec.key !== m.sel.key ? `<strong class="distinct">${esc(L('other_sel'))}</strong>` : ''}
+      ${brief && rec && m.sel && rec.key !== m.sel.key ? `<strong class="distinct">${esc(m.explicit?L('other_sel'):choiceText('Η πρόταση διαφέρει από την προεπισκόπηση.','The suggestion differs from the preview.'))}</strong>` : ''}
       <div class="status">${esc(L('st_' + dec.status))}</div><div class="headline">${esc(tr.head(dec.head))}</div>
       ${rec && rec.family !== 'baseline' ? `<p class="subline">${esc(tr.optShort(rec))}</p><p class="small" style="margin:0 0 8px">${esc(L('dec_note'))}</p>` : ''}
       ${collapse ? `<details data-fold="proposalDetail" ${fold('proposalDetail')}><summary class="small">${pill} ${esc(L('proposal_detail'))}</summary>` : ''}
@@ -1125,7 +1125,7 @@
     if (!brief) h += kpiHtml(m);
     if (p.remaining && m.base) {
       B.chart += `<div class="card"><h2>${esc(L('chart_title'))} ${refs(['BCR', 'FOWLER'])}</h2><p class="hint">${esc(L('chart_sub'))}</p><div class="chartbox"><canvas id="chart" role="img" aria-label="${esc(L('chart_title'))}"></canvas></div>
-        <div class="legend"><span><i style="background:var(--muted);height:3px;border:0;vertical-align:3px"></i>${esc(L('ch_planned'))}</span><span><i style="background:var(--bad);height:3px;border:0;vertical-align:3px"></i>${esc(L('ch_uncomp'))}</span>${m.sel && m.sel !== m.base ? `<span><i style="background:var(--accent);height:3px;border:0;vertical-align:3px"></i>${esc(L('ch_sel'))}</span>` : ''}<span><i style="background:var(--bad-soft)"></i>${esc(L('s_gap').toLowerCase())}</span></div></div>`;
+        <div class="legend"><span><i style="background:var(--muted);height:3px;border:0;vertical-align:3px"></i>${esc(L('ch_planned'))}</span><span><i style="background:var(--bad);height:3px;border:0;vertical-align:3px"></i>${esc(L('ch_uncomp'))}</span>${m.sel && m.sel !== m.base ? `<span><i style="background:var(--accent);height:3px;border:0;vertical-align:3px"></i>${esc(viewLabel(m))}</span>` : ''}<span><i style="background:var(--bad-soft)"></i>${esc(L('s_gap').toLowerCase())}</span></div></div>`;
       B.opts += `<div class="card"><h2>${esc(L('options'))}</h2><p class="hint">${esc(L('schedule_overview'))}</p>
         ${scheduleTable(dec.feasible, false)}
         ${dec.rejected.length ? `<details class="sub" data-fold="excluded" ${fold('excluded')}><summary>${esc(L('excluded'))} (${dec.rejected.length})</summary>${scheduleTable(dec.rejected, true)}</details>` : ''}
@@ -1230,7 +1230,11 @@
     const qt = (a, f) => { const s2 = Float64Array.from(a).sort(), x = f * (s2.length - 1), k = Math.floor(x); return s2[k] + (x - k) * (s2[Math.min(k + 1, s2.length - 1)] - s2[k]); };
     const frac = (fn) => { let k = 0; for (let i = 0; i < r.n; i++) if (fn(i)) k++; return k / r.n; };
     const pc = (x) => (x > 0.995 ? '> 99' : x < 0.005 ? '< 1' : String(Math.round(100 * x))) + ' %';
-    const name = (x) => tr.optTitle(x.o), role = (x) => L('mc_role_' + x.role);
+    const name = (x) => tr.optTitle(x.o), role = (x) => {
+      if(x.o === m.sel && (m.explicit || needsChoice(m)))return viewLabel(m);
+      if(x.role==='rec' && !m.dec.recommended)return choiceText('Υποψήφιο','Candidate');
+      return L('mc_role_' + x.role);
+    };
     // interval plot: one row per schedule, median dot, 25–75 % bar, 5–95 % whisker
     const plot = (get, unit, title, goodHigh) => {
       const rows = res.map((x, i) => { const a = get(x); return { x: c.list[i], q: [qt(a, 0.05), qt(a, 0.25), qt(a, 0.5), qt(a, 0.75), qt(a, 0.95)] }; });
@@ -1379,7 +1383,7 @@
     if (late) tiles.push([L('kpi_late'), `<b>${tr.sg(late.deltaPct)}</b> %`, late.name + ' · ' + tr.sg(late.delta) + ' Gy', late.deltaPct > 5 ? 'bad' : (late.deltaPct > 1 ? 'warn' : 'ok')]);
     const visible = brief ? [tiles[0], tiles[3]].filter(Boolean) : tiles;
     const context = i => i === 0 && !same ? 'compare_sel' : o && o !== b ? 'sel_end' : 'no_comp';
-    return `<div class="kpis">${visible.map(([k, v, sub, c], i) => `<div class="kpi ${c}">${brief ? `<span class="basis">${esc(!m.explicit && context(i)!=='no_comp'?viewLabel(m):L(context(i)))}</span>` : ''}<span class="k">${esc(k)}</span><span class="v">${v}</span><span class="s">${esc(sub)}</span></div>`).join('')}</div>`;
+    return `<div class="kpis">${visible.map(([k, v, sub, c], i) => `<div class="kpi ${c}">${brief ? `<span class="basis">${esc(!m.explicit && context(i)!=='no_comp'?(context(i)==='compare_sel'?L('no_comp')+' → ':'')+viewLabel(m):L(context(i)))}</span>` : ''}<span class="k">${esc(k)}</span><span class="v">${v}</span><span class="s">${esc(sub)}</span></div>`).join('')}</div>`;
   }
   // ---- share link and cases saved on this device
   const CKEY = 'rtgap.cases';
@@ -1599,7 +1603,7 @@
     const L = tr.t;
     $('#tagline').textContent = L('tagline');
     $('#herochips').innerHTML = L('chips').map((c) => `<span>${esc(c)}</span>`).join('');
-    $('#foot-ver').textContent = 'v' + RT.VERSION + ' · Clarity';
+    $('#foot-ver').textContent = 'v' + RT.VERSION + ' · Orbit';
     $('#foot-dev').innerHTML = esc(L('dev')) + ': <b>Konstantinos Vasilopoulos, PhD Candidate</b>';
     $('#foot-contact').innerHTML = CONTACT ? esc(L('contact')) + ': <a href="mailto:' + esc(CONTACT) + '">' + esc(CONTACT) + '</a>' : '';
     $('#foot-lic').innerHTML = esc(L('lic')) + ' <a href="https://github.com/konsvasilopoulos/RTGap" target="_blank" rel="noopener">' + esc(L('src')) + '</a>';
@@ -1630,7 +1634,7 @@
     $('#aboutbtn').textContent = L('about_btn'); $('#undo').title = L('undo'); $('#undo').setAttribute('aria-label', L('undo')); $('#redo').title = L('redo'); $('#redo').setAttribute('aria-label', L('redo')); undoBtn();
     $('#foot-site').innerHTML = HOSTED ? '<a href="welcome.html">' + esc(L('welcome_link')) + '</a> · <a href="validation.html">' + esc(L('val_link')) + '</a>' : ''; setTheme(theme());
     $('#about').innerHTML = `<div class="modal-in" role="document"><button type="button" class="btn sm close" data-act="about-close" aria-label="close">✕</button>
-      <div class="about-head"><h2>RT<i>Gap</i> <span>v${RT.VERSION} · Clarity</span></h2><p>${esc(L('about_lead'))}</p></div>
+      <div class="about-head"><h2>RT<i>Gap</i> <span>v${RT.VERSION} · Orbit</span></h2><p>${esc(L('about_lead'))}</p></div>
       <div class="feats">${L('feats').map(([a, b]) => `<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('')}</div>
       <div id="install-slot"></div>
       <h3>${esc(L('about_valid_t'))}</h3><p>${esc(L('about_valid').replace('{a}', SELF.filter((x) => x.ok).length + '/' + SELF.length))}</p>
@@ -2407,5 +2411,5 @@
   if (hot && hot.snapshot) hot.snapshot(() => state);
   if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || null);
   if (linkError) explainImportError(linkError);
-  window.__rtgap = { fromCase, toCase, loadState, shareUrl, get state() { return state; }, model: () => model };
+  window.__rtgap = { oarReferences, fromCase, toCase, loadState, shareUrl, get state() { return state; }, model: () => model };
 })();

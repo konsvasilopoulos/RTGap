@@ -123,6 +123,27 @@ When no fractions remain and a dose deviation was explicitly recorded in `gap.do
 
 The planner compares a limited set of candidate calendars. The absence of an automatic match does not establish that no feasible calendar exists. These checks cover software behaviour only. The tool is for research and education.
 
+## Orbit parameter and source search
+
+Open **Parameters and sources** in the desktop toolbar or press Ctrl K (⌘ K on Mac). The link on the welcome page opens the same catalogue. Search in Greek or English, with or without accents. Try `prostate alpha/beta`, `προστάτης α/β`, `Dprolif 0,31`, `T_k cervix` or `CHHiP`. Filter by type or by the active site. A search result is a library entry. Check the actual case parameters separately, especially with a local protocol or manual edits.
+
+| Record type in 1.13.0 | Count | Interpretation |
+|---|---:|---|
+| Profiles | 26 | [Site defaults](../rtgap/data/sites.yaml). Profiles include generic entries and different treatment settings for the same site. |
+| OAR | 15 | [Tissue and endpoint references](../web/app.js) used by the OAR picker. Some entries assume a generic late effect. |
+| Time estimates | 9 | Site-to-estimate links from seven distinct source IDs. Cervix and bladder each reuse a source across two profiles. |
+| Sources | 27 | [Application bibliography](../web/i18n.js), including guidance, a consultation draft, book chapters and papers. The fourth-edition textbook link is a catalogue record. |
+
+These are 77 searchable entries of different kinds. They do not represent 77 independent studies. The 26 profiles contain only four distinct sets of default tumour parameters. In particular 18 profiles share the same K and kick-off defaults. The profile-level references do not establish that each numeric default was fitted to that site. The catalogue marks extrapolation and distinguishes dose lost in BED per day from EQD2 per day. A model value of zero for kick-off is labelled separately. The source record or the paper itself should be reviewed before interpreting a value.
+
+[Search implementation](../web/atlas.js) constructs the index in the browser. Queries are never submitted to a model or automatically applied to the planner. Explicit source links leave RTGap. There is no patient-data integration. Missing evidence should stay missing. A future indexing assistant could propose candidate papers for human review, with population, endpoint, units, uncertainty, source location, reviewer and revision recorded before inclusion.
+
+### Verification
+
+Run `python web/build.py` and `python validation/orbit_desktop.py` with Playwright and a Chromium executable in CHROMIUM. The test checks the welcome illustration against the synthetic missed-Friday case, the preview label, access by keyboard, source link structure, localised searches, an empty result, unchanged calculation and storage state, and absence of browser requests while filtering. Link structure checks do not verify every external document or independently validate any medical parameter.
+
+The welcome illustration shows a synthetic course of 35 × 2 Gy starting 5 January 2026 on weekdays without holidays, missing 13 February. The final weeks are displayed. Compare an additional weekday on 23 February with recovery on Saturday 14 February ending 20 February. This illustration does not edit the active case.
+
 ## Clarity desktop comparison
 
 Open **Examples → Calendar · Missed Friday** and choose **EQD2 change by tissue**. The first chart compares continuing without compensation and the selected option. **Compare A / B** compares two options without changing the selection. Only a separate selection action changes the plan under review. Excluded options retain their reasons and have no selection button.

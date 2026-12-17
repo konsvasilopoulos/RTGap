@@ -29,12 +29,26 @@
   try {fresh=fresh&&!localStorage.getItem('rtgap.clarity.initialized');} catch{}
   const initial=JSON.stringify(window.__rtgapModel?.cfg);
   document.addEventListener('input',e=>{if(e.target.closest('#inputs,#report,#ex')){fresh=false;$('#quick-example')?.remove();}},true);
+  // Emphasise changed end dates after an edit, without animating numerical values.
+  let lastDates=null;
+  function showChanges(impact){
+    const labels=[...impact.querySelectorAll('.condensed dl > div')];
+    const current=labels.map(row=>row.querySelector('dd')?.textContent);
+    if(lastDates && lastDates.length===current.length && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+      labels.forEach((row,i)=>{
+        if(lastDates[i]!==current[i])row.classList.add('orbit-change');
+      });
+    }
+    lastDates=current;
+  }
   function update(){
     const m=window.__rtgapModel, p=m?.p;
     if(fresh&&JSON.stringify(m?.cfg)!==initial)fresh=false;
     const steps=$('#inputs .steps');
-    if(steps){bar.querySelector(".steps")?.remove();bar.insertBefore(steps,compare);}
-    badge.textContent=lang('Clarity · Για έρευνα και εκπαίδευση','Clarity · Research and education');
+    if(steps){bar.querySelector(".steps")?.remove();bar.insertBefore(steps,$("#atlas-open"));}
+    badge.textContent=lang('Orbit · Για έρευνα και εκπαίδευση','Orbit · Research and education');
+    $('#atlas-open span').textContent=lang('Παράμετροι και πηγές','Parameters and sources');
+    $('#atlas-open kbd').textContent=/Mac/.test(navigator.platform)?'⌘ K':'Ctrl K';
     more.querySelector('summary').textContent=lang('Περισσότερα','More');
     const invalid=!!$('#vbar:not(:empty),#inputs [aria-invalid=true],#import-error')||!p||!!m.error;
     const reason=!invalid&&p.missed.length?window.CalendarReview.scope(p):null;
@@ -43,6 +57,7 @@
     compare.title=invalid?lang('Ελέγξτε τις τιμές','Check inputs'):!ready?lang('Σημειώστε μια χαμένη συνεδρία','Mark a missed fraction'):lang('Πειραματική σύγκριση σταθερής δόσης','Experimental fixed-dose comparison');
     const impact=$('#impact');
     if(!impact)return;
+    showChanges(impact);
     const link=$('#sec-3 a[href^="#"]');
     if(link)link.href=invalid?'#impact':'#review';
     impact.querySelectorAll('.review-jump,#different-choice,#scope-detail').forEach(el=>el.remove());

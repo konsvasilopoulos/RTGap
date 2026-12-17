@@ -1,0 +1,87 @@
+"""Read-only parameter search, presentation states and synthetic welcome example."""
+from os import getenv
+from pathlib import Path
+from shutil import which
+from playwright.sync_api import sync_playwright
+
+root = (Path(__file__).resolve().parents[1] / "dist").as_uri()
+
+
+def check(browser, lang, width, height, theme, reduced):
+    ctx = browser.new_context(offline=True, reduced_motion=reduced, color_scheme=theme,
+                              viewport=dict(width=width, height=height), locale=lang)
+    page = ctx.new_page()
+    page.set_default_timeout(6500)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(root + "/welcome.html")
+    page.click("[data-l=" + lang + "]")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert "23" in page.inner_text(".sample-end div:last-of-type")
+    page.click(".switcher button:last-child")
+    assert "20" in page.inner_text(".sample-end div:last-of-type")
+    assert page.locator(".demo.sat").count() == 1
+    if reduced == "reduce":
+        assert page.evaluate("document.getAnimations().length") == 0
+    page.click(".explore a")
+    page.wait_for_selector("#atlas[open]")
+    assert page.locator(".atlas-list article").count() == 77
+    assert page.evaluate("document.activeElement.id") == "atlas-query"
+    page.keyboard.press("Escape")
+    page.select_option("#ex", "desk_gap")
+    assert page.evaluate("__rtgapModel.sel.end === RT.parseDate('2026-02-20') && __rtgapModel.base.end === RT.parseDate('2026-02-23')")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert page.evaluate("__rtgapModel.sel.newFx.some(f=>f.day===RT.parseDate('2026-02-14'))")
+    page.click("[data-cause=toxicity]")
+    preview = "Προεπισκόπηση" if lang == "el" else "Preview"
+    assert preview in page.inner_text("#detail h2")
+    assert page.is_visible("#impact .preview-note")
+    fingerprint = "JSON.stringify([__rtgap.state,__rtgapModel,localStorage.getItem('rtgap.state')])"
+    before = page.evaluate(fingerprint)
+    requests = []
+    page.on("request", lambda r: requests.append(r.url))
+    page.keyboard.press("Control+k")
+    page.wait_for_selector("#atlas[open]")
+    assert page.evaluate("document.querySelector('#atlas').scrollWidth <= document.querySelector('#atlas').clientWidth+1")
+    assert page.evaluate("document.querySelector('#atlas').scrollHeight <= document.querySelector('#atlas').clientHeight+1")
+    assert page.locator(".atlas-list article").count() == 77
+    assert "undefined" not in page.inner_text(".atlas-list")
+    page.click(".atlas-tabs button:last-child")
+    assert page.locator(".atlas-list article").count() == 27
+    assert page.locator(".atlas-list article a").count() == 27
+    assert page.locator(".atlas-list a").evaluate_all("aa=>aa.every(a=>a.href.startsWith('https://') && a.rel.includes('noreferrer'))")
+    page.click(".atlas-tabs button:first-child")
+    query = page.locator("#atlas-query")
+    for term in ("προστατης α/β", "prostate alpha/beta", "spinal cord", "CHHiP", "μαστού", "T_k cervix", "NSCLC"):
+        query.fill(term)
+        assert page.locator(".atlas-list article").count(), term
+    query.fill("dprolif 0,31")
+    assert page.locator(".atlas-list article").count() == 1
+    assert "EQD2" in page.inner_text(".atlas-values")
+    page.click(".atlas-list summary")
+    assert page.locator(".atlas-list a").is_visible()
+    query.fill("999999.111")
+    assert not page.locator(".atlas-list article").count()
+    query.fill("")
+    page.click(".atlas-form button")
+    page.click(".atlas-tabs button:nth-child(2)")
+    assert page.locator(".atlas-list article").count() == 1
+    assert "BED" in page.inner_text(".atlas-values")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#atlas", state="hidden")
+    assert page.evaluate(fingerprint) == before
+    assert not requests, requests
+    assert not errors, errors
+    print(lang, width, theme, reduced, "OK")
+    ctx.close()
+
+
+if __name__ == "__main__":
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=getenv("CHROMIUM") or which("chromium"))
+        for settings in [("el", 1152, 720, "light", "reduce"),
+                         ("en", 1366, 768, "dark", "no-preference"),
+                         ("el", 1440, 900, "dark", "no-preference"),
+                         ("en", 1920, 1080, "light", "reduce")]:
+            check(browser, *settings)
+        browser.close()

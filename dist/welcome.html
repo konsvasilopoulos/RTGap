@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RTGap · Clarity · compensation of unscheduled radiotherapy interruptions</title>
+<title>RTGap · Orbit · compensation of unscheduled radiotherapy interruptions</title>
 <meta name="description" content="RTGap: decision support for unscheduled radiotherapy interruptions, following the RCR guidance. Free, open source, runs offline, Greek and English.">
 <meta name="theme-color" content="#07101f">
 <link rel="icon" href="icon-192.png">
@@ -57,28 +57,97 @@ h2 { font: 600 1.7rem/1.15 var(--fd); margin: 0 0 6px; } .sub { color: var(--mut
 .cite { font: .86rem/1.5 var(--fn); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; user-select: all; max-width: 80ch; }
 footer { padding: 26px 0 40px; color: var(--mut); font-size: .88rem; border-top: 1px solid var(--line); }
 @media (max-width: 860px) { header.hero { grid-template-columns: 1fr; padding-top: 14px; } }
+
+:root{--acc:#86dfe2;--bg:#061523;--mut:#acc1d6;--fd:var(--fb)}
+body{background:radial-gradient(ellipse 760px 580px at 73% 10%,#10395699,transparent),var(--bg);overflow-x:hidden}
+.wrap{max-width:1230px;padding-inline:4vw;box-sizing:content-box}
+nav{padding:21px 0}
+.logo{font:650 26px/1 Georgia,serif}
+.logo span{color:var(--mut)}
+header.hero{position:relative;clip-path:inset(0 -3.8vw);grid-template-columns:1fr 1fr;padding-block:clamp(50px,8vh,100px)}
+.eyebrow{display:flex;align-items:center;gap:12px;color:var(--acc);font:600 14px var(--fb);letter-spacing:.03em}
+.eyebrow::before{content:"";width:34px;height:2px;background:currentColor}
+h1{font:650 clamp(42px,4.25vw,66px)/1.08 var(--fb);letter-spacing:-.043em;margin:22px 0}
+h1 em{font-family:Georgia,serif;font-weight:400;color:#8ce5e2}
+.lead{font-size:clamp(17px,1.35vw,20px);line-height:1.55;max-width:46ch;margin-bottom:30px}
+.btn.pri{background:linear-gradient(115deg,#9ff4e3,#83d4ff);box-shadow:0 6px 36px #51cfee21}
+.btn{padding:13px 22px;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 26px #51cfee26}
+.purpose{display:flex;align-items:center}
+.demo{background:linear-gradient(138deg,#14324bfa,#091e32f7);border:1px solid #34516a;border-radius:22px;box-shadow:0 26px 70px #0004,inset 0 1px #ffffff10;padding:clamp(20px,2.1vw,34px);position:relative;isolation:isolate}
+.streams{position:absolute;z-index:-1;pointer-events:none;top:2%;left:28%;width:72%;height:100%;overflow:hidden}
+.sample-head,.sample-end{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sample-head strong{font:600 22px var(--fb);letter-spacing:-.02em}
+.sample-head small{color:#93e5e3;border:1px solid #376576;border-radius:24px;padding:4px 11px;font-size:13px}
+.sample-sub{color:var(--mut);margin-top:5px;font-size:15px}
+.sample-days{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin:18px 0 22px;text-align:center}
+.sample-days small{color:var(--mut);font-size:12px}
+.sample-days span{background:#ffffff05;color:#a6bad1;border-radius:8px;font:550 16px/39px var(--fb);border:1px solid transparent;position:relative}
+.sample-days .done{background:#30516d;color:#eef6ff}
+.sample-days .future{background:#174560;color:#ace4ff;border-color:#376588}
+.sample-days .lost{border:1px dashed #ffbf78;color:#ffca91;background:#382d28;text-decoration:line-through}
+.sample-days .extra,.demo.sat .sample-days .swap{color:#062537;background:var(--acc);font-weight:bold}
+.demo.sat .sample-days .extra{color:#a6bad1;background:#ffffff05;font-weight:500}
+.switcher{background:#061523a6;border:1px solid #28485f;padding:4px;display:grid;grid-template-columns:1fr 1fr;border-radius:11px}
+.switcher button{font:550 15px var(--fb);cursor:pointer;border:none;background:none;color:var(--mut);border-radius:8px;padding:10px 4px}
+.switcher button[aria-pressed=true]{color:white;background:#295575;box-shadow:0 2px 6px #0002}
+.sample-end{margin-top:21px;font-variant-numeric:tabular-nums}
+.sample-end small{display:block;color:var(--mut);font-size:13px}
+.sample-end b{font:600 23px var(--fb);display:block}
+.sample-end strong{color:#ffcb90;background:#ffb96412;border-radius:7px;padding:6px 11px}
+.sat .sample-end strong{color:var(--acc);background:#76d9cb12}
+.sample-end svg{width:24%;color:#70a2cd}
+.sat .arc{transform:translateY(19px) scaleY(.02)}
+.arc{transition:transform .45s}
+.benefits{display:flex;justify-content:space-evenly;padding:21px 0;font-size:15px}
+section{padding:42px 0}
+section h2{font-size:28px;letter-spacing:-.02em}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin:22px 0}
+.steps div{padding:4px 0 0 45px}
+.steps div:before{border-color:#3e6e80;background:#153049;top:2px;width:30px;height:30px;line-height:30px}
+.grid{grid-template-columns:repeat(3,1fr)}
+.tile{padding:20px}
+summary{cursor:pointer;color:var(--acc);font-weight:550;padding:8px 0 16px}
+@media(prefers-reduced-motion:no-preference){
+ .streams path{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.8s var(--lag) ease-out forwards}
+ .intro,.demo{animation:appear .55s both}
+ .demo{animation-delay:.1s}
+ .sample-days span{animation:appear .36s var(--lag) both;transition:color .25s,background .25s}
+ @keyframes draw{to{stroke-dashoffset:0}}
+ @keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:900px){header.hero,.steps,.grid{grid-template-columns:1fr}.streams{display:none}}
+.explore{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:20px;margin-bottom:12px;background:#10293e;border-radius:12px}.explore a{font-weight:550;text-decoration:none}
+.explore a:hover{text-decoration:underline}
 </style>
 </head>
 <body>
 <div class="wrap">
-<nav><a class="logo" href="index.html"><svg width="34" height="34" viewBox="0 0 48 48" fill="none" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path stroke="#7fb2ff" d="M5 8C16 9 22 33 43 41"/><path stroke="#f3b45a" d="M5 8Q13 10 18 19V12Q25 17 29 27V19Q36 24 43 33"/></svg>RT<i>Gap</i><span style="font:500 13px sans-serif;margin-left:10px">1.12.2 · Clarity</span></a><a class="source" href="https://github.com/konsvasilopoulos/RTGap" data-el="Κώδικας στο GitHub ↗" data-en="Source on GitHub ↗"></a><div class="seg" role="group" aria-label="Ελληνικά / English"><button type="button" data-l="el">ΕΛ</button><button type="button" data-l="en">EN</button></div></nav>
+<nav><a class="logo" href="index.html"><svg width="34" height="34" viewBox="0 0 48 48" fill="none" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path stroke="#7fb2ff" d="M5 8C16 9 22 33 43 41"/><path stroke="#f3b45a" d="M5 8Q13 10 18 19V12Q25 17 29 27V19Q36 24 43 33"/></svg>RT<i>Gap</i><span style="font:500 13px sans-serif;margin-left:10px">1.13.0 · Orbit</span></a><a class="source" href="https://github.com/konsvasilopoulos/RTGap" data-el="Κώδικας στο GitHub ↗" data-en="Source on GitHub ↗"></a><div class="seg" role="group" aria-label="Ελληνικά / English"><button type="button" data-l="el">ΕΛ</button><button type="button" data-l="en">EN</button></div></nav>
 <header class="hero">
-  <div>
-    <h1 data-el="Όταν η ακτινοθεραπεία <em>διακόπτεται</em>, τι κάνουμε;" data-en="When radiotherapy is <em>interrupted</em>, what next?"></h1>
-    <p class="lead" data-el="Συγκρίνετε επιλογές αντιστάθμισης στο ημερολόγιο και δείτε πώς αλλάζει η EQD2 για τον όγκο και τους υγιείς ιστούς." data-en="Compare compensation schedules on the calendar and see how EQD2 changes for the tumour and healthy tissues."></p>
+<svg aria-hidden="true" class="streams" viewBox="0 0 1000 500" preserveAspectRatio="none" fill="none"><path pathLength="1" stroke="#61d6d2" stroke-opacity="0.280" stroke-width=".8" style="--lag:0ms" d="M-110 475 C 480 490, 580 45, 1140 -40"/><path pathLength="1" stroke="#61d6d2" stroke-opacity="0.271" stroke-width=".8" style="--lag:32ms" d="M-102 475 C 480 471, 580 73, 1140 -22"/><path pathLength="1" stroke="#61d6d2" stroke-opacity="0.262" stroke-width=".8" style="--lag:64ms" d="M-94 475 C 480 452, 580 101, 1140 -4"/><path pathLength="1" stroke="#61d6d2" stroke-opacity="0.253" stroke-width=".8" style="--lag:96ms" d="M-86 475 C 480 433, 580 129, 1140 14"/><path pathLength="1" stroke="#61d6d2" stroke-opacity="0.244" stroke-width=".8" style="--lag:128ms" d="M-78 475 C 480 414, 580 157, 1140 32"/><path pathLength="1" stroke="#61d6d2" stroke-opacity="0.235" stroke-width=".8" style="--lag:160ms" d="M-70 475 C 480 395, 580 185, 1140 50"/><path pathLength="1" stroke="#61d6d2" stroke-opacity="0.226" stroke-width=".8" style="--lag:192ms" d="M-62 475 C 480 376, 580 213, 1140 68"/><path pathLength="1" stroke="#61d6d2" stroke-opacity="0.217" stroke-width=".8" style="--lag:224ms" d="M-54 475 C 480 357, 580 241, 1140 86"/><path pathLength="1" stroke="#61d6d2" stroke-opacity="0.208" stroke-width=".8" style="--lag:256ms" d="M-46 475 C 480 338, 580 269, 1140 104"/><path pathLength="1" stroke="#61d6d2" stroke-opacity="0.199" stroke-width=".8" style="--lag:288ms" d="M-38 475 C 480 319, 580 297, 1140 122"/><path pathLength="1" stroke="#61d6d2" stroke-opacity="0.190" stroke-width=".8" style="--lag:320ms" d="M-30 475 C 480 300, 580 325, 1140 140"/><path pathLength="1" stroke="#61d6d2" stroke-opacity="0.181" stroke-width=".8" style="--lag:352ms" d="M-22 475 C 480 281, 580 353, 1140 158"/><path pathLength="1" stroke="#61d6d2" stroke-opacity="0.172" stroke-width=".8" style="--lag:384ms" d="M-14 475 C 480 262, 580 381, 1140 176"/><path pathLength="1" stroke="#61d6d2" stroke-opacity="0.163" stroke-width=".8" style="--lag:416ms" d="M-6 475 C 480 243, 580 409, 1140 194"/><path pathLength="1" stroke="#61d6d2" stroke-opacity="0.154" stroke-width=".8" style="--lag:448ms" d="M2 475 C 480 224, 580 437, 1140 212"/><path pathLength="1" stroke="#61d6d2" stroke-opacity="0.145" stroke-width=".8" style="--lag:480ms" d="M10 475 C 480 205, 580 465, 1140 230"/><path pathLength="1" stroke="#61d6d2" stroke-opacity="0.136" stroke-width=".8" style="--lag:512ms" d="M18 475 C 480 186, 580 493, 1140 248"/><path pathLength="1" stroke="#61d6d2" stroke-opacity="0.127" stroke-width=".8" style="--lag:544ms" d="M26 475 C 480 167, 580 521, 1140 266"/><path pathLength="1" stroke="#61d6d2" stroke-opacity="0.118" stroke-width=".8" style="--lag:576ms" d="M34 475 C 480 148, 580 549, 1140 284"/><path pathLength="1" stroke="#61d6d2" stroke-opacity="0.109" stroke-width=".8" style="--lag:608ms" d="M42 475 C 480 129, 580 577, 1140 302"/><path pathLength="1" stroke="#61d6d2" stroke-opacity="0.100" stroke-width=".8" style="--lag:640ms" d="M50 475 C 480 110, 580 605, 1140 320"/><path pathLength="1" stroke="#61d6d2" stroke-opacity="0.091" stroke-width=".8" style="--lag:672ms" d="M58 475 C 480 91, 580 633, 1140 338"/></svg>
+  <div class="intro">
+    <div class="eyebrow" data-el="Διακοπές ακτινοθεραπείας" data-en="Radiotherapy interruptions"></div>
+    <h1 data-el="Χάθηκε μια συνεδρία.<br><em>Τι αλλάζει;</em>" data-en="One session missed.<br><em>What changes?</em>"></h1>
+    <p class="lead" data-el="Δείτε πότε τελειώνει η θεραπεία και συγκρίνετε τη μεταβολή της EQD2 για τον όγκο και τους υγιείς ιστούς." data-en="See when treatment ends and compare the change in EQD2 for the tumour and healthy tissues."></p>
     <div class="cta"><a class="btn pri" href="index.html"><span data-el="Άνοιγμα της εφαρμογής" data-en="Open the app"></span> <span aria-hidden="true">→</span></a><a class="btn" href="index.html#tour" data-el="Ξενάγηση" data-en="Take the tour"></a></div>
-    <p class="purpose"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M7 21h10"/></svg><span data-el="Για έρευνα και εκπαίδευση · Συνιστάται υπολογιστής" data-en="For research and education · Desktop recommended"></span></p>
+    <p class="purpose"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M7 21h10"/></svg><span data-el="Για έρευνα και εκπαίδευση · Χρήση σε υπολογιστή" data-en="Research and education · Designed for desktop"></span></p>
   </div>
-  <div class="panel">
-  <div class="week" aria-hidden="true">
-    <div class="strip"><span data-el="Δευ" data-en="Mon"></span><span data-el="Τρί" data-en="Tue"></span><span class="miss" data-el="Τετ" data-en="Wed"></span><span data-el="Πέμ" data-en="Thu"></span><span data-el="Παρ" data-en="Fri"></span></div>
-    <div class="caption" data-el="Παράδειγμα · Χαμένη συνεδρία την Τετάρτη" data-en="Example · Missed session on Wednesday"></div>
-  </div>
-  <div class="steps">
-    <div><b data-el="Περιστατικό" data-en="Case"></b><br><span data-el="Επιλέξτε εντοπισμό όγκου και ελέγξτε την κατηγορία RCR." data-en="Choose the tumour site and review the RCR category."></span></div>
-    <div><b data-el="Συνταγογράφηση" data-en="Prescription"></b><br><span data-el="Δώστε ημερομηνία έναρξης, αριθμό κλασμάτων και δόση ανά κλάσμα." data-en="Enter the start date, number of fractions and dose per fraction."></span></div>
-    <div><b data-el="Διακοπή" data-en="Interruption"></b><br><span data-el="Σημειώστε τις χαμένες συνεδρίες και δείτε τις επιλογές αναπλήρωσης." data-en="Mark the missed sessions and review compensation options."></span></div>
-  </div>
+  <div class="demo" id="sample">
+    <div class="sample-head"><strong data-el="Φεβρουάριος 2026" data-en="February 2026"></strong><small data-el="Παράδειγμα" data-en="Example"></small></div>
+    <div class="sample-sub" data-el="35 × 2 Gy · Χαμένη συνεδρία στις 13/2" data-en="35 × 2 Gy · Missed session on 13 Feb"></div>
+    <div class="sample-days" aria-hidden="true"></div>
+    <div class="switcher" role="group" aria-label="Comparison">
+      <button type="button" aria-pressed="true" data-el="Χωρίς αναπλήρωση" data-en="No catch-up"></button>
+      <button type="button" aria-pressed="false" data-el="Με Σάββατο" data-en="Include Saturday"></button>
+    </div>
+    <div class="sample-end" aria-live="polite">
+      <div><small data-el="Αρχική λήξη" data-en="Planned end"></small><b data-el="20 Φεβ" data-en="20 Feb"></b></div>
+      <svg viewBox="0 0 140 38" aria-hidden="true"><path stroke="currentColor" stroke-dasharray="2 5" d="M5 19H135"/><path class="arc" d="M5 19C45 -20 85 60 135 19" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="5" cy="19" r="3" fill="currentColor"/><circle cx="135" cy="19" r="3" fill="currentColor"/></svg>
+      <div><small data-el="Λήξη σεναρίου" data-en="Scenario end"></small><b data-el="23 Φεβ" data-en="23 Feb"></b></div>
+      <strong data-el="+3 ημέρες" data-en="+3 days"></strong>
+    </div>
   </div>
 </header>
 <div class="benefits"><span data-el="Δωρεάν και ανοιχτού κώδικα" data-en="Free and open source"></span><span data-el="Χωρίς λογαριασμό" data-en="No account required"></span><span data-el="Λειτουργία εκτός σύνδεσης" data-en="Works offline"></span></div>
@@ -86,9 +155,15 @@ footer { padding: 26px 0 40px; color: var(--mut); font-size: .88rem; border-top:
 
 <section>
   <h2 data-el="Τι κάνει" data-en="What it does"></h2>
-  <p class="sub" data-el="Ένα εργαλείο για τον φυσικό και τον ακτινοθεραπευτή, από το ένα περιστατικό ως ολόκληρο το τμήμα." data-en="One tool for the physicist and the radiation oncologist, from a single case to the whole department."></p>
-  <div class="grid">
-    <div class="tile"><b data-el="Σειρά αποφάσεων RCR" data-en="RCR decision order"></b><span data-el="Κατηγορίες 1–3 για 26 εντοπισμούς, έκδοση 2019 ή σχέδιο 5ης έκδοσης." data-en="Categories 1–3 for 26 tumour sites, 2019 edition or 5th edition draft."></span></div>
+  <p class="sub" data-el="Τρία βήματα για τον ακτινοφυσικό και τον ακτινοθεραπευτή." data-en="Three steps for the medical physicist and radiation oncologist."></p>
+  <div class="steps">
+    <div><b data-el="Περιστατικό" data-en="Case"></b><br><span data-el="Επιλέξτε εντοπισμό όγκου και ελέγξτε την κατηγορία RCR." data-en="Choose the tumour site and review the RCR category."></span></div>
+    <div><b data-el="Συνταγογράφηση" data-en="Prescription"></b><br><span data-el="Δώστε ημερομηνία έναρξης, αριθμό κλασμάτων και δόση ανά κλάσμα." data-en="Enter the start date, number of fractions and dose per fraction."></span></div>
+    <div><b data-el="Διακοπή" data-en="Interruption"></b><br><span data-el="Σημειώστε τις χαμένες συνεδρίες και δείτε τις επιλογές αναπλήρωσης." data-en="Mark the missed sessions and review compensation options."></span></div>
+  </div>
+<div class="explore"><span data-el="Αναζητήστε α/β, K και Tₖ με τις παραδοχές και τις πηγές τους." data-en="Look up α/β, K and Tₖ with assumptions and sources."></span><a href="index.html#parameters" data-el="Παράμετροι και πηγές →" data-en="Parameters and sources →"></a></div>
+<details><summary data-el="Όλες οι λειτουργίες" data-en="All features"></summary><div class="grid">
+    <div class="tile"><b data-el="Σειρά αποφάσεων RCR" data-en="RCR decision order"></b><span data-el="26 προφίλ, κατηγορίες 1–3, έκδοση 2019 ή σχέδιο 5ης έκδοσης." data-en="Categories 1–3 for 26 tumour sites, 2019 edition or 5th edition draft."></span></div>
     <div class="tile"><b data-el="Πραγματικό ημερολόγιο" data-en="Real calendar"></b><span data-el="Σαββατοκύριακα, ελληνικές αργίες, βλάβες, χημειοθεραπεία, δύο κλάσματα την ημέρα." data-en="Weekends, Greek public holidays, downtime, chemotherapy days, twice-daily fractions."></span></div>
     <div class="tile"><b data-el="Αιτιολόγηση επιλογών" data-en="Reasons for exclusions"></b><span data-el="Ό,τι αποκλείεται εμφανίζεται μαζί με τον κανόνα που το απέκλεισε. Σύγκριση δύο σχημάτων δίπλα-δίπλα." data-en="Excluded options stay visible with the rule that excluded them. Two schedules side by side."></span></div>
     <div class="tile"><b data-el="Όλο το ιστορικό" data-en="Whole treatment history"></b><span data-el="Πολλές διακοπές, αναπληρώσεις που ήδη έγιναν, αλλαγές πλάνου, λάθη δόσης (Joiner)." data-en="Several interruptions, catch-up fractions already given, plan changes, dose errors (Joiner)."></span></div>
@@ -98,7 +173,7 @@ footer { padding: 26px 0 40px; color: var(--mut); font-size: .88rem; border-top:
     <div class="tile"><b data-el="Έγγραφα έτοιμα" data-en="Documents ready"></b><span data-el="Αναφορά PDF σε ελληνικά ή αγγλικά και φύλλο θεραπείας για τους τεχνολόγους." data-en="PDF report in Greek or English and a treatment sheet for the radiographers."></span></div>
     <div class="tile"><b data-el="Ιδιωτικό" data-en="Private"></b><span data-el="Οι υπολογισμοί γίνονται τοπικά στον υπολογιστή σας." data-en="Calculations run locally on your computer."></span></div>
   </div>
-</section>
+</details></section>
 
 <section>
   <h2 data-el="Έλεγχοι λογισμικού" data-en="Software checks"></h2>
@@ -119,11 +194,11 @@ footer { padding: 26px 0 40px; color: var(--mut); font-size: .88rem; border-top:
 
 <section>
   <h2 data-el="Αναφορά και επικοινωνία" data-en="Citation and contact"></h2>
-  <p class="cite">Vasilopoulos K. RTGap: compensation of unscheduled radiotherapy interruptions. Version 1.12.2, 2026. https://github.com/konsvasilopoulos/RTGap</p>
+  <p class="cite">Vasilopoulos K. RTGap: compensation of unscheduled radiotherapy interruptions. Version 1.13.0, 2026. https://github.com/konsvasilopoulos/RTGap</p>
   <p><span data-el="Ανάπτυξη" data-en="Developed by"></span>: Konstantinos Vasilopoulos, PhD Candidate · <a href="mailto:kostasvasilopoulosgr@yahoo.com">kostasvasilopoulosgr@yahoo.com</a></p>
   <div class="cta"><a class="btn pri" href="index.html" data-el="Άνοιγμα της εφαρμογής" data-en="Open the app"></a></div>
 </section>
-<footer>RTGap 1.12.2 · Clarity · AGPL-3.0-or-later · <span data-el="εμπορικές άδειες από τον δημιουργό" data-en="commercial licences from the author"></span></footer>
+<footer>RTGap 1.13.0 · Orbit · AGPL-3.0-or-later · <span data-el="εμπορικές άδειες από τον δημιουργό" data-en="commercial licences from the author"></span></footer>
 </div>
 <script>
 (function () {
@@ -140,6 +215,23 @@ footer { padding: 26px 0 40px; color: var(--mut); font-size: .88rem; border-top:
     document.querySelectorAll('[data-l]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-l') === l)); });
   }
   document.querySelectorAll('[data-l]').forEach(function (b) { b.addEventListener('click', function () { set(b.getAttribute('data-l')); }); });
+  const demo = document.querySelector('#sample'), cells = demo.querySelector('.sample-days');
+  const makeDay=(tag,el,en,cls='')=>{
+    const d=document.createElement(tag);
+    d.dataset.el=el;d.dataset.en=en;d.className=cls;
+    d.style.setProperty('--lag',(cells.children.length*18)+'ms');
+    cells.append(d);
+  };
+  'Δε Τρ Τε Πε Πα Σα Κυ'.split(' ').forEach((el,i)=>makeDay('small',el,'Mo Tu We Th Fr Sa Su'.split(' ')[i]));
+  for(let n=9;n<=28;n++)makeDay('span',n,n,n<=12?'done':n===13?'lost':n===14?'swap':n>=16&&n<=20?'future':n===23?'extra':'');
+  const buttons=demo.querySelectorAll('button'), date=demo.querySelector('.sample-end div:last-of-type b'),delta=demo.querySelector('.sample-end strong');
+  buttons.forEach((b,i)=>b.onclick=()=>{
+    demo.classList.toggle('sat',!!i);
+    buttons.forEach(k=>k.setAttribute('aria-pressed',String(k===b)));
+    date.dataset.el=i?'20 Φεβ':'23 Φεβ'; date.dataset.en=i?'20 Feb':'23 Feb';
+    delta.dataset.el=i?'0 ημέρες':'+3 ημέρες'; delta.dataset.en=i?'0 days':'+3 days';
+    for(const n of [date,delta]) n.textContent=n.dataset[lang];
+  });
   set(lang);
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () {});
 })();

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RTGap · Clarity · compensation of unscheduled radiotherapy interruptions</title>
+<title>RTGap · Orbit · compensation of unscheduled radiotherapy interruptions</title>
 <meta name="description" content="RTGap: linear-quadratic decision support for unscheduled radiotherapy interruptions, following the RCR guidance. Runs offline, Greek and English.">
 <meta name="theme-color" content="#07101f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%2307101f'/%3E%3Cpath d='M8 12C16 13 20 18 24 26S33 39 41 41' fill='none' stroke='%237fb2ff' stroke-width='3.4' stroke-linecap='round'/%3E%3Cpath d='M8 12C14 12.5 17 15 19 19L19 13C24 14 27 20 29 26L29 19C33 21 36 27 41 33' fill='none' stroke='%23f3b45a' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -17,6 +17,7 @@
 /*__DESKCSS__*/
 /*__CALCSS__*/
 /*__EFFECTCSS__*/
+/*__ORBIT__*/
 </style>
 <script>
 try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.state');}catch{}
@@ -55,7 +56,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
 <div id="sr-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 <main>
   <div class="wide" id="below" hidden></div>
-  <div id="intro" hidden></div><div id="deskbar"></div>
+  <div id="intro" hidden></div><div id="deskbar"><button type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" id="atlas-open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg><span></span><kbd>Ctrl K</kbd></button></div>
   <div class="grid"><section class="col" id="inputs" aria-label="Case"></section><section class="col" id="results" aria-label="Results" tabindex="-1"></section></div>
 </main>
 <footer class="foot"><div class="foot-in">
@@ -91,5 +92,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
 <script>
 /*__WORKSPACE__*/
 </script>
+<dialog id="atlas" aria-labelledby="atlas-title"></dialog>
+<script>/*__ATLAS__*/</script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 """rtgap — LQ-based decision support for unscheduled radiotherapy gaps and dose errors."""
-__version__ = "1.12.2"
+__version__ = "1.13.0"
 
 from .error import joiner_correction  # noqa: E402
 from .decide import Decision, decide  # noqa: E402

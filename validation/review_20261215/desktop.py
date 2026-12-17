@@ -50,7 +50,8 @@ def pdf(page, which_pdf="pdf"):
         page.click("#export-context[role=alert] [data-opt]")
         report_tab(page)
     page.evaluate("window.printed = []")
-    with page.expect_download() as download:
+    assert page.is_enabled(f'[data-act="{which_pdf}"]')
+    with page.expect_download(timeout=20000) as download:
         page.click(f'[data-act="{which_pdf}"]')
     with fitz.open(download.value.path(), filetype="pdf") as doc:
         assert len(doc) and doc.embfile_count() == 1

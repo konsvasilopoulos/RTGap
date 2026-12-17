@@ -86,10 +86,10 @@ def exercise(browser, url, lang, width):
         with page.expect_download() as save:
             click(f'[data-act={action}]')
         assert save.value.path().stat().st_size > 1000
-        lines = page.evaluate("window.printed.join(' ').lower()")
+        lines = page.evaluate("window.printed.join(' ')").lower()
         assert ("τοξικ" in lines or "toxic" in lines) if action == "pdf" else (
             "χωρίς αυτόματη" in lines or "no automatic" in lines)
-    click('[data-day="2026-02-12"]')
+    click('#gapcal [data-day="2026-02-12"]')
     assert page.evaluate("__rtgapModel.sel.key") == "sat"
     assert page.is_disabled('[data-act=pdf]')
     click('[data-rule="c.allow_bid"]')

@@ -1,0 +1,26 @@
+name: Desktop safeguards
+on:
+  push:
+    branches: [release/clarity-122]
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -m pip install playwright==1.51.0 pymupdf pyyaml
+      - run: python web/build.py && git diff --exit-code --stat dist
+      - run: node --test web/xval/*.test.js validation/calendar_review/search.test.js
+      - run: python validation/first_visit.py
+      - if: always()
+        run: |
+          export CHROMIUM="$(which google-chrome)"
+          python -m validation.selection_test
+      - if: always()
+        run: CHROMIUM="$(which google-chrome)" python -m validation.calendar_entry
+      - if: always()
+        run: CHROMIUM="$(which google-chrome)" python validation/review_20261215/desktop.py

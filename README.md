@@ -1,6 +1,6 @@
 # RTGap
 
-**1.12.1 · Clarity** · [Desktop comparison and release checks](docs/REFERENCE.md#clarity-desktop-comparison)
+**1.12.2 · Clarity** · [Desktop comparison and release checks](docs/REFERENCE.md#clarity-desktop-comparison)
 
 **Compensation of unscheduled radiotherapy interruptions.** RTGap places every
 compensation method of the RCR guidance on the real treatment calendar,

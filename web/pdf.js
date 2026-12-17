@@ -138,7 +138,7 @@
 
     if(m.sel&&p.remaining){
       const different=dec.recommended&&m.sel!==dec.recommended;
-      const title=a.lang==='el'?'Επιλεγμένο σχήμα':'Selected schedule';
+      const title=m.explicit ? (a.lang==='el'?'Επιλεγμένο σχήμα':'Selected schedule') : (a.lang==='el'?'Πρόταση RTGap':'RTGap suggestion');
       d.text(title+' · '+tr.optTitle(m.sel),{size:10,weight:600,after:3});
       if(different)d.text(a.lang==='el'?'Η επιλογή διαφέρει από την πρόταση του RTGap.':'The selection differs from the RTGap suggestion.',{size:10,color:COL.warn,after:5});
     }
@@ -184,7 +184,7 @@
     // schedule
     const o = m.sel;
     if (o && p.remaining) {
-      d.h2(a.lang==='el'?'Επιλεγμένο σχήμα':'Selected schedule');
+      d.h2(m.explicit ? (a.lang==='el'?'Επιλεγμένο σχήμα':'Selected schedule') : (a.lang==='el'?'Πρόταση RTGap':'RTGap suggestion'));
       d.text(tr.optTitle(o),{size:11,weight:600,after:4});
       const mm = tr.optMethod(o); d.text(mm.text + ' ' + refTxt(mm.refs), { size: 9.8, color: COL.muted, after: 6 });
       calendar(d, p, o, tr);
@@ -266,6 +266,8 @@
     const rxLine = rx.multilevel ? rx.levelNames.map((k) => k + ' ' + (+rx.totalLevel(k).toFixed(2)) + ' Gy').join(', ') : rx.n + ' × ' + rx.refDose(0) + ' Gy = ' + (+rx.totalDose.toFixed(2)) + ' Gy';
     d.kv([[L('rep_case'), (meta.caseRef || '–') + (meta.title ? ' · ' + meta.title : '')], [L('s_site'), tr.siteName(p.siteId, p.site)], [L('rx_line'), rxLine],
       [L('sheet_schedule'), tr.optTitle(o)], [L('status_line'), p.delivered.length + ' ' + L('delivered_n') + ' · ' + o.nNew + ' ' + L('sheet_to_give') + ' · ' + L('ends').toLowerCase() + ' ' + tr.date(o.end)]]);
+    if(!m.dec.recommended)
+      d.text(a.lang==='el'?'Χωρίς αυτόματη πρόταση. Η επιλογή για αναφορά δεν αποτελεί κλινική έγκριση.':'No automatic suggestion. Report selection is not clinical approval.',{size:10,color:COL.warn,after:4});
     if(m.dec.recommended&&m.sel!==m.dec.recommended)
       d.text(a.lang==='el'?'Η επιλογή διαφέρει από την πρόταση του RTGap.':'The selection differs from the RTGap suggestion.',{size:10,color:COL.warn,after:4});
     // key instructions

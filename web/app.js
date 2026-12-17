@@ -101,7 +101,9 @@
   const parseRatio = (v) => { if (typeof v === 'number') return v; const parts = String(v == null ? '' : v).split('/').map((x) => num(x)).filter((x) => x != null); return parts.length > 1 ? parts : (parts.length ? parts[0] : 1); };
   const fixOar = (o) => { if (o.repair === undefined) o.repair = 4.4; if (o.bt == null) o.bt = 1; return o; };
   const newCase = () => {
-    const s = baseState({ start: RT.iso(Math.floor(Date.now() / 86400000)) });
+    const now = new Date();
+    const start = [now.getFullYear(), String(now.getMonth()+1).padStart(2,'0'), String(now.getDate()).padStart(2,'0')].join('-');
+    const s = baseState({ start });
     if (!proto) s.c.allow_bid = false;
     return s;
   };
@@ -310,6 +312,8 @@
       m.base = all.find((o) => o.family === 'baseline') || null;
       const want = all.find((o) => o.key === state.sel && !o.rejected.length);
       m.sel = want || m.dec.recommended || m.dec.candidates[0] || m.dec.feasible[0] || null;
+      m.explicit = !!(want && state.selectionId && state.selectionId === selectionId(m,want));
+      if(state.selectionId && !m.explicit) delete state.selectionId;
       m.checksum = RT.checksum({ case: m.cfg, engine: RT.VERSION });
     } catch (e) {
       m.error = e.validation ? e.errors : [{ code: 'e_generic', p: { msg: e.message || String(e) } }];
@@ -585,6 +589,10 @@
       <p class="hint gap-hint"><span id="gap-instruction"></span>${hbtn('mark')}
         <button type="button" data-act="gap-default" class="linkbtn">${esc(L('back_missed'))}</button>
       </p>
+      <div class="gap-rules" role="group" aria-label="${esc(L('s_dept'))}">
+        ${['holidays','c.allow_saturday','c.allow_sunday','c.allow_bid'].map((key,i)=>
+          '<button type="button" data-act="gap-rule" data-rule="'+key+'" title="'+esc(L(['gr_holidays','c_sat','c_sun','c_bid'][i]))+'"></button>').join('')}
+      </div>
       <div id="gapcal"></div>
       <section id="gap-cause" aria-labelledby="gap-cause-title">
         <div class="cause-top"><strong id="gap-cause-title">${esc(L('cause'))}</strong>${hbtn('cause')}
@@ -611,6 +619,12 @@
   function showGapSettings() {
     const s = state, L = tr.t, p = model && !model.error && model.p;
     const missed = s.mark === 'missed';
+    const labels = [choiceText('Αργίες GR','GR holidays'),tr.wd2[5],tr.wd2[6],'BID'];
+    document.querySelectorAll('.gap-rules button').forEach((btn,i)=>{
+      const on=!!getPath(btn.dataset.rule);
+      btn.setAttribute('aria-pressed',String(on));
+      btn.textContent=labels[i]+' '+(on?'✓':'–')+(i===3&&on?' '+(invalid['c.bid_interval_h']?'?':s.c.bid_interval_h)+' h':'');
+    });
     $('#sec-3').classList.toggle('event-entry', !missed);
     $('#gap-instruction').textContent = L(missed ? 'gap_hint' : s.mark === 'unavail' ? 'unavailable_hint' : 'event_hint');
     $('[data-act="gap-default"]').hidden = missed;
@@ -857,7 +871,7 @@
     const p = model.p, late = o.oars[0];
     const tags = (o.recommended ? `<span class="tag rec">★</span>` : '') + (o.nSat ? `<span class="tag">${tr.wd2[5]} ×${o.nSat}</span>` : '') + (o.nSun ? `<span class="tag">${tr.wd2[6]} ×${o.nSun}</span>` : '') + (o.nBid ? `<span class="tag">BID ×${o.nBid}</span>` : '');
     const why = excluded ? `<div class="why">${o.rejected.map((w) => '✕ ' + esc(tr.reason(w)) + refs(w.refs)).join('<br>')}</div>` : '';
-    const sel = !excluded && model.sel === o;
+    const sel = !excluded && model.explicit && model.sel === o;
     return `<tr class="${excluded ? '' : 'pick'} ${sel ? 'sel' : ''}" ${excluded ? '' : `data-opt="${o.key}" tabindex="0" role="button" aria-pressed="${sel}"`}><td class="t">${excluded ? '' : `<span class="tag">${i + 1}</span>`}${esc(tr.optTitle(o))}<br>${tags}${why}</td><td class="n">${tr.f2(o.d)}</td>${dcell(o.tumour.delta, true)}${late ? dcell(late.delta, false) : ''}<td class="n ${o.weeklyInc > 10 ? 'neg' : 'zero'}">${o.weeklyInc > 0.5 ? '+' + o.weeklyInc.toFixed(0) + ' %' : '±0'}</td><td class="n">${o.nNew}</td><td class="n">${esc(tr.dshort(o.end))}</td><td class="n">${tr.sgi(o.ext)}</td></tr>`;
   }
   function scheduleRow(o, excluded) {
@@ -869,7 +883,7 @@
     if (o.nNew > p.remaining) needs.push(L('extra_fx') + ' +' + (o.nNew - p.remaining));
     const flags = excluded ? o.rejected.concat(o.warnings) : o.warnings;
     const title = esc(tr.optTitle(o));
-    return `<tr class="${model.sel===o?'chosen-row':''}"><td>${excluded ? title : `<button type="button" class="linkbtn" data-opt="${esc(o.key)}" data-schedule="1">${title}</button>`}${o.recommended ? ' ★' : ''}${model.sel===o?'<small class="row-marker">'+choiceText('Επιλεγμένο','Selected')+'</small>':''}</td>
+    return `<tr class="${model.explicit&&model.sel===o?'chosen-row':''}"><td>${excluded ? title : `<button type="button" class="linkbtn" data-opt="${esc(o.key)}" data-schedule="1">${title}</button>`}${o.recommended ? ' ★' : ''}${model.sel===o?'<small class="row-marker">'+choiceText('Επιλεγμένο','Selected')+'</small>':''}</td>
       <td>${esc(tr.date(o.end))}</td><td class="n">${o.ext ? tr.sgi(o.ext) : '0'}</td>
       <td>${esc(needs.length ? needs.join(' · ') : L('usual_schedule'))}</td>
       <td>${flags.length ? `<details><summary class="schedule-flags">${esc(L('schedule_checks'))} (${flags.length})</summary><ul>${flags.map(w => `<li>${esc(tr.reason(w))}${refs(w.refs)}</li>`).join('')}</ul></details>` : '—'}</td></tr>`;
@@ -936,7 +950,7 @@
       ${['compact', 'expanded'].map(k => `<button type="button" data-act="results-view" data-view="${k}" aria-pressed="${compact === (k === 'compact')}">${esc(L(k))}</button>`).join('')}</div></div>`;
     if (compact && !printing && p.remaining && m.base) {
       const { base, sel } = m;
-      const datum = (label, value, note, cls = '') => `<div class="${cls}"><dt>${esc(L(label))}</dt><dd>${esc(value)}</dd><small>${esc(note)}</small></div>`;
+      const datum = (label, value, note, cls = '') => `<div class="${cls}"><dt>${esc(label==='sel_end'?viewLabel(m):L(label))}</dt><dd>${esc(value)}</dd><small>${esc(note)}</small></div>`;
       const end = o => o && o.end != null ? tr.date(o.end) : '–';
       const shift = o => o && o.end != null ? tr.sgi(o.ext) + ' ' + L('days') : '';
       const missed = p.interruptions.reduce((sum, gap) => sum + gap[2], 0);
@@ -966,20 +980,43 @@
       ? o.nNew+' '+tr.t('fx')+' · '+tr.date(o.end)
       : tr.optShort(o);
   }
+  // A candidate can be viewed without being selected. Bind a choice to its actual course.
+  function selectionId(m,o){
+    return RT.checksum({key:o.key, status:m.dec.status, suggested:m.dec.recommended?.key || null,
+      cause:m.cfg.gap.cause || '', resume:m.p.resume, delivered:m.p.delivered, course:o.course,
+      start:m.p.rx.start, site:m.p.siteId, model:m.cfg.model || null, planned:m.p.planned,
+      phases:o.phaseDoses || {}, fixed:m.p.fixed});
+  }
   function needsChoice(m){
-    return !!(m?.p?.remaining && m.sel && state.sel && state.sel!==m.sel.key);
+    return !!(m?.p?.remaining && m.sel && !m.explicit && (state.sel || !m.dec.recommended));
+  }
+  function viewLabel(m){
+    if(needsChoice(m))return choiceText('Προεπισκόπηση','Preview');
+    return m.explicit ? choiceText('Επιλεγμένο σχήμα','Selected schedule') : choiceText('Πρόταση RTGap','RTGap suggestion');
+  }
+  function pendingText(m){
+    if(!m.dec.recommended)return choiceText('Χωρίς αυτόματη πρόταση. Επιλέξτε σχήμα για την αναφορά.','No automatic suggestion. Choose a schedule for the report.');
+    return choiceText('Η προηγούμενη επιλογή χρειάζεται νέο έλεγχο.','Review the previous choice again.');
+  }
+  function selectOption(key){
+    const option=model?.dec?.feasible.find(o=>o.key===key);
+    if(!option || model.error || document.body.classList.contains('updating-case') || Object.keys(invalid).length)return false;
+    state.sel=key;
+    state.selectionId=selectionId(model,option);
+    return true;
   }
   function choicePanel(m,tab){
     if(!m.p.remaining||!m.sel)return '';
     const pick=m.sel, rec=m.dec.recommended, same=pick===rec;
     const stale=needsChoice(m);
-    const label=choiceText('Επιλεγμένο σχήμα','Selected schedule');
-    const status=stale?choiceText('Η προηγούμενη επιλογή δεν είναι διαθέσιμη. Ελέγξτε το τρέχον σχήμα.','Previous choice unavailable. Review the current schedule.'):
+    const label=viewLabel(m);
+    const status=stale?pendingText(m):
       !rec?choiceText('Χωρίς αυτόματη πρόταση','No automatic suggestion'):
+      same&&!m.explicit?choiceText('Αυτόματη πρόταση','Model suggestion'):
       same?choiceText('Συμπίπτει με την πρόταση','Matches suggestion'):
       choiceText('Διαφέρει από την πρόταση','Differs from suggestion');
     const review = stale
-      ? '<button type="button" class="btn sm" data-opt="'+esc(pick.key)+'">'+choiceText('Επιβεβαίωση σχήματος','Confirm schedule')+'</button>'
+      ? '<button type="button" class="btn sm" data-opt="'+esc(pick.key)+'">'+choiceText('Επιλογή για αναφορά','Choose for report')+'</button>'
       : rec&&!same
       ? '<button type="button" class="btn sm" data-opt="'+esc(rec.key)+'">'+choiceText('Επιλογή πρότασης','Select suggestion')+'</button>':'';
     const actions=tab==='rep'?'':'<button type="button" class="btn sm" data-review="report">'+choiceText('Στην αναφορά','Open report')+'</button>';
@@ -996,11 +1033,10 @@
     const rec=m.dec.recommended, pick=m.sel;
     if(!m.p.remaining||!pick)return '';
     if(needsChoice(m))return '<div id="export-context" role="alert">'+
-      choiceText('Το προηγούμενο σχήμα δεν είναι πλέον διαθέσιμο. Επιβεβαιώστε το νέο σχήμα πριν από την εξαγωγή.',
-                 'Previous schedule unavailable. Confirm the new schedule before exporting.')+
+      pendingText(m)+
       '<p><button type="button" class="btn sm" data-opt="'+esc(pick.key)+'">'+
-      choiceText('Επιβεβαίωση','Confirm')+' · '+esc(tr.optTitle(pick))+'</button></p></div>';
-    const note=rec&&rec!==pick
+      choiceText('Επιλογή για αναφορά','Choose for report')+' · '+esc(tr.optTitle(pick))+'</button></p></div>';
+    const note=!rec ? choiceText('Επιλογή για αναφορά χωρίς αυτόματη πρόταση. Δεν αποτελεί κλινική έγκριση.','Chosen for reporting without an automatic suggestion. This does not constitute clinical approval.') : rec&&rec!==pick
       ? choiceText('Το PDF περιλαμβάνει και την πρόταση του RTGap. Το φύλλο συνεδριών ακολουθεί μόνο την επιλογή σας.',
                    'The PDF also includes the RTGap suggestion. The treatment sheet follows only your selection.')
       : choiceText('Το ημερολόγιο της αναφοράς και το φύλλο συνεδριών ακολουθούν αυτό το σχήμα.',
@@ -1041,7 +1077,7 @@
   function compareRole(m,o){
     const labels=[];
     if(o.rejected.length)labels.push(choiceText('Αποκλεισμένο','Excluded'));
-    if(m.sel===o)labels.push(choiceText('Επιλεγμένο','Selected'));
+    if(m.sel===o && (m.explicit||needsChoice(m)))labels.push(viewLabel(m));
     if(m.dec.recommended===o)labels.push(choiceText('Πρόταση','Suggestion'));
     return '<span class="compare-role'+(o.rejected.length?' neg':'')+'">'+esc(labels.join(' · ')||choiceText('Εναλλακτικό','Alternative'))+'</span>';
   }
@@ -1287,7 +1323,7 @@
   }
   // ---- two schedules side by side
   function effects(m, a, b, pair = false) {
-    return window.RTEffects.render(m, a, b, pair, { lang: state.lang, tr, esc, hasTime: RT.hasTime });
+    return window.RTEffects.render(m, a, b, pair, { lang: state.lang, tr: {...tr,t:k=>k==='sel_end'?viewLabel(m):tr.t(k)}, esc, hasTime: RT.hasTime });
   }
   function compareHtml(m) {
     const L = tr.t, p = m.p, dec = m.dec, all = dec.feasible.concat(dec.rejected); if (all.length < 2) return '';
@@ -1317,7 +1353,7 @@
     const col = (o, tag) => `<div class="cmpcol"><div class="cmphead"><span class="cmptag ${tag === 'A' ? 'a' : 'b'}">${tag}</span><b>${esc(tr.optTitle(o))}</b></div>
       <p class="small" style="margin:2px 0 6px">${esc(choiceSummary(m,o))}${excl(o) ? ` · <span class="neg">${esc(L('cmp_excl'))}: ${esc(o.rejected.map((w) => tr.reason(w)).join('; '))}</span>` : ''}</p>
       ${calendarHtml(p, o, false)}
-      ${excl(o) ? '' : `<button type="button" class="btn sm ${m.sel === o ? '' : 'pri'}" data-opt="${esc(o.key)}">${esc(m.sel === o ? L('cmp_selected') : L('cmp_use'))}</button>`}</div>`;
+      ${excl(o) ? '' : `<button type="button" class="btn sm ${m.sel === o ? '' : 'pri'}" data-opt="${esc(o.key)}">${esc(m.explicit && m.sel === o ? L('cmp_selected') : L('cmp_use'))}</button>`}</div>`;
     return `<details class="card" id="compare" data-fold="compare" ${printing ? 'open' : fold('compare')}><summary>${esc(L('cmp_title'))}</summary><p class="hint">${choiceText('Η σύγκριση δεν αλλάζει το επιλεγμένο σχήμα. Με χρώμα φαίνονται οι διαφορές.','Comparing leaves your selection unchanged. Shading indicates differences.')}</p>
       <div class="cmppick"><label><span class="cmptag a">A</span>${sel('cmp-a', A)}${compareRole(m,A)}</label><button type="button" class="btn sm" data-act="cmp-swap" aria-label="${choiceText('Εναλλαγή Α και Β','Swap A and B')}">⇄</button><label><span class="cmptag b">B</span>${sel('cmp-b', B)}${compareRole(m,B)}</label></div>${effects(m,A,B,true)}${changeTable(m,A,B)}
       <div class="scroll"><table class="cmptable"><thead><tr><th></th><th><span class="cmptag a">A</span></th><th><span class="cmptag b">B</span></th></tr></thead><tbody>${body}</tbody></table></div>
@@ -1343,7 +1379,7 @@
     if (late) tiles.push([L('kpi_late'), `<b>${tr.sg(late.deltaPct)}</b> %`, late.name + ' · ' + tr.sg(late.delta) + ' Gy', late.deltaPct > 5 ? 'bad' : (late.deltaPct > 1 ? 'warn' : 'ok')]);
     const visible = brief ? [tiles[0], tiles[3]].filter(Boolean) : tiles;
     const context = i => i === 0 && !same ? 'compare_sel' : o && o !== b ? 'sel_end' : 'no_comp';
-    return `<div class="kpis">${visible.map(([k, v, sub, c], i) => `<div class="kpi ${c}">${brief ? `<span class="basis">${esc(L(context(i)))}</span>` : ''}<span class="k">${esc(k)}</span><span class="v">${v}</span><span class="s">${esc(sub)}</span></div>`).join('')}</div>`;
+    return `<div class="kpis">${visible.map(([k, v, sub, c], i) => `<div class="kpi ${c}">${brief ? `<span class="basis">${esc(!m.explicit && context(i)!=='no_comp'?viewLabel(m):L(context(i)))}</span>` : ''}<span class="k">${esc(k)}</span><span class="v">${v}</span><span class="s">${esc(sub)}</span></div>`).join('')}</div>`;
   }
   // ---- share link and cases saved on this device
   const CKEY = 'rtgap.cases';
@@ -1411,7 +1447,7 @@
     if (m.dec.status === 'completed_deviation') lines.push(...m.dec.trace.map(tr.trace));
     if (m.given && m.given.rejected.length) lines.push(L('given_excluded'), ...m.given.rejected.map(tr.reason));
     if (o && p.remaining) {
-      lines.push(choiceText('Επιλεγμένο σχήμα','Selected schedule')+' · '+tr.optTitle(o));
+      lines.push(viewLabel(m)+' · '+tr.optTitle(o));
       if(needsChoice(m))lines.push(choiceText('Εκκρεμεί επιβεβαίωση σχήματος','Schedule confirmation pending'));
       if(m.dec.recommended && o!==m.dec.recommended)lines.push(choiceText('Πρόταση RTGap','RTGap suggestion')+' · '+tr.optTitle(m.dec.recommended));
       lines.push(L('remaining') + ': ' + choiceSummary(m,o));
@@ -1511,7 +1547,7 @@
     if (ev.target.id !== 'map' || !mapPts.length) return;
     const r = ev.target.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
     let best = null, bd = 30 * 30; for (const q of mapPts) { const d2 = (q.x - x) * (q.x - x) + (q.y - y) * (q.y - y); if (d2 < bd) { bd = d2; best = q; } }
-    if (best) { state.sel = best.key; compute(); persist(); renderResults(); }
+    if (best && selectOption(best.key)) { compute(); persist(); renderResults(); }
   });
 
   /* Header art: cell survival on a semi-log plot. Single-dose LQ curves for α/β = 10 and 3 Gy, and the
@@ -1911,6 +1947,19 @@
     if (t.dataset.ref) { ev.preventDefault(); showRef(t.dataset.ref); return; }
     if (t.dataset.gl) { ev.preventDefault(); hideTip(); const gg = helpEntry(t.dataset.gl); if (!gg) return; const pop = $('#refpop'); pop.innerHTML = `<button type="button" class="btn sm close" data-act="close-ref" aria-label="close">✕</button><div class="n">${esc(gg[0])}</div><p style="margin:6px 0 0">${esc(gg[1])}</p>${gg[2] && gg[2].length ? `<p class="small" style="margin:6px 0 0">${esc(tr.t('refs'))}: ${refs(gg[2])}</p>` : ''}`; pop.hidden = false; return; }
     if (t.dataset.lang) { state.lang = t.dataset.lang; tr = I.make(state.lang); refresh(true); return; }
+    if(t.dataset.act==='gap-rule'){
+      const key=t.dataset.rule;
+      const control=document.getElementById(fid(key));
+      if(!control||control.disabled)return;
+      const offset=$('#gapcal .cal')?.scrollTop;
+      control.click();
+      if(offset && $('#gapcal .cal')) $('#gapcal .cal').scrollTop=offset;
+      if(key==='c.allow_bid' && state.c.allow_bid){
+        $('#sec-5').open=true;
+        document.getElementById(fid('c.bid_interval_h')).focus();
+      }else document.querySelector('.gap-rules [data-rule="'+key+'"]')?.focus({preventScroll:true});
+      return;
+    }
     if (t.dataset.act === 'gap-default') {
       state.mark = 'missed';
       $('#calendar-action').value = 'missed';
@@ -1971,7 +2020,7 @@
       else toggle(state.closed, d);
       refresh(false); return;
     }
-    if (t.dataset.opt) { ev.preventDefault(); state.sel = t.dataset.opt; state.ui = state.ui || {}; state.ui.tab = 'plan'; if (t.dataset.schedule) state.ui.tissueTable = true; compute(); persist(); renderResults(); if ($('#choice')) {
+    if (t.dataset.opt) { ev.preventDefault(); if(!selectOption(t.dataset.opt))return; state.ui = state.ui || {}; state.ui.tab = 'plan'; if (t.dataset.schedule) state.ui.tissueTable = true; compute(); persist(); renderResults(); if ($('#choice')) {
       const current=$('#choice'); current.tabIndex=-1;
       current.focus({preventScroll:true});current.scrollIntoView({block:'start'});return;
     } if (t.dataset.schedule && $('#detail')) { const d = $('#detail'); d.tabIndex = -1; d.focus({ preventScroll: true }); d.scrollIntoView({ block: 'start' }); return; } { const tb = $('#tabs'); if (tb && t.tagName !== 'A') tb.scrollIntoView({ behavior: 'smooth', block: 'start' }); } if (t.tagName === 'A') { const d = $('#detail'); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
@@ -2143,7 +2192,7 @@
       }
       refresh(true); return;
     }
-    if (a === 'copysum') { try { navigator.clipboard.writeText(summaryText()).then(() => toast(tr.t('copied')), () => toast(tr.t('save_fail'))); } catch (e) { toast(tr.t('save_fail')); } return; }
+    if (a === 'copysum') { if(needsChoice(model))return; try { navigator.clipboard.writeText(summaryText()).then(() => toast(tr.t('copied')), () => toast(tr.t('save_fail'))); } catch (e) { toast(tr.t('save_fail')); } return; }
     if (a === 'copy') { try { navigator.clipboard.writeText(exportJson()).then(() => toast(tr.t('copied')), () => toast(tr.t('save_fail'))); } catch (e) { toast(tr.t('save_fail')); } return; }
     if (a === 'sheet') { const old = t.textContent; t.textContent = tr.t('busy'); t.disabled = true; makeSheet().then((blob) => blob && saveFile(fileStem() + '-sheet.pdf', blob, 'application/pdf')).catch(() => toast(tr.t('save_fail'))).then(() => { t.textContent = old; t.disabled = false; }); return; }
     if (a === 'pdf') { const old = t.textContent; t.textContent = tr.t('busy'); t.disabled = true; makePdf().then((blob) => blob && saveFile(fileStem() + '.pdf', blob, 'application/pdf')).catch(() => toast(tr.t('save_fail'))).then(() => { t.textContent = old; t.disabled = false; }); return; }

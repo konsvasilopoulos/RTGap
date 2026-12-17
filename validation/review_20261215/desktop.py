@@ -45,6 +45,10 @@ def load(page, cfg, expect_error=False, protocol=None):
 
 def pdf(page, which_pdf="pdf"):
     report_tab(page)
+    if page.is_visible("#export-context[role=alert] [data-opt]"):
+        assert page.is_disabled('[data-act=pdf]') and page.is_disabled('[data-act=sheet]')
+        page.click("#export-context[role=alert] [data-opt]")
+        report_tab(page)
     page.evaluate("window.printed = []")
     with page.expect_download() as download:
         page.click(f'[data-act="{which_pdf}"]')

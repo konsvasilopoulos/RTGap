@@ -198,3 +198,10 @@
   #gapcal .cal .hd,#gapcal .cal>.wl:first-child{position:sticky;top:-3px;background:var(--panel);z-index:1;padding-block:4px}
   #gapcal .cal{scroll-padding-top:25px}
 }
+
+@media screen {
+  .gap-rules{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0 2px}
+  .gap-rules button{flex:auto;font:550 13px/1.3 var(--f-body);cursor:pointer;padding:6px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--muted)}
+  .gap-rules button[aria-pressed=true]{color:var(--ink);background:var(--accent-soft)}
+  .gap-rules button:hover,.gap-rules button:focus-visible{border-color:var(--accent)}
+}

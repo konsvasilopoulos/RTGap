@@ -1,4 +1,5 @@
 """Read-only parameter search, presentation states and synthetic welcome example."""
+import json
 from os import getenv
 from pathlib import Path
 from shutil import which
@@ -45,6 +46,27 @@ def check(browser, lang, width, height, theme, reduced):
     assert page.evaluate("document.querySelector('#atlas').scrollWidth <= document.querySelector('#atlas').clientWidth+1")
     assert page.evaluate("document.querySelector('#atlas').scrollHeight <= document.querySelector('#atlas').clientHeight+1")
     assert page.locator(".atlas-list article").count() == 77
+    # Review changes to identities, scopes, numerical inputs and source mappings
+    # alongside the prose, even when counts and link structure are unchanged.
+    evidence = page.evaluate("""() => ({
+      sites:Object.fromEntries(Object.entries(window.RTGAP_SITES).map(([id,s])=>
+        [id,[s.tumour,s.published_time_factors||[],s.sources||[]]])),
+      tissues:window.__rtgap.oarReferences.map(a=>[a.name,a.ab,a.ci,a.repair,a.ref,a.sites])
+    })""")
+    lock = Path(__file__).with_name("orbit_evidence.json")
+    assert evidence == json.loads(lock.read_text(encoding="utf-8"))
+    proofs = page.locator(".atlas-proof")
+    assert proofs.count() == 50
+    assert proofs.locator("section").count() == 68
+    assert proofs.locator("section a").count() == 68
+    assert proofs.evaluate_all("""ps=>ps.every(p=>p.querySelector("section") &&
+      !/undefined|NaN/.test(p.textContent) && [...p.querySelectorAll("a")].every(a=>
+      a.href.startsWith("https://") && a.rel.includes("noreferrer") &&
+      [...p.parentNode.querySelectorAll("details:not(.atlas-proof) a")].some(b=>b.href===a.href)))""")
+    assert proofs.filter(has_text="Μεταφορά από" if lang=="el" else "Extrapolated from").count() == 17
+    assert proofs.filter(has_text="Εκκρεμεί επαλήθευση" if lang=="el" else "Verification pending").count() == 1
+    assert proofs.filter(has_text="Tₖ = 0").count() == 2
+    assert proofs.filter(has_text="T½").count() == 4
     assert "undefined" not in page.inner_text(".atlas-list")
     page.click(".atlas-tabs button:last-child")
     assert page.locator(".atlas-list article").count() == 27
@@ -58,8 +80,12 @@ def check(browser, lang, width, height, theme, reduced):
     query.fill("dprolif 0,31")
     assert page.locator(".atlas-list article").count() == 1
     assert "EQD2" in page.inner_text(".atlas-values")
-    page.click(".atlas-list summary")
-    assert page.locator(".atlas-list a").is_visible()
+    page.click(".atlas-proof summary")
+    assert page.locator(".atlas-proof a").is_visible()
+    assert "PMC3556929" in page.locator(".atlas-proof a").get_attribute("href")
+    assert "Tₖ = 0" in page.inner_text(".atlas-proof")
+    page.click(".atlas-list details:not(.atlas-proof) summary")
+    assert page.locator(".atlas-list details:not(.atlas-proof) a").is_visible()
     query.fill("999999.111")
     assert not page.locator(".atlas-list article").count()
     query.fill("")

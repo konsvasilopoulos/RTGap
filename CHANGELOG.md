@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.14.0 · Orbit — 2026-12-17
+
+* Expand evidence for each numeric record in Greek or English. Distinguish model settings, conventions, extrapolations and endpoint estimates.
+* Pin numerical inputs and source mappings in desktop checks. No clinical default or calculation changes. See [review limits](docs/parameter-evidence.md).
+
 ## 1.13.0 · Orbit — 2026-12-17
 
 * Explore a synthetic missed Friday interactively on the welcome page. The application preserves the original case.

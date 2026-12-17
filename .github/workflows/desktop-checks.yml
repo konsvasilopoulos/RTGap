@@ -1,7 +1,7 @@
 name: Desktop safeguards
 on:
   push:
-    branches: [release/clarity-122, release/orbit-1.13]
+    branches: [release/clarity-122, release/orbit-1.13, release/orbit-1.14]
 permissions:
   contents: read
 jobs:

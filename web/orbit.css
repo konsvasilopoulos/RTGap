@@ -88,3 +88,7 @@
   @keyframes orbit-rise{from{transform:scaleY(.08)}to{transform:none}}
 }
 @media print{#atlas{display:none!important}}
+.atlas-proof[open]{background:var(--panel-2);border-radius:8px;padding:12px 16px}
+.atlas-proof section{border-top:1px solid var(--line);margin:10px 0;padding-top:10px;font-size:14px;line-height:1.45}
+.atlas-proof summary{padding:4px 0;line-height:1.4}
+.atlas-proof summary:focus-visible{outline:2px solid var(--accent)}

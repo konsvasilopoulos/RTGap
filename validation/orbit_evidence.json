@@ -1,0 +1,544 @@
+{
+  "sites": {
+    "hn_scc": [
+      {
+        "alpha_beta": 10,
+        "k_bed_per_day": 0.9,
+        "kickoff_days": 28
+      },
+      [
+        {
+          "dprolif_eqd2_per_day": 0.6,
+          "kickoff_days": 28,
+          "kickoff_range": [
+            21,
+            35
+          ],
+          "source": "WITHERS88",
+          "scope": "hn_withers"
+        },
+        {
+          "dprolif_eqd2_per_day": 0.8,
+          "ci": [
+            0.5,
+            1.1
+          ],
+          "kickoff_days": 21,
+          "kickoff_ci": [
+            0,
+            27
+          ],
+          "source": "ROBERTS94",
+          "scope": "larynx_bir"
+        }
+      ],
+      [
+        "RCR19"
+      ]
+    ],
+    "nsclc": [
+      {
+        "alpha_beta": 10,
+        "k_bed_per_day": 0.9,
+        "kickoff_days": 28
+      },
+      [
+        {
+          "dprolif_eqd2_per_day": 0.45,
+          "kickoff_days": 20,
+          "source": "KOUK96",
+          "scope": "nsclc_kouk"
+        }
+      ],
+      [
+        "RCR19"
+      ]
+    ],
+    "sclc_chemort": [
+      {
+        "alpha_beta": 10,
+        "k_bed_per_day": 0.9,
+        "kickoff_days": 28
+      },
+      [],
+      [
+        "RCR19"
+      ]
+    ],
+    "cervix_scc": [
+      {
+        "alpha_beta": 10,
+        "k_bed_per_day": 0.9,
+        "kickoff_days": 28
+      },
+      [
+        {
+          "kickoff_days": 19,
+          "kickoff_ci": [
+            11,
+            22
+          ],
+          "source": "HUANG12",
+          "scope": "cervix_huang"
+        }
+      ],
+      [
+        "RCR19"
+      ]
+    ],
+    "oesophagus_scc": [
+      {
+        "alpha_beta": 10,
+        "k_bed_per_day": 0.9,
+        "kickoff_days": 28
+      },
+      [],
+      [
+        "RCR19"
+      ]
+    ],
+    "oesophagus_adeno": [
+      {
+        "alpha_beta": 10,
+        "k_bed_per_day": 0.9,
+        "kickoff_days": 28
+      },
+      [],
+      [
+        "RCR19"
+      ]
+    ],
+    "anus_scc": [
+      {
+        "alpha_beta": 10,
+        "k_bed_per_day": 0.9,
+        "kickoff_days": 28
+      },
+      [],
+      [
+        "RCR19"
+      ]
+    ],
+    "skin_scc": [
+      {
+        "alpha_beta": 10,
+        "k_bed_per_day": 0.9,
+        "kickoff_days": 28
+      },
+      [],
+      [
+        "RCR19"
+      ]
+    ],
+    "vulva_vagina_scc": [
+      {
+        "alpha_beta": 10,
+        "k_bed_per_day": 0.9,
+        "kickoff_days": 28
+      },
+      [],
+      [
+        "RCR19"
+      ]
+    ],
+    "medulloblastoma": [
+      {
+        "alpha_beta": 10,
+        "k_bed_per_day": 0.9,
+        "kickoff_days": 28
+      },
+      [],
+      [
+        "RCR19"
+      ]
+    ],
+    "glioblastoma": [
+      {
+        "alpha_beta": 10,
+        "k_bed_per_day": 0.9,
+        "kickoff_days": 28
+      },
+      [],
+      [
+        "RCR19",
+        "RCR5d"
+      ]
+    ],
+    "ependymoma_intracranial": [
+      {
+        "alpha_beta": 10,
+        "k_bed_per_day": 0.9,
+        "kickoff_days": 28
+      },
+      [],
+      [
+        "RCR5d"
+      ]
+    ],
+    "bladder": [
+      {
+        "alpha_beta": 10,
+        "k_bed_per_day": 0.9,
+        "kickoff_days": 28
+      },
+      [
+        {
+          "dprolif_eqd2_per_day": 0.36,
+          "kickoff_days": 35,
+          "kickoff_range": [
+            35,
+            42
+          ],
+          "source": "MM91",
+          "scope": "bladder_mm"
+        }
+      ],
+      [
+        "RCR5d"
+      ]
+    ],
+    "short_doubling": [
+      {
+        "alpha_beta": 10,
+        "k_bed_per_day": 0.9,
+        "kickoff_days": 28
+      },
+      [],
+      [
+        "RCR19"
+      ]
+    ],
+    "cervix_scc_brachy": [
+      {
+        "alpha_beta": 10,
+        "k_bed_per_day": 0.9,
+        "kickoff_days": 28
+      },
+      [
+        {
+          "kickoff_days": 19,
+          "kickoff_ci": [
+            11,
+            22
+          ],
+          "source": "HUANG12",
+          "scope": "cervix_huang"
+        }
+      ],
+      [
+        "RCR19"
+      ]
+    ],
+    "vulva_vagina_scc_brachy": [
+      {
+        "alpha_beta": 10,
+        "k_bed_per_day": 0.9,
+        "kickoff_days": 28
+      },
+      [],
+      [
+        "RCR19",
+        "RCR5d"
+      ]
+    ],
+    "tongue_scc_brachy": [
+      {
+        "alpha_beta": 10,
+        "k_bed_per_day": 0.9,
+        "kickoff_days": 28
+      },
+      [],
+      [
+        "RCR19"
+      ]
+    ],
+    "anus_scc_brachy": [
+      {
+        "alpha_beta": 10,
+        "k_bed_per_day": 0.9,
+        "kickoff_days": 28
+      },
+      [],
+      [
+        "RCR19"
+      ]
+    ],
+    "breast": [
+      {
+        "alpha_beta": 3.5
+      },
+      [
+        {
+          "dprolif_eqd2_per_day": 0.6,
+          "ci": [
+            0.1,
+            1.18
+          ],
+          "kickoff_days": 0,
+          "source": "STARTT",
+          "scope": "breast_start"
+        }
+      ],
+      [
+        "RCR19",
+        "START"
+      ]
+    ],
+    "prostate": [
+      {
+        "alpha_beta": 1.6
+      },
+      [
+        {
+          "dprolif_eqd2_per_day": 0.31,
+          "ci": [
+            0.2,
+            0.42
+          ],
+          "kickoff_days": 0,
+          "source": "VB13",
+          "scope": "prostate_vb"
+        }
+      ],
+      [
+        "RCR19",
+        "VB20"
+      ]
+    ],
+    "bladder_rcr2019": [
+      {
+        "alpha_beta": 10
+      },
+      [
+        {
+          "dprolif_eqd2_per_day": 0.36,
+          "kickoff_days": 35,
+          "kickoff_range": [
+            35,
+            42
+          ],
+          "source": "MM91",
+          "scope": "bladder_mm"
+        }
+      ],
+      [
+        "RCR19"
+      ]
+    ],
+    "rectum": [
+      {
+        "alpha_beta": 10
+      },
+      [],
+      [
+        "RCR19"
+      ]
+    ],
+    "radical_other": [
+      {
+        "alpha_beta": 10
+      },
+      [],
+      [
+        "RCR19"
+      ]
+    ],
+    "palliative": [
+      {
+        "alpha_beta": 10
+      },
+      [],
+      [
+        "RCR19"
+      ]
+    ],
+    "sabr": [
+      {
+        "alpha_beta": 10
+      },
+      [],
+      [
+        "RCR19"
+      ]
+    ],
+    "generic": [
+      {
+        "alpha_beta": 10
+      },
+      [],
+      []
+    ]
+  },
+  "tissues": [
+    [
+      "Late (α/β 3)",
+      3,
+      null,
+      null,
+      "RCR19",
+      null
+    ],
+    [
+      "Spinal cord",
+      2,
+      null,
+      null,
+      "RCR19",
+      [
+        "hn_scc",
+        "tongue_scc_brachy",
+        "nsclc",
+        "sclc_chemort",
+        "oesophagus_scc",
+        "oesophagus_adeno",
+        "medulloblastoma",
+        "ependymoma_intracranial"
+      ]
+    ],
+    [
+      "Bowel (late, α/β 4)",
+      4,
+      null,
+      null,
+      "BCR",
+      [
+        "rectum"
+      ]
+    ],
+    [
+      "Rectum (late, α/β 3)",
+      3,
+      null,
+      null,
+      "RCR19",
+      [
+        "prostate"
+      ]
+    ],
+    [
+      "Breast · palpable induration",
+      3.1,
+      "1.8–4.4",
+      null,
+      "YARNOLD05",
+      [
+        "breast"
+      ]
+    ],
+    [
+      "Rectum · late bleeding G1+",
+      1.6,
+      "0.9–2.5",
+      null,
+      "CHHIPGI",
+      [
+        "prostate"
+      ]
+    ],
+    [
+      "Bladder · late haematuria G1+",
+      0.9,
+      "0.1–2.2",
+      null,
+      "CHHIPGU",
+      [
+        "prostate"
+      ]
+    ],
+    [
+      "Parotid · generic late effect",
+      3,
+      null,
+      null,
+      "RCR19",
+      [
+        "hn_scc",
+        "tongue_scc_brachy"
+      ]
+    ],
+    [
+      "Bladder · generic late effect",
+      3,
+      null,
+      null,
+      "RCR19",
+      [
+        "anus_scc",
+        "anus_scc_brachy",
+        "rectum",
+        "vulva_vagina_scc",
+        "vulva_vagina_scc_brachy",
+        "cervix_scc"
+      ]
+    ],
+    [
+      "Small bowel · generic late effect",
+      3,
+      null,
+      null,
+      "RCR19",
+      [
+        "anus_scc",
+        "anus_scc_brachy",
+        "bladder",
+        "bladder_rcr2019",
+        "rectum",
+        "vulva_vagina_scc",
+        "vulva_vagina_scc_brachy",
+        "cervix_scc"
+      ]
+    ],
+    [
+      "Rectum · generic late effect",
+      3,
+      null,
+      null,
+      "RCR19",
+      [
+        "bladder",
+        "bladder_rcr2019",
+        "cervix_scc"
+      ]
+    ],
+    [
+      "Bladder · D2cm³",
+      3,
+      null,
+      1.5,
+      "EMBRACEII",
+      [
+        "cervix_scc_brachy"
+      ]
+    ],
+    [
+      "Rectum · D2cm³",
+      3,
+      null,
+      1.5,
+      "EMBRACEII",
+      [
+        "cervix_scc_brachy"
+      ]
+    ],
+    [
+      "Sigmoid · D2cm³",
+      3,
+      null,
+      1.5,
+      "EMBRACEII",
+      [
+        "cervix_scc_brachy"
+      ]
+    ],
+    [
+      "Bowel · D2cm³",
+      3,
+      null,
+      1.5,
+      "EMBRACEII",
+      [
+        "cervix_scc_brachy"
+      ]
+    ]
+  ]
+}

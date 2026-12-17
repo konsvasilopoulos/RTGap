@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.12.1 · Clarity — 2026-12-17
+
+* Mark a missed session in one click. Click again or remove its date below the calendar to undo.
+* Leave the reason unset or select machine, acute toxicity or another reason. Previously saved reason codes remain available. The [calendar notes](docs/REFERENCE.md#interruption-calendar) explain how the reason affects the case.
+* Show the earliest restart and keep manual dates and restart comparisons together. Confirm off-plan entries and changes that would replace an extra fraction or dose deviation.
+* No changes to the calculation rules or case format.
+
 ## 1.12.0 · Clarity — 2026-12-16
 
 * Review the prescription, interruption calendar and projected dates together on desktop. Both compact and detailed views remain available.

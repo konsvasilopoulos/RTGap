@@ -137,6 +137,18 @@ The separate [experimental calendar search](../validation/calendar_review/search
 
 The PDF retains the model suggestion alongside the selected schedule. The treatment sheet follows the selection. Input JSON records inputs, not an approved schedule. If the selected key becomes unavailable and a replacement is displayed, confirm a feasible selection before exporting. A change to inputs may also change dates or doses under the same key. Review them again after editing.
 
+### Interruption calendar
+
+The default desktop action is **Missed fraction**. Click a scheduled day to mark it. Click it again or remove the date below the grid to undo. RTGap asks for confirmation before replacing an extra fraction or dose deviation. An off-plan date needs confirmation and is labelled separately. The missed count uses interruptions on planned days. Explicitly recorded deliveries remain protected.
+
+The action menu changes what a click records. For example, **Linac unavailable for catch-up** excludes a date from catch-up. To record a missed session, return to **Missed fraction**. A reason by itself does not change any dates.
+
+The reason is optional and applies to the whole case. Machine and acute toxicity are visible because they affect the trace or the decision logic. **Other reason** retains the closure, other patient and miscellaneous codes. Removing the last missed date keeps an existing reason visible until cleared. Check the reason when editing a case with multiple interruptions.
+
+**Earliest restart** shows the boundary used by the planner. With automatic timing it is the day after the last recorded miss, extra fraction or dose error when any of those events exist. It can fall on a weekend. Check the selected schedule for the actual first proposed fraction. Expand to set a manual date or compare restart scenarios. Marking a missed session on or after the manual restart restores automatic timing and displays a notice.
+
+See [calendar and input handlers](../web/app.js), [planner, warnings and decision trace](../web/engine.js) and [report](../web/pdf.js).
+
 ### Reproduce the release checks
 
 Run the Python and Node commands in the README, then build with `python web/build.py`. With Playwright, Chromium and PyMuPDF installed, set `CHROMIUM` to the browser executable if needed. Run from the project root.
@@ -145,8 +157,11 @@ Run the Python and Node commands in the README, then build with `python web/buil
 python validation/desktop_entry.py
 python validation/desktop_summary.py
 python -m validation.selection_test
+python -m validation.calendar_entry
 python validation/review_20261215/desktop.py
 ```
+
+For a regression comparison, set `RTG_BASE` to an earlier built index.html when running the calendar test. It compares all bundled examples in English and Greek, including input, dates, decisions, selected option and restart scenarios.
 
 These tests check software behaviour using synthetic data. Port agreement does not independently validate the model.
 
@@ -234,9 +249,12 @@ and it can override or add sites (see `examples/protocol_example.yaml`).
   fractions raise it, and a note appears above +10 %. A department limit
   (`max_weekly_increase_pct`) can exclude options. This is the tool's own
   indicator, not an RCR quantity.
-* **Cause of the interruption** (`gap.cause`). With `toxicity`, acceleration
-  and larger fractions are never suggested automatically. With `machine`,
-  the trace recalls the RCR advice to use a matched machine first.
+* **Cause of the interruption** (`gap.cause`). The `toxicity` flag affects
+  option warnings and the interruption decision path. In the missed-Friday
+  example the result changes to `clinical_decision`. The engine evaluates
+  dose errors separately before the ordinary interruption decision.
+  With `machine`, the trace includes a transfer reminder. See
+  [interruption calendar](#interruption-calendar).
 * **No automatic change of fraction size by default.** The tolerances
   `max_tumour_deficit_pct` and `max_late_increase_pct` are unset by default,
   so dose-modified schedules are listed for a clinical decision. Same-dose

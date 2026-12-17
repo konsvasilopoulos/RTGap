@@ -473,7 +473,9 @@
         if (d < p.rx.start) cls.push('out');
         const words = cls.filter((k) => ({ delivered: 1, missed: 1, planned: 1, closed: 1, unavail: 1, chemo: 1 })[k] && !(k === 'planned' && cls.includes('missed'))).map((k) => dayLabel(k === 'closed' ? 'holiday' : k)).join(', ');
         const lab = title + (words ? ' · ' + words : '');
-        h += interactive ? `<button type="button" class="${cls.join(' ')}" data-day="${RT.iso(d)}" title="${esc(title)}" aria-label="${esc(lab)}" aria-pressed="${cls.includes('missed')}">${txt}</button>` : `<div class="${cls.join(' ')}" title="${esc(title)}">${txt}</div>`;
+        const pressed = interactive && { missed: missed.has(d), unavail: unav.has(d), chemo: chemo.has(d),
+          closed: s.closed.includes(RT.iso(d)), extra: xtra.has(d), err: s.errors.some(e => e.date === RT.iso(d) && !e.slot) };
+        h += interactive ? `<button type="button" class="${cls.join(' ')}" data-day="${RT.iso(d)}" title="${esc(title)}" aria-label="${esc(lab)}" aria-pressed="${!!pressed[s.mark]}">${txt}</button>` : `<div class="${cls.join(' ')}" title="${esc(title)}">${txt}</div>`;
       }
     }
     return h + '</div>';
@@ -566,6 +568,87 @@
     const o = model && model.given;
     return o ? o.nNew + ' × ' + o.d.toLocaleString(tr.lang, { maximumFractionDigits: 6 }) + ' Gy' : tr.t('given_no_solution');
   }
+  // One cause applies to the whole case. Keep the five original export values.
+  const secondaryCauses = ['holiday', 'patient', 'other'];
+  function gapControls(s) {
+    const L = tr.t;
+    const tools = ['unavail','closed','extra','err','chemo'].filter(k => k !== 'extra' || !s.delivered);
+    const option = k => `<option value="${k}" ${k === s.mark ? 'selected' : ''}>${esc(L('m_' + k))}</option>`;
+    const quick = k => `<button type="button" class="cause-key" data-act="gap-cause" data-cause="${k}"
+      title="${esc(L('cause_'+k))}" aria-pressed="${s.cause === k}">${esc(L('short_'+k))}</button>`;
+    return `<div class="gap-head">
+        <h2><span class="step">3</span>${esc(L('s_gap'))}</h2>
+        <select id="calendar-action" aria-label="${esc(L('calendar_action'))}">
+          ${option('missed')}<optgroup label="${esc(L('other_events'))}">${tools.map(option).join('')}</optgroup>
+        </select>
+      </div>
+      <p class="hint gap-hint"><span id="gap-instruction"></span>${hbtn('mark')}
+        <button type="button" data-act="gap-default" class="linkbtn">${esc(L('back_missed'))}</button>
+      </p>
+      <div id="gapcal"></div>
+      <section id="gap-cause" aria-labelledby="gap-cause-title">
+        <div class="cause-top"><strong id="gap-cause-title">${esc(L('cause'))}</strong>${hbtn('cause')}
+          <span id="cause-current"></span>
+          <button type="button" data-act="clear-cause" class="linkbtn">${esc(L('clear_cause'))}</button>
+        </div>
+        <div class="cause-keys">
+          ${quick('machine')}${quick('toxicity')}
+          <select id="i-cause" aria-label="${esc(L('other_cause'))}">
+            <option value="" disabled>${esc(L('other_cause'))}</option>
+            ${secondaryCauses.map(k => `<option value="${k}">${esc(L('short_'+k))}</option>`).join('')}
+          </select>
+        </div>
+        <p id="cause-note" class="small" role="status"></p>
+      </section>
+      <details class="sub" id="resume-options" data-fold="resumeOptions" ${fold('resumeOptions')}>
+        <summary><span>${esc(L('resume_from'))}</span> <span id="resume-summary"></span></summary>
+        ${fld(L('resume'), 'resume', s.resume, 'type="date"')}
+        <p class="small">${esc(L('resume_auto'))}</p>
+        ${chk(L('scen'), 'scen', s.scen)}
+      </details>`;
+  }
+
+  function showGapSettings() {
+    const s = state, L = tr.t, p = model && !model.error && model.p;
+    const missed = s.mark === 'missed';
+    $('#sec-3').classList.toggle('event-entry', !missed);
+    $('#gap-instruction').textContent = L(missed ? 'gap_hint' : s.mark === 'unavail' ? 'unavailable_hint' : 'event_hint');
+    $('[data-act="gap-default"]').hidden = missed;
+    $('#gap-cause').hidden = !(s.missed.length || s.cause);
+    $('#cause-current').textContent = s.cause ? '' : L('cause_');
+    $('[data-act="clear-cause"]').hidden = !s.cause;
+    for (const btn of document.querySelectorAll('#gap-cause [data-cause]')) {
+      btn.setAttribute('aria-pressed',String(btn.dataset.cause === s.cause));
+    }
+    const other = $('#i-cause');
+    other.value = secondaryCauses.includes(s.cause) ? s.cause : '';
+    other.classList.toggle('selected', !!other.value);
+    const notes = [];
+    if (!s.missed.length && s.cause) notes.push(L('cause_retained'));
+    if (s.cause === 'toxicity') notes.push(L('tox_note'));
+    if (s.cause === 'machine') notes.push(L('machine_note'));
+    if (other.value) notes.push(L('cause_'+s.cause));
+    $('#cause-note').textContent = notes.join(' ');
+    const automatic = p && (p.missed.length || p.extraDates.length || p.doseErrors.length);
+    const date = s.resume ? (p ? tr.date(p.resume) : s.resume) :
+      automatic ? tr.date(p.resume) + ' · ' + L('auto_resume') : L('auto_resume');
+    $('#resume-summary').textContent = date + (s.scen ? ' · ' + L('resume_compare') : '');
+  }
+
+  function removeMissed(iso) {
+    const i = state.missed.indexOf(iso);
+    if (i < 0) return;
+    state.missed.splice(i,1);
+    focusDay = iso;
+    refresh(false);
+  }
+
+  function chooseCause(cause) {
+    state.cause = cause;
+    clearTimeout(timer);
+    refresh(false);
+  }
+
   function renderInputs() {
     const s = state, L = tr.t, site = RT.SITES[s.site] || {}, el = $('#inputs');
     const groups = { 1: [], 2: [], 3: [], x: [] };
@@ -657,15 +740,9 @@
       ${s.given.on && s.given.autoDose ? `<p class="hint" aria-live="polite" id="given-result">${esc(givenResult())}</p>` : ''}
       ${s.given.on ? (s.given.dates ? `<div class="fields" style="margin-top:8px">${s.given.autoDose ? '' : fld(L('given_d'), 'given.d', s.given.d)}</div><div id="gbuild">${builderHtml()}</div>`
         : `<div class="fields" style="margin-top:8px">${fld(L('given_n'), 'given.n', s.given.n, 'type="number" min="1" step="1" inputmode="numeric"')}${s.given.autoDose ? '' : fld(L('given_d'), 'given.d', s.given.d)}${fld(L('given_bid'), 'given.bid', s.given.bid, 'type="number" min="0" step="1" inputmode="numeric"')}</div><div class="sw" style="margin-top:8px">${chk(L('given_sat'), 'given.sat', s.given.sat)}${chk(L('given_sun'), 'given.sun', s.given.sun)}</div><div class="rowbtn"><button type="button" class="btn sm pri" data-act="given-cal">${esc(L('gb_open'))}</button>${hbtn('gbuild')}</div>`) : ''}
-    </details></div>    <div class="card" tabindex="-1" id="sec-3"><h2><span class="step">3</span>${esc(L('s_gap'))}</h2><p class="hint"><span id="gap-instruction">${esc(L(s.mark === 'missed' ? 'gap_hint' : 'event_hint'))}</span>${hbtn('mark')}</p>
-      <label class="f"><span>${esc(L('calendar_action'))}</span><select id="calendar-action">
-        <option value="missed" ${s.mark === 'missed' ? 'selected' : ''}>${esc(L('m_missed'))}</option>
-        <optgroup label="${esc(L('other_events'))}">${['unavail', 'closed', 'extra', 'err', 'chemo'].filter(m => !s.delivered || m !== 'extra').map((m) => `<option value="${m}" ${s.mark === m ? 'selected' : ''}>${esc(L('m_' + m))}</option>`).join('')}</optgroup>
-      </select></label>
-      <div id="gapcal"></div>
-      <div class="fields">${fld(L('resume'), 'resume', s.resume, 'type="date"')}
-        ${sel(L('cause'), 'cause', ['', 'machine', 'holiday', 'toxicity', 'patient', 'other'].map((v) => `<option value="${v}" ${s.cause === v ? 'selected' : ''}>${esc(L('cause_' + v))}</option>`).join(''))}</div>
-      <p class="small" style="margin:4px 0 8px">${esc(L('resume_auto'))}</p>
+    </details></div>
+    <div class="card" tabindex="-1" id="sec-3">
+      ${gapControls(s)}
       <details class="sub" data-fold="hist" ${fold('hist') || ((s.errors.length || s.extra.length || s.pc.on) ? 'open' : '')}><summary>${esc(L('hist_title'))}${gl('hist')}</summary>
         <p class="hint" style="margin-top:6px">${esc(L(s.delivered ? 'history_note' : 'hist_hint'))}</p>
         <h3 class="mini">${esc(L('err_title'))}</h3>
@@ -675,7 +752,6 @@
         ${s.delivered ? '' : chk(L('pc_on'), 'pc.on', s.pc.on)}
         ${s.pc.on ? `<div class="fields" style="margin-top:8px">${fld(L('pc_from'), 'pc.from', s.pc.from, 'type="date"')}${fld(L('pc_n'), 'pc.n', s.pc.n, 'type="number" min="1" step="1" inputmode="numeric"')}${fld(L('pc_d'), 'pc.d', s.pc.d)}</div><p class="small" style="margin:6px 0 0">${esc(L('pc_hint'))}</p>` : ''}
       </details>
-      ${chk(L('scen'), 'scen', s.scen)}
       <div class="rowbtn"><a class="btn pri" href="#review">${esc(L('view_results'))}</a></div>
     </div>
 `;
@@ -732,12 +808,21 @@
   }
   function renderGapCal() {
     const box = $('#gapcal'); if (!box) return;
+    showGapSettings();
+    const scroll = box.querySelector('.cal')?.scrollTop || 0;
     if (!model || !model.p) { box.innerHTML = ''; return; }
     const p = model.p, L = tr.t;
     const keys = ['delivered', 'missed', 'planned', 'holiday', 'unavail', 'chemo', 'end'].concat(p.fixed.length ? ['bt'] : [], p.extraDates.length ? ['extra'] : [], p.doseErrors.length ? ['err'] : []);
-    const dates = p.missed.map(tr.dshort);
     const count = p.interruptions.reduce((total, interruption) => total + interruption[2], 0);
-    const summary = dates.length ? `<p class="small intr"><b>${count} ${esc(L(count === 1 ? 'miss_one' : 'miss_many'))}</b> · ${esc(dates.join(', '))}</p>` : '';
+    const planned = new Set(p.planned.map(f => f.day));
+    const dates = p.missed.map(d => {
+      const label = tr.date(d);
+      const note = planned.has(d) ? '' : ' · '+L('outside_plan');
+      return `<button type="button" class="missed-chip" data-act="unmark" data-iso="${RT.iso(d)}"
+        aria-label="${esc(L('unmark')+' '+label+note)}" title="${esc(label+note)}">${esc(tr.dshort(d)+note)} <span aria-hidden="true">×</span></button>`;
+    });
+    const summary = dates.length ? `<div class="intr" role="group" aria-label="${esc(L('m_missed'))}">
+      <strong>${count} ${esc(L(count === 1 ? 'miss_one' : 'miss_many'))}</strong>${dates.join('')}</div>` : '';
     const history = state.delivered ? '<details class="sub" id="delivery-history"><summary>' + esc(L('delivery_history')) +
       ' · ' + p.delivered.length + '</summary><p class="small">' + esc(L('history_note')) + '</p><ol>' +
       p.delivered.map(f => '<li>' + esc(tr.date(f.day)) + ' · #' + (f.slot + 1) + ' · ' + esc(f.dose) + ' Gy · ' +
@@ -746,6 +831,7 @@
       (k==='delivered'?!planningOnly(p):k==='unavail'?state.unavailable.length:
        k==='chemo'?p.c.chemo_dates.length:k==='holiday'?p.rx.closed.size:true));
     box.innerHTML = calendarHtml(p, null, true) + summary + legend(shown) + history;
+    box.querySelector('.cal').scrollTop = scroll;
   }
   function thresholdDetails(p, course, label) {
     const L = tr.t;
@@ -1703,8 +1789,10 @@
     if (focusDay) { const b = document.querySelector('#gapcal [data-day="' + focusDay + '"]'); if (b) b.focus({ preventScroll: true }); focusDay = null; }
   }
   function refresh(full) {
+    const gapScroll = full && focusDay && $('#gapcal .cal')?.scrollTop;
     compute(); document.body.classList.remove('updating-case'); persist(); setTimeout(announce, 0);
     if (full) { renderStatic(); renderInputs(); } else { renderGapCal(); renderBioNote(); const ps = $('#proto-status'); if (ps) ps.innerHTML = protoStatus(); const ds = $('#dept-sum'); if (ds) ds.textContent = deptSum(); const bs = $('#bio-sum'); if (bs) bs.textContent = bioSum(); $('#rx-summary').textContent = prescriptionSummary(); const tt = $('#rx-total'); if (tt) tt.textContent = ((state.n || 0) * (state.d || 0)).toFixed(2) + ' Gy'; refreshSiteMeta(); }
+    if (gapScroll && $('#gapcal .cal')) $('#gapcal .cal').scrollTop = gapScroll;
     const builder = $('#gbuild');
     if (!full && builder) builder.innerHTML = builderHtml();
     const summary = document.querySelector('#sec-6 .fold-sum');
@@ -1735,9 +1823,14 @@
       $('#given-mode').focus({ preventScroll: true });
       return;
     }
+    if (t.id === 'i-cause') {
+      if (ev.type === 'change' && secondaryCauses.includes(t.value)) chooseCause(t.value);
+      return;
+    }
     if (t.id === 'calendar-action') {
+      if (ev.type !== 'change') return;
       state.mark = t.value;
-      $('#gap-instruction').textContent = tr.t(t.value === 'missed' ? 'gap_hint' : 'event_hint');
+      renderGapCal();
       persist();
       return;
     }
@@ -1765,6 +1858,11 @@
     if ((b === 'n' || /\.n$/.test(b)) && v != null) v = Math.round(v);
     const changed = getPath(b) !== v;
     setPath(b, v);
+    // A native details toggle can arrive after a fast date edit rebuilds the form.
+    if (b === 'resume' || b === 'scen') {
+      state.ui = state.ui || {};
+      state.ui.resumeOptions = $('#resume-options').open;
+    }
     if (changed && b.startsWith('oars.')) {
       const i = Number(b.split('.')[1]), o = state.oars[i];
       o.edited = true;
@@ -1813,29 +1911,65 @@
     if (t.dataset.ref) { ev.preventDefault(); showRef(t.dataset.ref); return; }
     if (t.dataset.gl) { ev.preventDefault(); hideTip(); const gg = helpEntry(t.dataset.gl); if (!gg) return; const pop = $('#refpop'); pop.innerHTML = `<button type="button" class="btn sm close" data-act="close-ref" aria-label="close">✕</button><div class="n">${esc(gg[0])}</div><p style="margin:6px 0 0">${esc(gg[1])}</p>${gg[2] && gg[2].length ? `<p class="small" style="margin:6px 0 0">${esc(tr.t('refs'))}: ${refs(gg[2])}</p>` : ''}`; pop.hidden = false; return; }
     if (t.dataset.lang) { state.lang = t.dataset.lang; tr = I.make(state.lang); refresh(true); return; }
-    if (t.dataset.day) { focusDay = t.dataset.day;
+    if (t.dataset.act === 'gap-default') {
+      state.mark = 'missed';
+      $('#calendar-action').value = 'missed';
+      renderGapCal(); persist(); $('#calendar-action').focus({preventScroll:true}); return;
+    }
+    if (t.dataset.act === 'gap-cause' || t.dataset.act === 'clear-cause') {
+      const key = t.dataset.cause || '';
+      chooseCause(state.cause === key ? '' : key);
+      if (!key) ($('#gap-cause').hidden ? $('#calendar-action') : $('.cause-key')).focus({preventScroll:true});
+      return;
+    }
+    if (t.dataset.act === 'unmark') {
+      removeMissed(t.dataset.iso); return;
+    }
+    if (t.dataset.day) {
       const d = t.dataset.day, m = state.mark, p0 = model && model.p, dd = RT.parseDate(d);
       if (state.delivered && (m === 'extra' || (m === 'missed' && state.delivered.some(f => f.date === d)))) {
         toast(tr.t('history_note')); return;
       }
+      if (m === 'missed' && !state.missed.includes(d) && p0) {
+        if (dd < p0.rx.start) { toast(tr.t('before_start')); return; }
+        const replacing = state.extra.includes(d) || state.errors.some(e => e.date === d);
+        const promptKey = replacing ? 'replace_confirm' : !p0.planned.some(f => f.day === dd) ? 'unplanned_confirm' : '';
+        if (promptKey && !window.confirm(tr.date(dd)+' · '+tr.t(promptKey))) return;
+      }
+      focusDay = d;
       if (m === 'err') {
         const i = state.errors.findIndex((e) => e.date === d && !e.slot);
         if (i >= 0) state.errors.splice(i, 1);
         else {
           const f = p0 && p0.delivered.find((x) => x.day === dd && x.slot === 0);
-          if (!f) { toast(tr.t('err_need_delivered')); return; }
+          if (!f) { focusDay = null; toast(tr.t('err_need_delivered')); return; }
           state.errors.push({ date: d, dose: +f.dose.toFixed(3) }); state.ui = state.ui || {}; state.ui.hist = true;
         }
         refresh(true); return;
       }
       if (m === 'extra') {
-        if (state.missed.includes(d)) { toast(tr.t('extra_missed')); return; }
+        if (state.missed.includes(d)) { focusDay = null; toast(tr.t('extra_missed')); return; }
         toggle(state.extra, d); refresh(false); return;
       }
-      if (m === 'missed') { toggle(state.missed, d); const i = state.extra.indexOf(d); if (i >= 0) state.extra.splice(i, 1); const j = state.errors.findIndex((e) => e.date === d); if (j >= 0) { state.errors.splice(j, 1); refresh(true); return; } }
-      else if (m === 'unavail') toggle(state.unavailable, d); else if (m === 'chemo') toggle(state.c.chemo_dates, d); else toggle(state.closed, d);
-      if (m === 'missed' && state.resume && state.missed.length && state.resume <= state.missed.slice().sort().pop()) state.resume = '';
-      refresh(false); const r = $('#i-resume'); if (r) r.value = state.resume; return;
+      if (m === 'missed') {
+        if (state.missed.includes(d)) { removeMissed(d); return; }
+        state.missed.push(d);
+        state.extra = state.extra.filter(day => day !== d);
+        const previous = state.errors.length;
+        state.errors = state.errors.filter(e => e.date !== d);
+        const reset = state.resume && state.resume <= d;
+        if (reset) state.resume = '';
+        refresh(previous !== state.errors.length);
+        if (reset) {
+          $('#i-resume').value = '';
+          toast(tr.t('reset_resume'));
+        }
+        return;
+      }
+      if (m === 'unavail') toggle(state.unavailable, d);
+      else if (m === 'chemo') toggle(state.c.chemo_dates, d);
+      else toggle(state.closed, d);
+      refresh(false); return;
     }
     if (t.dataset.opt) { ev.preventDefault(); state.sel = t.dataset.opt; state.ui = state.ui || {}; state.ui.tab = 'plan'; if (t.dataset.schedule) state.ui.tissueTable = true; compute(); persist(); renderResults(); if ($('#choice')) {
       const current=$('#choice'); current.tabIndex=-1;

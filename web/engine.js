@@ -4,7 +4,7 @@
  * Cross-validated against the Python package (web/xval.mjs). */
 (function (root) {
   'use strict';
-  const VERSION = '1.12.0';
+  const VERSION = '1.12.1';
 
   // ------------------------------------------------------------------ dates
   const DAY = 86400000;

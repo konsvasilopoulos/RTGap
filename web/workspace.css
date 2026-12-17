@@ -163,3 +163,38 @@
   #impact #scope-detail p{line-height:1.55}
   #review .return-link{text-decoration:underline;text-underline-offset:3px}
 }
+
+/* Interruption entry. Keep scheduling tools distinct from the case-level reason. */
+@media screen {
+  #sec-3 [hidden]{display:none!important}
+  .gap-head,.cause-top,#gapcal .intr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .gap-head{justify-content:space-between}
+  .gap-head h2{margin:0;font:650 16px/1.3 var(--f-body);display:flex;align-items:center;gap:8px}
+  #calendar-action,#i-cause,.cause-key{border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:550 14px/1.3 var(--f-body);padding:7px;min-width:0;cursor:pointer}
+  #calendar-action{max-width:62%;width:auto;color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  #sec-3 .gap-hint{margin:8px 0 0;line-height:1.4;font-size:14px}
+  #sec-3.event-entry #calendar-action{color:var(--ink);border-color:var(--warn);background:var(--warn-soft);max-width:100%}
+  #sec-3.event-entry .gap-hint{padding:8px 10px;background:var(--warn-soft);border-radius:8px}
+  .gap-hint .linkbtn{display:block;margin:4px 0 0}
+  #gapcal .intr{font-size:14px;max-height:128px;overflow:auto;padding:3px}
+  #gapcal .missed-chip{cursor:pointer;border:1px solid transparent;border-radius:6px;color:var(--bad);background:var(--bad-soft);padding:4px 8px;font:550 14px var(--f-body)}
+  #gapcal .missed-chip span{margin-left:4px;font-weight:700}
+  #gapcal .missed-chip:hover{border-color:currentColor}
+  #gapcal .legend{margin-bottom:10px}
+  #gap-cause{border-top:1px solid var(--line);padding:12px 0 4px}
+  .cause-top{font-size:14px;margin-bottom:8px}
+  .cause-top .linkbtn,#cause-current{margin-left:auto;font-size:13px}
+  #cause-current{color:var(--muted)}
+  #cause-current:empty,#cause-note:empty{display:none}
+  .cause-keys{display:grid;grid-template-columns:1fr 1.24fr 1.1fr;gap:6px}
+  #i-cause{text-align:center;width:100%}
+  .cause-key:hover,#i-cause:hover{border-color:var(--accent)}
+  .cause-key[aria-pressed=true],#i-cause.selected{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+  .cause-key[data-cause=toxicity][aria-pressed=true]{background:var(--warn-soft);color:var(--ink);border-color:var(--warn)}
+  #cause-note{margin:8px 0 0;line-height:1.5;font-size:14px}
+  #resume-summary{font-weight:400;color:var(--muted);margin-left:6px}
+  #resume-options .f{margin-top:10px}
+  #resume-options p{margin:5px 0 8px}
+  #gapcal .cal .hd,#gapcal .cal>.wl:first-child{position:sticky;top:-3px;background:var(--panel);z-index:1;padding-block:4px}
+  #gapcal .cal{scroll-padding-top:25px}
+}

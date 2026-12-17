@@ -647,6 +647,41 @@ body.touring .dock { display: none !important; }
   #review .return-link{text-decoration:underline;text-underline-offset:3px}
 }
 
+/* Interruption entry. Keep scheduling tools distinct from the case-level reason. */
+@media screen {
+  #sec-3 [hidden]{display:none!important}
+  .gap-head,.cause-top,#gapcal .intr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .gap-head{justify-content:space-between}
+  .gap-head h2{margin:0;font:650 16px/1.3 var(--f-body);display:flex;align-items:center;gap:8px}
+  #calendar-action,#i-cause,.cause-key{border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:550 14px/1.3 var(--f-body);padding:7px;min-width:0;cursor:pointer}
+  #calendar-action{max-width:62%;width:auto;color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  #sec-3 .gap-hint{margin:8px 0 0;line-height:1.4;font-size:14px}
+  #sec-3.event-entry #calendar-action{color:var(--ink);border-color:var(--warn);background:var(--warn-soft);max-width:100%}
+  #sec-3.event-entry .gap-hint{padding:8px 10px;background:var(--warn-soft);border-radius:8px}
+  .gap-hint .linkbtn{display:block;margin:4px 0 0}
+  #gapcal .intr{font-size:14px;max-height:128px;overflow:auto;padding:3px}
+  #gapcal .missed-chip{cursor:pointer;border:1px solid transparent;border-radius:6px;color:var(--bad);background:var(--bad-soft);padding:4px 8px;font:550 14px var(--f-body)}
+  #gapcal .missed-chip span{margin-left:4px;font-weight:700}
+  #gapcal .missed-chip:hover{border-color:currentColor}
+  #gapcal .legend{margin-bottom:10px}
+  #gap-cause{border-top:1px solid var(--line);padding:12px 0 4px}
+  .cause-top{font-size:14px;margin-bottom:8px}
+  .cause-top .linkbtn,#cause-current{margin-left:auto;font-size:13px}
+  #cause-current{color:var(--muted)}
+  #cause-current:empty,#cause-note:empty{display:none}
+  .cause-keys{display:grid;grid-template-columns:1fr 1.24fr 1.1fr;gap:6px}
+  #i-cause{text-align:center;width:100%}
+  .cause-key:hover,#i-cause:hover{border-color:var(--accent)}
+  .cause-key[aria-pressed=true],#i-cause.selected{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+  .cause-key[data-cause=toxicity][aria-pressed=true]{background:var(--warn-soft);color:var(--ink);border-color:var(--warn)}
+  #cause-note{margin:8px 0 0;line-height:1.5;font-size:14px}
+  #resume-summary{font-weight:400;color:var(--muted);margin-left:6px}
+  #resume-options .f{margin-top:10px}
+  #resume-options p{margin:5px 0 8px}
+  #gapcal .cal .hd,#gapcal .cal>.wl:first-child{position:sticky;top:-3px;background:var(--panel);z-index:1;padding-block:4px}
+  #gapcal .cal{scroll-padding-top:25px}
+}
+
 /* Experimental desktop comparison. Keep every rule scoped to the preview. */
 #cr-open {color:#b4d7ff;border-color:#76aef8}
 html:has(#cr[open]) {overflow:hidden}
@@ -871,7 +906,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
  * Cross-validated against the Python package (web/xval.mjs). */
 (function (root) {
   'use strict';
-  const VERSION = '1.12.0';
+  const VERSION = '1.12.1';
 
   // ------------------------------------------------------------------ dates
   const DAY = 86400000;
@@ -2009,7 +2044,32 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       s_rx: 'Prescription', start: 'First fraction', fractions: 'Fractions', dpf: 'Dose per fraction (Gy)', total: 'Total',
       levels_mode: 'Several dose levels or phases (SIB, sequential boost)', phase: 'Phase', phase_name: 'Name', add_phase: 'Add phase', add_level: 'Add level', level: 'Level', remove: 'Remove',
       primary: 'Primary level (drives the decision)', treat_days: 'Treatment days', gr_holidays: 'Greek public holidays are non-treatment days',
-      s_gap: 'Interruption', event_hint: 'Select the calendar dates for the chosen event.', gap_hint: 'Select each missed treatment date. Select it again to undo. Record the cause below.',
+      s_gap: 'Interruption',
+      gap_hint: 'Click a missed session. Click again to undo.',
+      event_hint: 'Select dates for this entry.',
+      unavailable_hint: 'Block catch-up slots only. Record missed sessions separately.',
+      reset_resume: 'The missed date reached or passed the restart date. Timing is now automatic.',
+      back_missed: 'Back to missed sessions',
+      short_machine: 'Machine',
+      short_toxicity: 'Acute toxicity',
+      other_cause: 'Other reason',
+      short_holiday: 'Closure',
+      short_patient: 'Patient (other)',
+      short_other: 'Other',
+      clear_cause: 'Clear reason',
+      cause_retained: 'No missed dates. This reason still applies to the case.',
+      tox_note: 'Acute toxicity affects RTGap suggestions. Review the warnings.',
+      machine_note: 'If the repair date is unknown, compare dates under Earliest restart.',
+      resume_from: 'Earliest restart',
+      auto_resume: 'Automatic',
+      resume_compare: 'Comparing dates',
+      unmark: 'Remove missed date',
+      outside_plan: 'off plan',
+      before_start: 'This date precedes the start of treatment.',
+      unplanned_confirm: 'No session is planned for this date. Record the date as missed anyway?',
+      replace_confirm: 'This will remove an existing extra fraction or dose deviation. Mark this day as missed?',
+      resume_auto: 'Leave blank for automatic timing. The first scheduled fraction may be later.',
+      scen: 'Compare possible restart dates',
       calendar_action: 'Calendar action', other_events: 'Other calendar entries', tool_menu: 'Tools…', outage_tool: 'Machine outage', audit_tool: 'Department audit',
       m_extra: 'Extra fraction given', m_err: 'Dose error', lg_extra: 'fraction given outside the plan', lg_err: 'dose error',
       hist_title: 'Treatment so far: dose errors and an earlier change of plan',
@@ -2030,7 +2090,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       guide: [
         { t: 'A machine fault in a head and neck course', ex: 'hn_70', s: ['Section 1: choose the tumour site. It sets the RCR category and the allowed prolongation.', 'Section 2: enter the first fraction, the number of fractions and the dose per fraction.', 'Section 3: tap the missed days on the calendar. The tiles at the top right now show what was lost.', 'Read the suggestion. "How the decision was reached" lists every step with its source.', 'Options tab: compare the alternatives; tap one to see its calendar. Excluded options are listed with the reason.', 'Report tab: download the PDF report and the treatment sheet for the radiographers.'] },
         { t: 'The department cannot treat on weekends or twice a day', ex: 'prostate', s: ['Open the Department section and untick what is not available.', 'The options that need it move to the excluded list, each with its reason.', 'Save the settings as the department protocol so that every new case starts from them.', 'Changing the dose per fraction is suggested only if you set tolerances; otherwise it is left as a clinical decision.'] },
-        { t: 'The linac is down and nobody knows for how long', ex: 'hn_sib', s: ['Mark the days missed so far and choose the cause "Machine fault".', 'Analysis tab: the resume-date scenarios show the decision for each possible day of return.', 'The same tab shows how sure the result is when the radiobiological parameters change.', 'For all patients of the machine at once, use the outage card at the bottom of the page.'] },
+        { t: 'The linac is down and nobody knows for how long', ex: 'hn_sib', s: ['Mark the days missed so far and choose "Machine".', 'Analysis tab: the resume-date scenarios show the decision for each possible day of return.', 'The same tab shows how sure the result is when the radiobiological parameters change.', 'For all patients of the machine at once, use the outage card at the bottom of the page.'] },
         { t: 'A second interruption and a dose error', ex: 'hn_hist', s: ['Mark every interruption of the course, earlier ones too: the prolongation counts over the whole course.', 'Calendar mode "Extra fraction given": mark a Saturday or second fraction already given as a catch-up.', 'Calendar mode "Dose error": tap the day and enter the dose actually given.', 'The suggestion corrects the error with the Joiner method and compensates the gap together.'] },
         { t: 'Before the start, and for the whole department', ex: '', s: ['With no missed days, the Analysis tab shows which holidays fall inside the course and compares start days.', 'Save each patient (Report tab) or import a list as CSV: name, site, start, fractions, dose, missed dates.', 'Outage card: enter the outage days to get the patients in order of priority, as PDF or CSV.', 'Audit card: the share of courses within the RCR allowance per category, with a CSV for the department audit.'] }],
       csv_import: 'Import patients (CSV)', csv_template: 'CSV template', csv_ok: 'patients imported', csv_bad: 'rows skipped:', csv_fail: 'The file could not be read. Use the template: name, site, start, n_fractions, dose_per_fraction, missed_dates.',
@@ -2109,7 +2169,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       proto_site_save: 'Save as department values for this site', proto_site_rm: 'Remove department values', proto_site_saved: 'Department values saved for this site.',
       proto_site_note: 'The department protocol has its own values for this site: they are used whenever this site is chosen.', site_defaults_dept: 'Department values',
       m_missed: 'Missed fraction', m_unavail: 'Linac unavailable for catch-up', m_chemo: 'Chemotherapy', m_closed: 'Extra closure',
-      resume: 'Treatment resumes', resume_auto: 'day after the last missed fraction', scen: 'Repair date unknown: compare possible resume days', scen_days: 'Days to scan',
+      resume: 'Treatment resumes', scen_days: 'Days to scan',
       lg_delivered: 'delivered', lg_missed: 'missed', lg_planned: 'planned', lg_new: 'new fraction', lg_bid: 'two fractions', lg_holiday: 'holiday / closed', lg_unavail: 'unavailable', lg_chemo: 'chemo', lg_end: 'planned last day',
       s_bio: 'Radiobiological parameters', tumour: 'Tumour', ab: 'α/β (Gy)', rate: 'Repopulation', rate_k: 'K (Gy BED/day)', rate_dp: 'D_prolif (Gy EQD2/day)', tk: 'Kick-off T_k (days)',
       oars: 'Organs at risk', oar_hint: 'The first one is the reference late tissue. Dose ratio = OAR dose ÷ prescription dose (1 = point dose at prescription, the conservative RCR approach).',
@@ -2245,7 +2305,32 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       s_rx: 'Συνταγογράφηση', start: 'Πρώτο κλάσμα', fractions: 'Κλάσματα', dpf: 'Δόση ανά κλάσμα (Gy)', total: 'Σύνολο',
       levels_mode: 'Πολλά επίπεδα δόσης ή φάσεις (SIB, διαδοχικό boost)', phase: 'Φάση', phase_name: 'Όνομα', add_phase: 'Προσθήκη φάσης', add_level: 'Προσθήκη επιπέδου', level: 'Επίπεδο', remove: 'Αφαίρεση',
       primary: 'Κύριο επίπεδο (καθορίζει την απόφαση)', treat_days: 'Ημέρες θεραπείας', gr_holidays: 'Οι ελληνικές αργίες είναι ημέρες χωρίς θεραπεία',
-      s_gap: 'Διακοπή', event_hint: 'Πατήστε στο ημερολόγιο τις ημερομηνίες του επιλεγμένου συμβάντος.', gap_hint: 'Πατήστε κάθε ημερομηνία που χάθηκε συνεδρία. Πατήστε ξανά για αναίρεση. Δηλώστε την αιτία παρακάτω.',
+      s_gap: 'Διακοπή',
+      gap_hint: 'Κλικ στη χαμένη συνεδρία. Δεύτερο κλικ για αναίρεση.',
+      event_hint: 'Επιλέξτε ημερομηνίες για αυτή την καταχώριση.',
+      unavailable_hint: 'Αποκλείει μόνο την αναπλήρωση. Σημειώστε χωριστά τις χαμένες συνεδρίες.',
+      reset_resume: 'Η χαμένη συνεδρία συμπίπτει με την επανέναρξη ή έπεται. Η επανέναρξη υπολογίζεται πλέον αυτόματα.',
+      back_missed: 'Πίσω στις χαμένες συνεδρίες',
+      short_machine: 'Μηχάνημα',
+      short_toxicity: 'Οξεία τοξικότητα',
+      other_cause: 'Άλλη αιτία',
+      short_holiday: 'Αργία / κλείσιμο',
+      short_patient: 'Ασθενής',
+      short_other: 'Άλλο',
+      clear_cause: 'Αφαίρεση αιτίας',
+      cause_retained: 'Δεν υπάρχουν χαμένες ημερομηνίες. Η αιτία παραμένει στο περιστατικό.',
+      tox_note: 'Η οξεία τοξικότητα επηρεάζει τις προτάσεις του RTGap. Ελέγξτε τις επισημάνσεις.',
+      machine_note: 'Άγνωστη ημερομηνία επισκευής; Ανοίξτε τη «Νωρίτερη επανέναρξη» για σύγκριση ημερομηνιών.',
+      resume_from: 'Νωρίτερη επανέναρξη',
+      auto_resume: 'Αυτόματα',
+      resume_compare: 'Σύγκριση ενεργή',
+      unmark: 'Αφαίρεση χαμένης ημερομηνίας',
+      outside_plan: 'εκτός πλάνου',
+      before_start: 'Η ημερομηνία είναι πριν από την έναρξη της θεραπείας.',
+      unplanned_confirm: 'Δεν υπάρχει προγραμματισμένη συνεδρία. Να καταχωριστεί η ημερομηνία ως χαμένη;',
+      replace_confirm: 'Θα αφαιρεθεί καταχώριση επιπλέον κλάσματος ή απόκλισης δόσης. Να σημειωθεί ως χαμένη;',
+      resume_auto: 'Κενό για αυτόματο υπολογισμό. Το πρώτο κλάσμα μπορεί να προγραμματιστεί αργότερα.',
+      scen: 'Σύγκριση πιθανών ημερομηνιών επανέναρξης',
       calendar_action: 'Καταχώριση στο ημερολόγιο', other_events: 'Άλλες καταχωρίσεις', tool_menu: 'Εργαλεία…', outage_tool: 'Βλάβη μηχανήματος', audit_tool: 'Έλεγχος τμήματος',
       m_extra: 'Έξτρα κλάσμα που δόθηκε', m_err: 'Λάθος δόση', lg_extra: 'κλάσμα εκτός πλάνου', lg_err: 'λάθος δόση',
       hist_title: 'Πορεία ως τώρα: λάθη δόσης και προηγούμενη αλλαγή πλάνου',
@@ -2266,7 +2351,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       guide: [
         { t: 'Βλάβη μηχανήματος σε θεραπεία κεφαλής-τραχήλου', ex: 'hn_70', s: ['Ενότητα 1: διαλέξτε τον εντοπισμό. Ορίζει την κατηγορία RCR και την επιτρεπτή παράταση.', 'Ενότητα 2: δώστε το πρώτο κλάσμα, τον αριθμό κλασμάτων και τη δόση ανά κλάσμα.', 'Ενότητα 3: πατήστε στο ημερολόγιο τις ημέρες που χάθηκαν. Τα πλακίδια πάνω δεξιά δείχνουν τι χάθηκε.', 'Διαβάστε την πρόταση. Το «Πώς προέκυψε η απόφαση» δείχνει κάθε βήμα με την πηγή του.', 'Καρτέλα Επιλογές: συγκρίνετε τις εναλλακτικές· πατήστε μία για να δείτε το ημερολόγιό της. Όσες αποκλείονται εμφανίζονται με τον λόγο.', 'Καρτέλα Αναφορά: κατεβάστε την αναφορά PDF και το φύλλο για τους τεχνολόγους.'] },
         { t: 'Το τμήμα δεν δουλεύει Σαββατοκύριακα ή δύο φορές την ημέρα', ex: 'prostate', s: ['Ανοίξτε την ενότητα «Τμήμα» και αφαιρέστε ό,τι δεν είναι διαθέσιμο.', 'Οι επιλογές που το χρειάζονται περνούν στις αποκλεισμένες, η καθεμία με τον λόγο της.', 'Αποθηκεύστε τις ρυθμίσεις ως πρωτόκολλο τμήματος, ώστε κάθε νέο περιστατικό να ξεκινά από αυτές.', 'Αλλαγή της δόσης ανά κλάσμα προτείνεται μόνο αν ορίσετε ανοχές· αλλιώς μένει ως κλινική απόφαση.'] },
-        { t: 'Ο γραμμικός είναι εκτός και δεν ξέρουμε για πόσο', ex: 'hn_sib', s: ['Σημειώστε τις ημέρες που έχουν χαθεί ως τώρα και διαλέξτε αιτία «Βλάβη μηχανήματος».', 'Καρτέλα Ανάλυση: τα σενάρια επανέναρξης δείχνουν την απόφαση για κάθε πιθανή ημέρα επιστροφής.', 'Η ίδια καρτέλα δείχνει πόσο σταθερό είναι το αποτέλεσμα όταν αλλάζουν οι ραδιοβιολογικές παράμετροι.', 'Για όλους τους ασθενείς του μηχανήματος μαζί, χρησιμοποιήστε την κάρτα βλάβης στο κάτω μέρος της σελίδας.'] },
+        { t: 'Ο γραμμικός είναι εκτός και δεν ξέρουμε για πόσο', ex: 'hn_sib', s: ['Σημειώστε τις ημέρες που έχουν χαθεί ως τώρα και διαλέξτε «Μηχάνημα».', 'Καρτέλα Ανάλυση: τα σενάρια επανέναρξης δείχνουν την απόφαση για κάθε πιθανή ημέρα επιστροφής.', 'Η ίδια καρτέλα δείχνει πόσο σταθερό είναι το αποτέλεσμα όταν αλλάζουν οι ραδιοβιολογικές παράμετροι.', 'Για όλους τους ασθενείς του μηχανήματος μαζί, χρησιμοποιήστε την κάρτα βλάβης στο κάτω μέρος της σελίδας.'] },
         { t: 'Δεύτερη διακοπή και ένα λάθος δόσης', ex: 'hn_hist', s: ['Σημειώστε κάθε διακοπή της θεραπείας, και τις προηγούμενες: η παράταση μετρά σε όλη τη θεραπεία.', 'Επιλογή ημερολογίου «Έξτρα κλάσμα που δόθηκε»: σημειώστε Σάββατο ή δεύτερο κλάσμα που ήδη δόθηκε ως αναπλήρωση.', 'Επιλογή ημερολογίου «Λάθος δόση»: πατήστε την ημέρα και δώστε τη δόση που πράγματι δόθηκε.', 'Η πρόταση διορθώνει το λάθος με τη μέθοδο Joiner και αντισταθμίζει μαζί και τη διακοπή.'] },
         { t: 'Πριν από την έναρξη, και για όλο το τμήμα', ex: '', s: ['Χωρίς χαμένες ημέρες, η καρτέλα Ανάλυση δείχνει ποιες αργίες πέφτουν μέσα στη θεραπεία και συγκρίνει ημέρες έναρξης.', 'Αποθηκεύστε κάθε ασθενή (καρτέλα Αναφορά) ή εισαγάγετε λίστα CSV: όνομα, εντοπισμός, έναρξη, κλάσματα, δόση, χαμένες ημέρες.', 'Κάρτα βλάβης: δώστε τις ημέρες της βλάβης για να πάρετε τους ασθενείς κατά προτεραιότητα, σε PDF ή CSV.', 'Κάρτα ελέγχου: το ποσοστό θεραπειών εντός του επιτρεπτού του RCR ανά κατηγορία, με CSV για το audit του τμήματος.'] }],
       csv_import: 'Εισαγωγή ασθενών (CSV)', csv_template: 'Πρότυπο CSV', csv_ok: 'ασθενείς εισήχθησαν', csv_bad: 'γραμμές που παραλείφθηκαν:', csv_fail: 'Το αρχείο δεν διαβάστηκε. Χρησιμοποιήστε το πρότυπο: name, site, start, n_fractions, dose_per_fraction, missed_dates.',
@@ -2345,7 +2430,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       proto_site_save: 'Αποθήκευση ως τιμές τμήματος για τον εντοπισμό', proto_site_rm: 'Αφαίρεση τιμών τμήματος', proto_site_saved: 'Οι τιμές τμήματος αποθηκεύτηκαν για αυτόν τον εντοπισμό.',
       proto_site_note: 'Το πρωτόκολλο του τμήματος έχει δικές του τιμές για αυτόν τον εντοπισμό: χρησιμοποιούνται όποτε επιλέγεται.', site_defaults_dept: 'Τιμές τμήματος',
       m_missed: 'Χαμένη συνεδρία', m_unavail: 'LINAC μη διαθέσιμος για αναπλήρωση', m_chemo: 'Χημειοθεραπεία', m_closed: 'Επιπλέον αργία',
-      resume: 'Επανέναρξη θεραπείας', resume_auto: 'η επομένη του τελευταίου χαμένου κλάσματος', scen: 'Άγνωστη ημερομηνία επισκευής: σύγκριση πιθανών ημερών επανέναρξης', scen_days: 'Ημέρες προς έλεγχο',
+      resume: 'Επανέναρξη θεραπείας', scen_days: 'Ημέρες προς έλεγχο',
       lg_delivered: 'χορηγήθηκε', lg_missed: 'χάθηκε', lg_planned: 'προγραμματισμένη', lg_new: 'νέο κλάσμα', lg_bid: 'δύο κλάσματα', lg_holiday: 'αργία / κλειστά', lg_unavail: 'εκτός λειτουργίας', lg_chemo: 'χημειοθ.', lg_end: 'προγρ. τελευταία ημέρα',
       s_bio: 'Ραδιοβιολογικές παράμετροι', tumour: 'Όγκος', ab: 'α/β (Gy)', rate: 'Επαναπληθυσμός', rate_k: 'K (Gy BED/ημέρα)', rate_dp: 'D_prolif (Gy EQD2/ημέρα)', tk: 'Έναρξη T_k (ημέρες)',
       oars: 'Όργανα σε κίνδυνο', oar_hint: 'Το πρώτο είναι ο ιστός αναφοράς για τις όψιμες αντιδράσεις. Λόγος δόσης = δόση οργάνου ÷ δόση συνταγογράφησης (1 = σημειακή δόση στη συνταγογράφηση, η συντηρητική προσέγγιση του RCR).',
@@ -2559,9 +2644,9 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       'brachy.on': ['Brachytherapy (HDR)', 'For courses with HDR fractions on fixed dates. They are not moved by the compensation; they count in the overall time and reach each organ through its brachytherapy dose ratio.'],
       'brachy.fx.*.date': ['Brachytherapy date', 'Date of this HDR fraction. If the interruption moves it, enter the new date.'],
       'brachy.fx.*.dose': ['Brachytherapy dose', 'Physical dose of this HDR fraction at the prescription point of the primary level, in Gy (for cervix usually 5–9 Gy).'],
-      mark: ['What a tap on a day marks', 'Missed: a planned fraction that was not given. Unavailable: the patient cannot attend. Chemotherapy: a day with concomitant chemotherapy (no BID). Closed: the department does not treat. Extra: a fraction given in addition to the plan. Dose error: a fraction given with the wrong dose.'],
-      resume: ['Treatment resumes', 'First day on which treatment can be given again. Left empty, the day after the last missed fraction. Every option is planned from this day.'],
-      cause: ['Cause of the interruption', 'Recorded in the report and in the audit file. RCR asks departments to audit interruptions and their causes; the cause does not change the calculation.', ['RCR19']],
+      mark: ['What a tap on a day marks', 'Missed: a planned fraction that was not given. Unavailable: no catch-up on that day. Chemotherapy: a day with concomitant chemotherapy (no BID). Closed: the department does not treat. Extra: a fraction given in addition to the plan. Dose error: a fraction given with the wrong dose.'],
+      resume: ['Treatment resumes', 'First date available for scheduling. For an interruption, automatic timing starts the day after the latest missed date, dose error or extra fraction. The first scheduled fraction may be later.'],
+      cause: ['Cause of the interruption', 'One reason applies to the whole case and is recorded in the report. Acute toxicity affects suggestions and warnings. Machine issues add a transfer reminder. Other categories are recorded for audit.', ['RCR19']],
       'errors.*.date': ['Date of the dose error', 'The day on which the fraction was given with the wrong dose.'],
       'errors.*.dose': ['Dose actually given', 'Physical dose actually delivered at the reference point in that fraction, in Gy. The remaining fractions are recalculated with the Joiner method, so that both the total dose and the sum of squared doses per fraction match the plan.', ['JOINER']],
       'pc.on': ['Plan change during the course', 'Use when the plan was changed (new plan, new dose per fraction or a different number of fractions). From the given date the remaining fractions follow the new values.'],
@@ -2619,9 +2704,9 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       'brachy.on': ['Βραχυθεραπεία (HDR)', 'Για θεραπείες με κλάσματα HDR σε σταθερές ημερομηνίες. Η αντιστάθμιση δεν τα μετακινεί· μετρούν στον συνολικό χρόνο και φτάνουν σε κάθε όργανο μέσω του λόγου δόσης βραχυθεραπείας του.'],
       'brachy.fx.*.date': ['Ημερομηνία βραχυθεραπείας', 'Η ημερομηνία αυτού του κλάσματος HDR. Αν η διακοπή το μετακινεί, δώστε τη νέα ημερομηνία.'],
       'brachy.fx.*.dose': ['Δόση βραχυθεραπείας', 'Η φυσική δόση αυτού του κλάσματος HDR στο σημείο συνταγογράφησης του κύριου επιπέδου, σε Gy (για τράχηλο μήτρας συνήθως 5–9 Gy).'],
-      mark: ['Τι σημειώνει ένα πάτημα σε ημέρα', 'Χαμένο: σχεδιασμένο κλάσμα που δεν δόθηκε. Μη διαθέσιμη: ο ασθενής δεν μπορεί να έρθει. Χημειοθεραπεία: ημέρα συγχορηγούμενης χημειοθεραπείας (χωρίς BID). Κλειστή: το τμήμα δεν λειτουργεί. Επιπλέον: κλάσμα που δόθηκε πέρα από το πλάνο. Λάθος δόσης: κλάσμα που δόθηκε με λάθος δόση.'],
-      resume: ['Επανέναρξη θεραπείας', 'Η πρώτη ημέρα στην οποία μπορεί να ξαναδοθεί θεραπεία. Αν μείνει κενό, η επομένη του τελευταίου χαμένου κλάσματος. Όλες οι επιλογές σχεδιάζονται από αυτή την ημέρα.'],
-      cause: ['Αιτία της διακοπής', 'Καταγράφεται στην αναφορά και στο αρχείο audit. Το RCR ζητά από τα τμήματα να καταγράφουν τις διακοπές και τις αιτίες τους· η αιτία δεν αλλάζει τον υπολογισμό.', ['RCR19']],
+      mark: ['Τι σημειώνει ένα πάτημα σε ημέρα', 'Χαμένο: σχεδιασμένο κλάσμα που δεν δόθηκε. Μη διαθέσιμη: δεν γίνεται αναπλήρωση εκείνη την ημέρα. Χημειοθεραπεία: ημέρα συγχορηγούμενης χημειοθεραπείας (χωρίς BID). Κλειστή: το τμήμα δεν λειτουργεί. Επιπλέον: κλάσμα που δόθηκε πέρα από το πλάνο. Λάθος δόσης: κλάσμα που δόθηκε με λάθος δόση.'],
+      resume: ['Επανέναρξη θεραπείας', 'Πρώτη διαθέσιμη ημερομηνία για προγραμματισμό. Σε διακοπή, ο αυτόματος υπολογισμός ξεκινά την επομένη της τελευταίας χαμένης συνεδρίας, απόκλισης δόσης ή επιπλέον συνεδρίας. Το πρώτο κλάσμα μπορεί να προγραμματιστεί αργότερα.'],
+      cause: ['Αιτία της διακοπής', 'Η αιτία αφορά όλο το περιστατικό και καταγράφεται στην αναφορά. Η οξεία τοξικότητα επηρεάζει τις προτάσεις και τις προειδοποιήσεις. Το μηχάνημα προσθέτει υπενθύμιση για μεταφορά. Οι υπόλοιπες αιτίες καταγράφονται για τον έλεγχο του τμήματος.', ['RCR19']],
       'errors.*.date': ['Ημερομηνία του λάθους δόσης', 'Η ημέρα κατά την οποία το κλάσμα δόθηκε με λάθος δόση.'],
       'errors.*.dose': ['Δόση που δόθηκε', 'Η φυσική δόση που πραγματικά δόθηκε στο σημείο αναφοράς σε εκείνο το κλάσμα, σε Gy. Τα υπόλοιπα κλάσματα ξαναϋπολογίζονται με τη μέθοδο Joiner, ώστε η ολική δόση και το άθροισμα των τετραγώνων των δόσεων ανά κλάσμα να είναι όσα σχεδιάστηκαν.', ['JOINER']],
       'pc.on': ['Αλλαγή πλάνου κατά τη θεραπεία', 'Όταν το πλάνο άλλαξε (νέο πλάνο, νέα δόση ανά κλάσμα ή διαφορετικός αριθμός κλασμάτων). Από την ημερομηνία που δίνετε, τα υπόλοιπα κλάσματα ακολουθούν τις νέες τιμές.'],
@@ -3833,7 +3918,9 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
         if (d < p.rx.start) cls.push('out');
         const words = cls.filter((k) => ({ delivered: 1, missed: 1, planned: 1, closed: 1, unavail: 1, chemo: 1 })[k] && !(k === 'planned' && cls.includes('missed'))).map((k) => dayLabel(k === 'closed' ? 'holiday' : k)).join(', ');
         const lab = title + (words ? ' · ' + words : '');
-        h += interactive ? `<button type="button" class="${cls.join(' ')}" data-day="${RT.iso(d)}" title="${esc(title)}" aria-label="${esc(lab)}" aria-pressed="${cls.includes('missed')}">${txt}</button>` : `<div class="${cls.join(' ')}" title="${esc(title)}">${txt}</div>`;
+        const pressed = interactive && { missed: missed.has(d), unavail: unav.has(d), chemo: chemo.has(d),
+          closed: s.closed.includes(RT.iso(d)), extra: xtra.has(d), err: s.errors.some(e => e.date === RT.iso(d) && !e.slot) };
+        h += interactive ? `<button type="button" class="${cls.join(' ')}" data-day="${RT.iso(d)}" title="${esc(title)}" aria-label="${esc(lab)}" aria-pressed="${!!pressed[s.mark]}">${txt}</button>` : `<div class="${cls.join(' ')}" title="${esc(title)}">${txt}</div>`;
       }
     }
     return h + '</div>';
@@ -3926,6 +4013,87 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     const o = model && model.given;
     return o ? o.nNew + ' × ' + o.d.toLocaleString(tr.lang, { maximumFractionDigits: 6 }) + ' Gy' : tr.t('given_no_solution');
   }
+  // One cause applies to the whole case. Keep the five original export values.
+  const secondaryCauses = ['holiday', 'patient', 'other'];
+  function gapControls(s) {
+    const L = tr.t;
+    const tools = ['unavail','closed','extra','err','chemo'].filter(k => k !== 'extra' || !s.delivered);
+    const option = k => `<option value="${k}" ${k === s.mark ? 'selected' : ''}>${esc(L('m_' + k))}</option>`;
+    const quick = k => `<button type="button" class="cause-key" data-act="gap-cause" data-cause="${k}"
+      title="${esc(L('cause_'+k))}" aria-pressed="${s.cause === k}">${esc(L('short_'+k))}</button>`;
+    return `<div class="gap-head">
+        <h2><span class="step">3</span>${esc(L('s_gap'))}</h2>
+        <select id="calendar-action" aria-label="${esc(L('calendar_action'))}">
+          ${option('missed')}<optgroup label="${esc(L('other_events'))}">${tools.map(option).join('')}</optgroup>
+        </select>
+      </div>
+      <p class="hint gap-hint"><span id="gap-instruction"></span>${hbtn('mark')}
+        <button type="button" data-act="gap-default" class="linkbtn">${esc(L('back_missed'))}</button>
+      </p>
+      <div id="gapcal"></div>
+      <section id="gap-cause" aria-labelledby="gap-cause-title">
+        <div class="cause-top"><strong id="gap-cause-title">${esc(L('cause'))}</strong>${hbtn('cause')}
+          <span id="cause-current"></span>
+          <button type="button" data-act="clear-cause" class="linkbtn">${esc(L('clear_cause'))}</button>
+        </div>
+        <div class="cause-keys">
+          ${quick('machine')}${quick('toxicity')}
+          <select id="i-cause" aria-label="${esc(L('other_cause'))}">
+            <option value="" disabled>${esc(L('other_cause'))}</option>
+            ${secondaryCauses.map(k => `<option value="${k}">${esc(L('short_'+k))}</option>`).join('')}
+          </select>
+        </div>
+        <p id="cause-note" class="small" role="status"></p>
+      </section>
+      <details class="sub" id="resume-options" data-fold="resumeOptions" ${fold('resumeOptions')}>
+        <summary><span>${esc(L('resume_from'))}</span> <span id="resume-summary"></span></summary>
+        ${fld(L('resume'), 'resume', s.resume, 'type="date"')}
+        <p class="small">${esc(L('resume_auto'))}</p>
+        ${chk(L('scen'), 'scen', s.scen)}
+      </details>`;
+  }
+
+  function showGapSettings() {
+    const s = state, L = tr.t, p = model && !model.error && model.p;
+    const missed = s.mark === 'missed';
+    $('#sec-3').classList.toggle('event-entry', !missed);
+    $('#gap-instruction').textContent = L(missed ? 'gap_hint' : s.mark === 'unavail' ? 'unavailable_hint' : 'event_hint');
+    $('[data-act="gap-default"]').hidden = missed;
+    $('#gap-cause').hidden = !(s.missed.length || s.cause);
+    $('#cause-current').textContent = s.cause ? '' : L('cause_');
+    $('[data-act="clear-cause"]').hidden = !s.cause;
+    for (const btn of document.querySelectorAll('#gap-cause [data-cause]')) {
+      btn.setAttribute('aria-pressed',String(btn.dataset.cause === s.cause));
+    }
+    const other = $('#i-cause');
+    other.value = secondaryCauses.includes(s.cause) ? s.cause : '';
+    other.classList.toggle('selected', !!other.value);
+    const notes = [];
+    if (!s.missed.length && s.cause) notes.push(L('cause_retained'));
+    if (s.cause === 'toxicity') notes.push(L('tox_note'));
+    if (s.cause === 'machine') notes.push(L('machine_note'));
+    if (other.value) notes.push(L('cause_'+s.cause));
+    $('#cause-note').textContent = notes.join(' ');
+    const automatic = p && (p.missed.length || p.extraDates.length || p.doseErrors.length);
+    const date = s.resume ? (p ? tr.date(p.resume) : s.resume) :
+      automatic ? tr.date(p.resume) + ' · ' + L('auto_resume') : L('auto_resume');
+    $('#resume-summary').textContent = date + (s.scen ? ' · ' + L('resume_compare') : '');
+  }
+
+  function removeMissed(iso) {
+    const i = state.missed.indexOf(iso);
+    if (i < 0) return;
+    state.missed.splice(i,1);
+    focusDay = iso;
+    refresh(false);
+  }
+
+  function chooseCause(cause) {
+    state.cause = cause;
+    clearTimeout(timer);
+    refresh(false);
+  }
+
   function renderInputs() {
     const s = state, L = tr.t, site = RT.SITES[s.site] || {}, el = $('#inputs');
     const groups = { 1: [], 2: [], 3: [], x: [] };
@@ -4017,15 +4185,9 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       ${s.given.on && s.given.autoDose ? `<p class="hint" aria-live="polite" id="given-result">${esc(givenResult())}</p>` : ''}
       ${s.given.on ? (s.given.dates ? `<div class="fields" style="margin-top:8px">${s.given.autoDose ? '' : fld(L('given_d'), 'given.d', s.given.d)}</div><div id="gbuild">${builderHtml()}</div>`
         : `<div class="fields" style="margin-top:8px">${fld(L('given_n'), 'given.n', s.given.n, 'type="number" min="1" step="1" inputmode="numeric"')}${s.given.autoDose ? '' : fld(L('given_d'), 'given.d', s.given.d)}${fld(L('given_bid'), 'given.bid', s.given.bid, 'type="number" min="0" step="1" inputmode="numeric"')}</div><div class="sw" style="margin-top:8px">${chk(L('given_sat'), 'given.sat', s.given.sat)}${chk(L('given_sun'), 'given.sun', s.given.sun)}</div><div class="rowbtn"><button type="button" class="btn sm pri" data-act="given-cal">${esc(L('gb_open'))}</button>${hbtn('gbuild')}</div>`) : ''}
-    </details></div>    <div class="card" tabindex="-1" id="sec-3"><h2><span class="step">3</span>${esc(L('s_gap'))}</h2><p class="hint"><span id="gap-instruction">${esc(L(s.mark === 'missed' ? 'gap_hint' : 'event_hint'))}</span>${hbtn('mark')}</p>
-      <label class="f"><span>${esc(L('calendar_action'))}</span><select id="calendar-action">
-        <option value="missed" ${s.mark === 'missed' ? 'selected' : ''}>${esc(L('m_missed'))}</option>
-        <optgroup label="${esc(L('other_events'))}">${['unavail', 'closed', 'extra', 'err', 'chemo'].filter(m => !s.delivered || m !== 'extra').map((m) => `<option value="${m}" ${s.mark === m ? 'selected' : ''}>${esc(L('m_' + m))}</option>`).join('')}</optgroup>
-      </select></label>
-      <div id="gapcal"></div>
-      <div class="fields">${fld(L('resume'), 'resume', s.resume, 'type="date"')}
-        ${sel(L('cause'), 'cause', ['', 'machine', 'holiday', 'toxicity', 'patient', 'other'].map((v) => `<option value="${v}" ${s.cause === v ? 'selected' : ''}>${esc(L('cause_' + v))}</option>`).join(''))}</div>
-      <p class="small" style="margin:4px 0 8px">${esc(L('resume_auto'))}</p>
+    </details></div>
+    <div class="card" tabindex="-1" id="sec-3">
+      ${gapControls(s)}
       <details class="sub" data-fold="hist" ${fold('hist') || ((s.errors.length || s.extra.length || s.pc.on) ? 'open' : '')}><summary>${esc(L('hist_title'))}${gl('hist')}</summary>
         <p class="hint" style="margin-top:6px">${esc(L(s.delivered ? 'history_note' : 'hist_hint'))}</p>
         <h3 class="mini">${esc(L('err_title'))}</h3>
@@ -4035,7 +4197,6 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
         ${s.delivered ? '' : chk(L('pc_on'), 'pc.on', s.pc.on)}
         ${s.pc.on ? `<div class="fields" style="margin-top:8px">${fld(L('pc_from'), 'pc.from', s.pc.from, 'type="date"')}${fld(L('pc_n'), 'pc.n', s.pc.n, 'type="number" min="1" step="1" inputmode="numeric"')}${fld(L('pc_d'), 'pc.d', s.pc.d)}</div><p class="small" style="margin:6px 0 0">${esc(L('pc_hint'))}</p>` : ''}
       </details>
-      ${chk(L('scen'), 'scen', s.scen)}
       <div class="rowbtn"><a class="btn pri" href="#review">${esc(L('view_results'))}</a></div>
     </div>
 `;
@@ -4092,12 +4253,21 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
   }
   function renderGapCal() {
     const box = $('#gapcal'); if (!box) return;
+    showGapSettings();
+    const scroll = box.querySelector('.cal')?.scrollTop || 0;
     if (!model || !model.p) { box.innerHTML = ''; return; }
     const p = model.p, L = tr.t;
     const keys = ['delivered', 'missed', 'planned', 'holiday', 'unavail', 'chemo', 'end'].concat(p.fixed.length ? ['bt'] : [], p.extraDates.length ? ['extra'] : [], p.doseErrors.length ? ['err'] : []);
-    const dates = p.missed.map(tr.dshort);
     const count = p.interruptions.reduce((total, interruption) => total + interruption[2], 0);
-    const summary = dates.length ? `<p class="small intr"><b>${count} ${esc(L(count === 1 ? 'miss_one' : 'miss_many'))}</b> · ${esc(dates.join(', '))}</p>` : '';
+    const planned = new Set(p.planned.map(f => f.day));
+    const dates = p.missed.map(d => {
+      const label = tr.date(d);
+      const note = planned.has(d) ? '' : ' · '+L('outside_plan');
+      return `<button type="button" class="missed-chip" data-act="unmark" data-iso="${RT.iso(d)}"
+        aria-label="${esc(L('unmark')+' '+label+note)}" title="${esc(label+note)}">${esc(tr.dshort(d)+note)} <span aria-hidden="true">×</span></button>`;
+    });
+    const summary = dates.length ? `<div class="intr" role="group" aria-label="${esc(L('m_missed'))}">
+      <strong>${count} ${esc(L(count === 1 ? 'miss_one' : 'miss_many'))}</strong>${dates.join('')}</div>` : '';
     const history = state.delivered ? '<details class="sub" id="delivery-history"><summary>' + esc(L('delivery_history')) +
       ' · ' + p.delivered.length + '</summary><p class="small">' + esc(L('history_note')) + '</p><ol>' +
       p.delivered.map(f => '<li>' + esc(tr.date(f.day)) + ' · #' + (f.slot + 1) + ' · ' + esc(f.dose) + ' Gy · ' +
@@ -4106,6 +4276,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       (k==='delivered'?!planningOnly(p):k==='unavail'?state.unavailable.length:
        k==='chemo'?p.c.chemo_dates.length:k==='holiday'?p.rx.closed.size:true));
     box.innerHTML = calendarHtml(p, null, true) + summary + legend(shown) + history;
+    box.querySelector('.cal').scrollTop = scroll;
   }
   function thresholdDetails(p, course, label) {
     const L = tr.t;
@@ -5063,8 +5234,10 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     if (focusDay) { const b = document.querySelector('#gapcal [data-day="' + focusDay + '"]'); if (b) b.focus({ preventScroll: true }); focusDay = null; }
   }
   function refresh(full) {
+    const gapScroll = full && focusDay && $('#gapcal .cal')?.scrollTop;
     compute(); document.body.classList.remove('updating-case'); persist(); setTimeout(announce, 0);
     if (full) { renderStatic(); renderInputs(); } else { renderGapCal(); renderBioNote(); const ps = $('#proto-status'); if (ps) ps.innerHTML = protoStatus(); const ds = $('#dept-sum'); if (ds) ds.textContent = deptSum(); const bs = $('#bio-sum'); if (bs) bs.textContent = bioSum(); $('#rx-summary').textContent = prescriptionSummary(); const tt = $('#rx-total'); if (tt) tt.textContent = ((state.n || 0) * (state.d || 0)).toFixed(2) + ' Gy'; refreshSiteMeta(); }
+    if (gapScroll && $('#gapcal .cal')) $('#gapcal .cal').scrollTop = gapScroll;
     const builder = $('#gbuild');
     if (!full && builder) builder.innerHTML = builderHtml();
     const summary = document.querySelector('#sec-6 .fold-sum');
@@ -5095,9 +5268,14 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       $('#given-mode').focus({ preventScroll: true });
       return;
     }
+    if (t.id === 'i-cause') {
+      if (ev.type === 'change' && secondaryCauses.includes(t.value)) chooseCause(t.value);
+      return;
+    }
     if (t.id === 'calendar-action') {
+      if (ev.type !== 'change') return;
       state.mark = t.value;
-      $('#gap-instruction').textContent = tr.t(t.value === 'missed' ? 'gap_hint' : 'event_hint');
+      renderGapCal();
       persist();
       return;
     }
@@ -5125,6 +5303,11 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     if ((b === 'n' || /\.n$/.test(b)) && v != null) v = Math.round(v);
     const changed = getPath(b) !== v;
     setPath(b, v);
+    // A native details toggle can arrive after a fast date edit rebuilds the form.
+    if (b === 'resume' || b === 'scen') {
+      state.ui = state.ui || {};
+      state.ui.resumeOptions = $('#resume-options').open;
+    }
     if (changed && b.startsWith('oars.')) {
       const i = Number(b.split('.')[1]), o = state.oars[i];
       o.edited = true;
@@ -5173,29 +5356,65 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     if (t.dataset.ref) { ev.preventDefault(); showRef(t.dataset.ref); return; }
     if (t.dataset.gl) { ev.preventDefault(); hideTip(); const gg = helpEntry(t.dataset.gl); if (!gg) return; const pop = $('#refpop'); pop.innerHTML = `<button type="button" class="btn sm close" data-act="close-ref" aria-label="close">✕</button><div class="n">${esc(gg[0])}</div><p style="margin:6px 0 0">${esc(gg[1])}</p>${gg[2] && gg[2].length ? `<p class="small" style="margin:6px 0 0">${esc(tr.t('refs'))}: ${refs(gg[2])}</p>` : ''}`; pop.hidden = false; return; }
     if (t.dataset.lang) { state.lang = t.dataset.lang; tr = I.make(state.lang); refresh(true); return; }
-    if (t.dataset.day) { focusDay = t.dataset.day;
+    if (t.dataset.act === 'gap-default') {
+      state.mark = 'missed';
+      $('#calendar-action').value = 'missed';
+      renderGapCal(); persist(); $('#calendar-action').focus({preventScroll:true}); return;
+    }
+    if (t.dataset.act === 'gap-cause' || t.dataset.act === 'clear-cause') {
+      const key = t.dataset.cause || '';
+      chooseCause(state.cause === key ? '' : key);
+      if (!key) ($('#gap-cause').hidden ? $('#calendar-action') : $('.cause-key')).focus({preventScroll:true});
+      return;
+    }
+    if (t.dataset.act === 'unmark') {
+      removeMissed(t.dataset.iso); return;
+    }
+    if (t.dataset.day) {
       const d = t.dataset.day, m = state.mark, p0 = model && model.p, dd = RT.parseDate(d);
       if (state.delivered && (m === 'extra' || (m === 'missed' && state.delivered.some(f => f.date === d)))) {
         toast(tr.t('history_note')); return;
       }
+      if (m === 'missed' && !state.missed.includes(d) && p0) {
+        if (dd < p0.rx.start) { toast(tr.t('before_start')); return; }
+        const replacing = state.extra.includes(d) || state.errors.some(e => e.date === d);
+        const promptKey = replacing ? 'replace_confirm' : !p0.planned.some(f => f.day === dd) ? 'unplanned_confirm' : '';
+        if (promptKey && !window.confirm(tr.date(dd)+' · '+tr.t(promptKey))) return;
+      }
+      focusDay = d;
       if (m === 'err') {
         const i = state.errors.findIndex((e) => e.date === d && !e.slot);
         if (i >= 0) state.errors.splice(i, 1);
         else {
           const f = p0 && p0.delivered.find((x) => x.day === dd && x.slot === 0);
-          if (!f) { toast(tr.t('err_need_delivered')); return; }
+          if (!f) { focusDay = null; toast(tr.t('err_need_delivered')); return; }
           state.errors.push({ date: d, dose: +f.dose.toFixed(3) }); state.ui = state.ui || {}; state.ui.hist = true;
         }
         refresh(true); return;
       }
       if (m === 'extra') {
-        if (state.missed.includes(d)) { toast(tr.t('extra_missed')); return; }
+        if (state.missed.includes(d)) { focusDay = null; toast(tr.t('extra_missed')); return; }
         toggle(state.extra, d); refresh(false); return;
       }
-      if (m === 'missed') { toggle(state.missed, d); const i = state.extra.indexOf(d); if (i >= 0) state.extra.splice(i, 1); const j = state.errors.findIndex((e) => e.date === d); if (j >= 0) { state.errors.splice(j, 1); refresh(true); return; } }
-      else if (m === 'unavail') toggle(state.unavailable, d); else if (m === 'chemo') toggle(state.c.chemo_dates, d); else toggle(state.closed, d);
-      if (m === 'missed' && state.resume && state.missed.length && state.resume <= state.missed.slice().sort().pop()) state.resume = '';
-      refresh(false); const r = $('#i-resume'); if (r) r.value = state.resume; return;
+      if (m === 'missed') {
+        if (state.missed.includes(d)) { removeMissed(d); return; }
+        state.missed.push(d);
+        state.extra = state.extra.filter(day => day !== d);
+        const previous = state.errors.length;
+        state.errors = state.errors.filter(e => e.date !== d);
+        const reset = state.resume && state.resume <= d;
+        if (reset) state.resume = '';
+        refresh(previous !== state.errors.length);
+        if (reset) {
+          $('#i-resume').value = '';
+          toast(tr.t('reset_resume'));
+        }
+        return;
+      }
+      if (m === 'unavail') toggle(state.unavailable, d);
+      else if (m === 'chemo') toggle(state.c.chemo_dates, d);
+      else toggle(state.closed, d);
+      refresh(false); return;
     }
     if (t.dataset.opt) { ev.preventDefault(); state.sel = t.dataset.opt; state.ui = state.ui || {}; state.ui.tab = 'plan'; if (t.dataset.schedule) state.ui.tissueTable = true; compute(); persist(); renderResults(); if ($('#choice')) {
       const current=$('#choice'); current.tabIndex=-1;

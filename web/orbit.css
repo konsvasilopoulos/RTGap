@@ -92,3 +92,21 @@
 .atlas-proof section{border-top:1px solid var(--line);margin:10px 0;padding-top:10px;font-size:14px;line-height:1.45}
 .atlas-proof summary{padding:4px 0;line-height:1.4}
 .atlas-proof summary:focus-visible{outline:2px solid var(--accent)}
+#atlas .atlas-top .ab-toggle,#atlas .ab-entry{font:600 14px var(--f-body);padding:8px 12px;color:var(--ocean);background:var(--surf);border-color:var(--ocean);margin-left:auto}
+.ab-study{overflow:auto;flex:1;padding:4px 24px 12px;line-height:1.45}
+.ab-controls,.ab-controls label,.ab-result{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ab-controls label{margin-left:auto;font-size:14px}
+.ab-controls select{width:auto;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:8px;font:600 15px var(--f-body)}
+.ab-body h3{margin:18px 0 10px;font:630 21px var(--f-body)}
+.ab-body table{width:100%;border-collapse:collapse;font:550 16px/1.35 var(--f-body);font-variant-numeric:tabular-nums}
+.ab-body th,.ab-body td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.ab-body th:first-child{text-align:left;white-space:normal;width:49%}
+.ab-body thead th{font-size:14px;background:var(--panel-2)}
+.ab-body small{display:block;color:var(--muted);font:400 13px/1.4 var(--f-body);margin-top:3px;white-space:normal}
+.ab-body a,.ab-body summary{color:var(--accent);cursor:pointer;font:550 15px var(--f-body)}
+.ab-body .ab-eqd{font-weight:700}
+.ab-result{background:var(--surf);padding:12px 15px;border-radius:10px;margin:12px 0;font-size:14px}
+.ab-result strong{color:var(--ocean);font-size:21px}
+.ab-result span{flex:1}
+.ab-study p{color:var(--muted);font-size:14px;margin:8px 0}
+.ab-study .ab-note{border-top:1px solid var(--line);padding-top:8px}

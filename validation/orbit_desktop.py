@@ -26,7 +26,7 @@ def check(browser, lang, width, height, theme, reduced):
         assert page.evaluate("document.getAnimations().length") == 0
     page.click(".explore a")
     page.wait_for_selector("#atlas[open]")
-    assert page.locator(".atlas-list article").count() == 77
+    assert page.locator(".atlas-list article").count() == 81
     assert page.evaluate("document.activeElement.id") == "atlas-query"
     page.keyboard.press("Escape")
     page.select_option("#ex", "desk_gap")
@@ -45,7 +45,7 @@ def check(browser, lang, width, height, theme, reduced):
     page.wait_for_selector("#atlas[open]")
     assert page.evaluate("document.querySelector('#atlas').scrollWidth <= document.querySelector('#atlas').clientWidth+1")
     assert page.evaluate("document.querySelector('#atlas').scrollHeight <= document.querySelector('#atlas').clientHeight+1")
-    assert page.locator(".atlas-list article").count() == 77
+    assert page.locator(".atlas-list article").count() == 81
     # Review changes to identities, scopes, numerical inputs and source mappings
     # alongside the prose, even when counts and link structure are unchanged.
     evidence = page.evaluate("""() => ({
@@ -69,11 +69,43 @@ def check(browser, lang, width, height, theme, reduced):
     assert proofs.filter(has_text="T½").count() == 4
     assert "undefined" not in page.inner_text(".atlas-list")
     page.click(".atlas-tabs button:last-child")
-    assert page.locator(".atlas-list article").count() == 27
-    assert page.locator(".atlas-list article a").count() == 27
+    assert page.locator(".atlas-list article").count() == 31
+    assert page.locator(".atlas-list article a").count() == 31
     assert page.locator(".atlas-list a").evaluate_all("aa=>aa.every(a=>a.href.startsWith('https://') && a.rel.includes('noreferrer'))")
     page.click(".atlas-tabs button:first-child")
     query = page.locator("#atlas-query")
+    # Independent equation, with the three published FAST-Forward EQD2 checks.
+    def check_comparison(site_index, ratios, examples, sources):
+        page.locator(".ab-controls button").nth(site_index).click()
+        rows = page.locator(".ab-body tbody tr")
+        assert rows.count() == 3
+        assert page.locator("#ab-schedule option").count() == len(examples)
+        for i, source in enumerate(sources):
+            assert source in rows.nth(i).locator("a").get_attribute("href")
+        for index, (total, n) in enumerate(examples):
+            page.select_option("#ab-schedule", index=index)
+            assert page.locator("#ab-schedule option:checked").inner_text() == f"{total} Gy / {n} fx"
+            values = [total * (total/n + a)/(2+a) for a in ratios]
+            read = lambda x: float(x.replace(",", ".").split()[0])
+            eq = list(map(read, page.locator(".ab-eqd").all_inner_texts()))
+            delta = list(map(read, page.locator(".ab-delta").all_inner_texts()[1:]))
+            assert all(abs(x-y) <= .00501 for x,y in zip(values, eq))
+            assert all(abs(x-values[0]-y) <= .00501 for x,y in zip(values[1:],delta))
+            spread = read(page.inner_text(".ab-result strong"))
+            assert abs(spread-(max(values)-min(values))) <= .00501
+            if total == 2*n:
+                assert eq == [total]*3 and spread == 0
+            elif site_index == 0:
+                assert round(eq[2],1) == {40:44.7, 27:43.1, 26:40.6}[total]
+            assert page.locator(".ab-study").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    query.fill("Miralbell")
+    page.click(".ab-entry")
+    assert page.locator(".ab-controls button").nth(1).get_attribute("aria-pressed") == "true"
+    check_comparison(1,[1.6,1.4,1.8],[(60,20),(57,19),(74,37)],["2020.01.010","21324610","PMC4961874"])
+    check_comparison(0,[3.5,4,3.7],[(40,15),(26,5),(27,5),(50,25)],["24055415","16750496","PMC7262592"])
+    page.click(".ab-toggle")
+    assert query.input_value() == "Miralbell"
+    query.fill("")
     for term in ("προστατης α/β", "prostate alpha/beta", "spinal cord", "CHHiP", "μαστού", "T_k cervix", "NSCLC"):
         query.fill(term)
         assert page.locator(".atlas-list article").count(), term

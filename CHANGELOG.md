@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.15.0 · Orbit — 2026-12-17
+
+* Compare six published tumour α/β estimates across seven fixed examples. Four new citations bring the bibliography to 31 sources. [Methods and limitations](docs/alpha-beta-comparison.md).
+* Added independent equation checks and FAST-Forward reproduction tests. No changes to the planner or defaults.
+
 ## 1.14.0 · Orbit — 2026-12-17
 
 * Expand evidence for each numeric record in Greek or English. Distinguish model settings, conventions, extrapolations and endpoint estimates.

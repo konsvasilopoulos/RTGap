@@ -124,6 +124,8 @@ When no fractions remain and a dose deviation was explicitly recorded in `gap.do
 The planner compares a limited set of candidate calendars. The absence of an automatic match does not establish that no feasible calendar exists. These checks cover software behaviour only. The tool is for research and education.
 
 ## Orbit parameter and source search
+[New in 1.15.0 · Compare tumour α/β estimates](alpha-beta-comparison.md). Four additional sources bring the catalogue to 81 entries. The counts below describe the original 1.13.0 release.
+
 [Parameter-level evidence and review limits in 1.14.0](parameter-evidence.md)
 
 Open **Parameters and sources** in the desktop toolbar or press Ctrl K (⌘ K on Mac). The link on the welcome page opens the same catalogue. Search in Greek or English, with or without accents. Try `prostate alpha/beta`, `προστάτης α/β`, `Dprolif 0,31`, `T_k cervix` or `CHHiP`. Filter by type or by the active site. A search result is a library entry. Check the actual case parameters separately, especially with a local protocol or manual edits.

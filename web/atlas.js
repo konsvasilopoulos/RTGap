@@ -85,7 +85,100 @@
         case 'VB13': return p(results,t('Προστάτης, χωριστή σύνθεση του χρονικού παράγοντα από δύο μελέτες.','Prostate, separate synthesis of the time effect from two studies.'),linear);
       }
     }
+    // Literature-only examples. These do not read prescription or case parameters.
+    const studies={
+      breast:[
+        ['START',3.5,[1.2,5.7],t('START-A και πιλοτική μελέτη · τοπικοπεριοχική υποτροπή','START-A and pilot · locoregional relapse')],
+        ['OWEN06',4,[1,7.8],t('Πιλοτική μελέτη · ομόπλευρη υποτροπή, δευτερεύον καταληκτικό σημείο','Pilot trial · ipsilateral relapse, secondary endpoint')],
+        ['FF20',3.7,[0.4,6.9],t('FAST-Forward · ομόπλευρη υποτροπή, προσαρμοσμένη εκτίμηση 5ετίας','FAST-Forward · ipsilateral relapse, adjusted 5-year analysis')]
+      ],
+      prostate:[
+        ['VB20',1.6,[1.3,2],t('Βιοχημικός έλεγχος · 14 τυχαιοποιημένες μελέτες, I² 70%','Biochemical control · 14 randomised trials, I² 70%')],
+        ['MIR12',1.4,[0.9,2.2],t('Βιοχημικός έλεγχος 5ετίας · 5.969 ασθενείς, 7 σειρές','Five-year biochemical control · 5,969 patients, 7 series')],
+        ['CHHIP16',1.8,null,t('CHHiP · βιοχημική ή κλινική αποτυχία, χωρίς διόρθωση χρόνου','CHHiP · biochemical or clinical failure, no time correction')]
+      ]
+    };
+    const schedules={breast:[[40,15],[26,5],[27,5],[50,25]],prostate:[[60,20],[57,19],[74,37]]};
+    function comparison(initial){
+      let id=initial;
+      const panel=add(dlg,'div',null,'ab-study');
+      const previous=document.activeElement;
+      const hide=[form,bar,msg,list,footer];
+      hide.forEach(node=>node.style.display='none');
+      toggle.textContent=t('← Βιβλιοθήκη','← Library');
+      toggle.onclick=()=>{
+        panel.remove();
+        hide.forEach(node=>node.style.removeProperty('display'));
+        resetToggle();
+        (previous?.isConnected&&dlg.contains(previous)?previous:toggle).focus();
+      };
+      const controls=add(panel,'div',null,'ab-controls');
+      const selectors=['breast','prostate'].map(key=>{
+        const b=add(controls,'button',key==='breast'?t('Μαστός','Breast'):t('Προστάτης','Prostate'));
+        b.onclick=()=>{if(id!==key){id=key;choose();}};
+        return b;
+      });
+      const label=add(controls,'label',t('Παράδειγμα','Example'));
+      const schedule=add(label,'select');
+      schedule.id='ab-schedule';
+      const body=add(panel,'div',null,'ab-body');
+      const dec=n=>f(n.toFixed(2));
+      function render(){
+        const [total,n]=schedules[id][schedule.selectedIndex];
+        const d=total/n;
+        const rows=studies[id];
+        const dose=ab=>window.RT.eqd2(n,d,ab);
+        const base=dose(rows[0][1]);
+        body.replaceChildren();
+        add(body,'h3',t('Πόσο αλλάζει η EQD2 του όγκου;','How much does tumour EQD2 change?'));
+        const table=add(body,'table');
+        const head=add(add(table,'thead'),'tr');
+        for(const str of [t('Μελέτη και έκβαση','Study and outcome'),'α/β (Gy)','EQD2 (Gy)','Δ (Gy)'])add(head,'th',str).scope='col';
+        const tb=add(table,'tbody');
+        for(const [key,ab,bounds,context] of rows){
+          const ref=refs.get(key), tr=add(tb,'tr'), cell=add(tr,'th');
+          cell.scope='row';
+          const a=add(cell,'a',ref.short+' ↗');
+          a.href=ref.url;a.target='_blank';a.rel='noopener noreferrer';
+          add(cell,'small',context);
+          const val=add(tr,'td',f(ab));
+          add(val,'small',bounds?bounds.map(f).join('–'):t('CI μη καταχωρισμένο','CI not entered'));
+          const eq=dose(ab), diff=eq-base;
+          add(tr,'td',dec(eq),'ab-eqd');
+          add(tr,'td',key===rows[0][0]?t('Βάση','Base'):(diff>0?'+':'')+dec(diff),'ab-delta');
+        }
+        const vals=rows.map(r=>dose(r[1]));
+        const spread=Math.max(...vals)-Math.min(...vals);
+        const summary=add(body,'div',null,'ab-result');
+        summary.setAttribute('role','status');
+        add(summary,'strong',dec(spread)+' Gy');
+        add(summary,'span',d===2?t('Στα 2 Gy ανά κλάσμα η EQD2 ισούται με τη συνολική δόση για κάθε α/β.','At 2 Gy per fraction EQD2 equals total dose for every α/β.'):
+          t('Διαφορά μέγιστης και ελάχιστης EQD2 για το ίδιο σχήμα.','Difference between highest and lowest EQD2 for the same schedule.'));
+        add(body,'p',id==='breast'?t('Η πιλοτική μελέτη του Owen συμμετέχει και στη συνδυασμένη ανάλυση START. Οι ορισμοί υποτροπής διαφέρουν.','The Owen pilot contributes to the pooled START analysis. Relapse definitions differ.'):
+          t('Οι αναλύσεις μπορεί να μοιράζονται δεδομένα. Η CHHiP περιλαμβάνει και κλινική αποτυχία.','Analyses may share data. CHHiP includes clinical failure.'));
+        add(body,'p',t('Το Δ συγκρίνει κάθε γραμμή με την προεπιλογή βιβλιοθήκης. Τα διαστήματα 95% αφορούν το α/β.','Δ compares each row with the library default. The 95% confidence intervals refer to α/β.'));
+        const info=add(body,'details');
+        add(info,'summary',t('Τύπος και όρια','Formula and limitations'));
+        add(info,'p','EQD2 = D × (D/n + α/β) / (2 + α/β). '+t('D σε Gy, n ίσα κλάσματα. Πλήρης επιδιόρθωση, χωρίς διόρθωση χρόνου. Στρογγυλοποίηση μετά την αφαίρεση. Το εύρος μεταξύ μελετών δεν είναι διάστημα εμπιστοσύνης.','D in Gy, n equal fractions. Full repair, no time correction. Differences rounded after subtraction. Between-study spread is not a confidence interval.'));
+        panel.scrollTop=0;
+      }
+      function choose(){
+        selectors.forEach((b,i)=>b.setAttribute('aria-pressed',String((i===0)===(id==='breast'))));
+        schedule.replaceChildren();
+        for(const [D,n] of schedules[id])add(schedule,'option',D+' Gy / '+n+' fx');
+        schedule.selectedIndex=0;
+        render();
+      }
+      schedule.onchange=render;
+      choose();
+      selectors[id==='breast'?0:1].focus();
+      add(panel,'p',t('Εκπαιδευτικό παράδειγμα LQ · Ανεξάρτητο από το περιστατικό και από την επιλογή θεραπείας.','Educational LQ example · Independent of your case and treatment selection.'),'ab-note');
+    }
     function record(kind,name,values,note,ids,keys,rel,evidence=[]){
+      if(kind===1&&studies[rel[0]]){
+        // Comparison sources are not evidence for the profile default.
+        keys+=' '+studies[rel[0]].map(([key,ab])=>refs.get(key).text+' '+ab).join(' ');
+      }
       const proofs=evidence.filter(Boolean);
       keys+=' '+proofs.map(e=>[e.type,e.where,e.context,e.limit].join(' ')).join(' ');
 
@@ -127,6 +220,12 @@
     dlg.replaceChildren();
     const top=add(dlg,'div',null,'atlas-top');
     add(top,'h2',t('Παράμετροι και πηγές','Parameters and sources')).id='atlas-title';
+    const toggle=add(top,'button',null,'ab-toggle');
+    function resetToggle(){
+      toggle.textContent=t('Σύγκριση α/β','Compare α/β');
+      toggle.onclick=()=>comparison(site==='prostate'?'prostate':'breast');
+    }
+    resetToggle();
     const close=add(top,'button','×');
     close.setAttribute('aria-label',t('Κλείσιμο','Close'));
     close.onclick=()=>dlg.close();
@@ -165,6 +264,7 @@
         ? r.text.match(/\d+(?:\.\d+)?/g)?.some(n=>Number(n)===Number(w))
         : w==='k'? r.text.split(' ').includes('k') : r.text.includes(w);
       const scopedSources=new Set(records.filter(r=>r.rel.includes(site)).flatMap(r=>r.links));
+      for(const row of studies[site]||[])scopedSources.add(refs.get(row[0]));
       const hits=records.filter(r=>(!scoped||(r.kind===4?scopedSources.has(r.links[0]):r.rel.includes(site))) &&
         (!q.value.trim()||words.length>0&&words.every(w=>matches(r,w))));
       tabs.forEach((b,i)=>{
@@ -186,6 +286,11 @@
           for(const v of r.values)add(values,'b',v);
         }
         add(row,'p',r.note);
+        if(r.kind===1&&studies[r.rel[0]]){
+          const compare=add(row,'button',t('Σύγκριση 3 εκτιμήσεων α/β','Compare 3 α/β estimates'),'ab-entry');
+          add(row,'p',studies[r.rel[0]].map(([key,ab])=>refs.get(key).short+' ('+f(ab)+' Gy)').join(' · '));
+          compare.onclick=()=>comparison(r.rel[0]);
+        }
         if(r.kind!==4){
           const box=add(row,'details',null,'atlas-proof');
           const labels=[...new Set(r.proofs.map(e=>e.type))];
@@ -207,16 +312,18 @@
         for(const ref of r.links)cite(row,ref,r.kind===4);
       }
     }
-    add(dlg,'div',t('Τιμές της βιβλιοθήκης RTGap. Οι πηγές προφίλ αφορούν το σύνολο της εγγραφής. Η αναζήτηση δεν αλλάζει το περιστατικό.',
+    const footer=add(dlg,'div',t('Τιμές της βιβλιοθήκης RTGap. Οι πηγές προφίλ αφορούν το σύνολο της εγγραφής. Η αναζήτηση δεν αλλάζει το περιστατικό.',
       'RTGap library values. Profile references cover the entry as a whole. Searching leaves your case unchanged.'),'atlas-foot');
     q.oninput=draw;
     draw();
     dlg.showModal();q.focus();
   }
   open.onclick=show;
-  if(location.hash==='#parameters'){
+  if(['#parameters','#compare'].includes(location.hash)){
+    const compare=location.hash==='#compare';
     try{history.replaceState(null,'',location.pathname+location.search);}catch{}
     show();
+    if(compare)dlg.querySelector(".ab-toggle").click();
   }
   document.addEventListener('keydown',e=>{
     if((e.ctrlKey||e.metaKey)&&e.code==='KeyK'&&!e.altKey&&!document.querySelector('dialog[open],#tour,.modal:not([hidden])')){

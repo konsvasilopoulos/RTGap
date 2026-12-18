@@ -614,6 +614,8 @@
     {id:'FF20',short:'Brunt et al. 2020',text:'Brunt AM et al. FAST-Forward. Lancet. 2020;395:1613–1626. Results. Adjusted ipsilateral breast tumour relapse estimate.',url:'https://pmc.ncbi.nlm.nih.gov/articles/PMC7262592/',use:{en:'Breast α/β comparison',el:'Σύγκριση α/β μαστού'}},
     {id:'MIR12',short:'Miralbell et al. 2012',text:'Miralbell R et al. Int J Radiat Oncol Biol Phys. 2012;82:e17–24. Results. Pooled prostate data from seven institutional series.',url:'https://pubmed.ncbi.nlm.nih.gov/21324610/',use:{en:'Prostate α/β comparison',el:'Σύγκριση α/β προστάτη'}},
     {id:'CHHIP16',short:'Dearnaley et al. 2016',text:'Dearnaley D et al. CHHiP. Lancet Oncol. 2016;17:1047–1060. Discussion. Prostate fractionation sensitivity.',url:'https://pmc.ncbi.nlm.nih.gov/articles/PMC4961874/',use:{en:'Prostate α/β comparison',el:'Σύγκριση α/β προστάτη'}},
+    {id:'HYPORT',short:'Moon et al. · HYPORT',text:'Moon DH et al. HYPORT, phase 1 postoperative head and neck hypofractionation. Methods, RT. PMID 37380084.',url:'https://pmc.ncbi.nlm.nih.gov/articles/PMC12228546/',use:{en:'Derived K and assumed onset, tumour only',el:'Υπολογισμένο K και παραδοχή έναρξης για τον όγκο'}},
+    {id:'GLOTTIS',short:'Kouloulias et al.',text:'Kouloulias VE et al. T1–T2 glottic carcinoma, accelerated hypofractionated 3D-CRT. Linear-quadratic modeling and normalized total dose. PMC3691085.',url:'https://pmc.ncbi.nlm.nih.gov/articles/PMC3691085/',use:{en:'Derived K and assumed onset, tumour only',el:'Υπολογισμένο K και παραδοχή έναρξης για τον όγκο'}},
   ];
   // ------------------------------------------------------------------ field help (?) and input checks
   // Keyed by bind path with indices replaced by * (oars.*.ab). [title, text, refs]

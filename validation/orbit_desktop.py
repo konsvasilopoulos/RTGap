@@ -26,7 +26,7 @@ def check(browser, lang, width, height, theme, reduced):
         assert page.evaluate("document.getAnimations().length") == 0
     page.click(".explore a")
     page.wait_for_selector("#atlas[open]")
-    assert page.locator(".atlas-list article").count() == 81
+    assert page.locator(".atlas-list article").count() == 88
     assert page.evaluate("document.activeElement.id") == "atlas-query"
     page.keyboard.press("Escape")
     page.select_option("#ex", "desk_gap")
@@ -45,7 +45,7 @@ def check(browser, lang, width, height, theme, reduced):
     page.wait_for_selector("#atlas[open]")
     assert page.evaluate("document.querySelector('#atlas').scrollWidth <= document.querySelector('#atlas').clientWidth+1")
     assert page.evaluate("document.querySelector('#atlas').scrollHeight <= document.querySelector('#atlas').clientHeight+1")
-    assert page.locator(".atlas-list article").count() == 81
+    assert page.locator(".atlas-list article").count() == 88
     # Review changes to identities, scopes, numerical inputs and source mappings
     # alongside the prose, even when counts and link structure are unchanged.
     evidence = page.evaluate("""() => ({
@@ -56,9 +56,9 @@ def check(browser, lang, width, height, theme, reduced):
     lock = Path(__file__).with_name("orbit_evidence.json")
     assert evidence == json.loads(lock.read_text(encoding="utf-8"))
     proofs = page.locator(".atlas-proof")
-    assert proofs.count() == 50
-    assert proofs.locator("section").count() == 68
-    assert proofs.locator("section a").count() == 68
+    assert proofs.count() == 55
+    assert proofs.locator("section").count() == 73
+    assert proofs.locator("section a").count() == 73
     assert proofs.evaluate_all("""ps=>ps.every(p=>p.querySelector("section") &&
       !/undefined|NaN/.test(p.textContent) && [...p.querySelectorAll("a")].every(a=>
       a.href.startsWith("https://") && a.rel.includes("noreferrer") &&
@@ -69,11 +69,48 @@ def check(browser, lang, width, height, theme, reduced):
     assert proofs.filter(has_text="T½").count() == 4
     assert "undefined" not in page.inner_text(".atlas-list")
     page.click(".atlas-tabs button:last-child")
-    assert page.locator(".atlas-list article").count() == 31
-    assert page.locator(".atlas-list article a").count() == 31
-    assert page.locator(".atlas-list a").evaluate_all("aa=>aa.every(a=>a.href.startsWith('https://') && a.rel.includes('noreferrer'))")
+    assert page.locator(".atlas-list article").count() == 33
+    assert page.locator(".atlas-list article a").count() == 33
+    assert page.locator(".atlas-list article a").evaluate_all("aa=>aa.every(a=>a.href.startsWith('https://') && a.rel.includes('noreferrer'))")
     page.click(".atlas-tabs button:first-child")
     query = page.locator("#atlas-query")
+    page.click(".time-toggle")
+    controls = page.locator(".time-controls select")
+    rows = page.locator(".time-body tbody tr")
+    assert rows.count() == 3
+    for i, url in enumerate(["rcr.ac.uk", "PMC12228546", "PMC3691085"]):
+        assert url in rows.nth(i).locator("a").get_attribute("href")
+    assert page.locator(".ab-study").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    for start in [18,21,25,28,35,46]:
+        controls.first.select_option(str(start))
+        for extension in [0,1,3,5,7,10]:
+            controls.last.select_option(str(extension))
+            cells = rows.evaluate_all("rs=>rs.map(r=>Array.from(r.cells,c=>c.innerText))")
+            for row, (tk, k) in zip(cells, [(28,.9),(21,.6601401719618527),(21,.396)]):
+                # Enumerate elapsed calendar days rather than using the UI formula.
+                days = sum(d>tk for d in range(start+1,start+extension+1))
+                assert int(row[2]) == tk and int(row[3]) == days
+                assert abs(float(row[1].replace(",","."))-k) < .000051
+                assert abs(float(row[4].replace(",","."))-k*days) <= .005001
+    page.click(".ab-toggle")
+    for term, estimate, interval in [("sphincter", "3.1", "1.4–9.1"),
+                                     ("dysuria","2","1.2–3.2"),
+                                     ("haematuria G2","0.6","0.1–1.7")]:
+        query.fill(term)
+        found = page.locator(".atlas-list article").filter(has=page.locator(".atlas-values"))
+        assert found.count() == 1
+        values = found.locator(".atlas-values").inner_text().replace(",",".")
+        assert "α/β "+estimate+" Gy" in values and interval in values
+    query.fill("synthetic-query-xyz")
+    links = page.locator(".atlas-discover a")
+    assert links.count() == 4
+    assert links.evaluate_all("""aa=>aa.every(a=>a.href.startsWith("https://pubmed.ncbi.nlm.nih.gov/?term=")
+        && a.rel.includes("noreferrer") && !a.href.includes("synthetic-query"))""")
+    query.fill("HYPORT")
+    page.click(".time-entry")
+    page.click(".ab-toggle")
+    assert query.input_value()=="HYPORT"
+    query.fill("")
     # Independent equation, with the three published FAST-Forward EQD2 checks.
     def check_comparison(site_index, ratios, examples, sources):
         page.locator(".ab-controls button").nth(site_index).click()

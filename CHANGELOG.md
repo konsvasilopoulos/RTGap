@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.16.0 · Orbit — 2026-12-18
+
+* [Compare three time models](docs/time-comparison.md) over 36 fixed duration pairs. Two derived K values and three late toxicity endpoints are reference-only.
+* Added four transparent PubMed searches, separate from the case. No change to clinical defaults or the planner.
+
 ## 1.15.0 · Orbit — 2026-12-17
 
 * Compare six published tumour α/β estimates across seven fixed examples. Four new citations bring the bibliography to 31 sources. [Methods and limitations](docs/alpha-beta-comparison.md).

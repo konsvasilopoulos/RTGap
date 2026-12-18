@@ -1,12 +1,12 @@
-cff-version: 1.8.0
+cff-version: 1.2.0
 message: "If you use RTGap, please cite it as below."
 title: "RTGap: compensation of unscheduled radiotherapy interruptions"
 type: software
 authors:
   - family-names: Vasilopoulos
     given-names: Konstantinos
-version: 1.15.0
-date-released: 2026-12-17
+version: 1.16.0
+date-released: 2026-12-18
 license: AGPL-3.0-or-later
 repository-code: "https://github.com/konsvasilopoulos/RTGap"
 url: "https://konsvasilopoulos.github.io/RTGap/"

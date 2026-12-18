@@ -124,6 +124,8 @@ When no fractions remain and a dose deviation was explicitly recorded in `gap.do
 The planner compares a limited set of candidate calendars. The absence of an automatic match does not establish that no feasible calendar exists. These checks cover software behaviour only. The tool is for research and education.
 
 ## Orbit parameter and source search
+[1.16.0 · Time comparison and late toxicity](time-comparison.md) adds two head and neck model records, three CHHiP outcomes and two sources. The catalogue contains 88 entries.
+
 [New in 1.15.0 · Compare tumour α/β estimates](alpha-beta-comparison.md). Four additional sources bring the catalogue to 81 entries. The counts below describe the original 1.13.0 release.
 
 [Parameter-level evidence and review limits in 1.14.0](parameter-evidence.md)

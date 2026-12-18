@@ -110,3 +110,13 @@
 .ab-result span{flex:1}
 .ab-study p{color:var(--muted);font-size:14px;margin:8px 0}
 .ab-study .ab-note{border-top:1px solid var(--line);padding-top:8px}
+#atlas .atlas-top .time-toggle,#atlas .time-entry{font:600 14px var(--f-body);padding:8px 12px;color:var(--ocean);background:var(--surf);border-color:var(--ocean)}
+.time-controls{display:flex;align-items:center;gap:22px;border-radius:10px;padding:12px;background:var(--panel-2);margin:14px 0}
+.time-controls label{font-size:14px;display:flex;align-items:center;gap:8px}
+.time-controls select{width:auto;padding:7px 12px;font:600 16px var(--f-body);color:var(--ink);border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.time-controls strong{margin-left:auto;color:var(--ocean)}
+.time-body table th:first-child{width:37%}
+.time-body td:last-child{font-weight:700;color:var(--ocean)}
+.time-body .time-note{background:var(--surf);border-left:3px solid var(--ocean);padding:10px 12px;color:var(--ink);margin:12px 0}
+.atlas-list .atlas-discover{background:var(--panel-2);border-radius:8px;padding:10px 14px}
+.atlas-discover a{display:block;margin-top:12px}

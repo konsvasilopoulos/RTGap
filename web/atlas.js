@@ -99,8 +99,70 @@
       ]
     };
     const schedules={breast:[[40,15],[26,5],[27,5],[50,25]],prostate:[[60,20],[57,19],[74,37]]};
-    function comparison(initial){
-      let id=initial;
+    // Keep published model assumptions together. Rates below are BED, never EQD2.
+    const timeModels=[
+      {ref:'RCR19',tk:28,k:0.9,scope:t('Κεφαλή–τράχηλος · τιμές εργασίας','Head and neck · working values'),where:'RCR 2019 · PDF p. 18'},
+      {ref:'HYPORT',tk:21,k:Math.LN2/(0.35*3),scope:t('HYPORT · μετεγχειρητική ακτινοθεραπεία κεφαλής–τραχήλου','HYPORT · postoperative head and neck RT'),where:'Methods · RT',formula:'ln(2) / (0.35 × 3)'},
+      {ref:'GLOTTIS',tk:21,k:0.693/(0.35*5),scope:t('Γλωττίδα T1–T2 · υποκλασματοποίηση','T1–T2 glottis · hypofractionation'),where:'LQ modeling and NTD',formula:'0.693 / (0.35 × 5)'}
+    ];
+    const fmt=(n,d=2)=>f(n.toFixed(d));
+    const rate=m=>f(Number(m.k.toFixed(4)));
+    function timeComparison(){
+      const panel=openStudy();
+      const intro=add(panel,'div',null,'ab-body');
+      add(intro,'h3',t('Πόσο επηρεάζει την BED η παράταση;','How does prolongation affect BED?'));
+      add(intro,'p',t('Κεφαλή–τράχηλος · Ίδια φυσική δόση και κλασματοποίηση. Μετράμε ημέρες από το πρώτο κλάσμα (ημέρα 0).','Head and neck · Fixed physical dose and fractionation. Count elapsed days from the first fraction (day 0).'));
+      const controls=add(panel,'div',null,'time-controls');
+      function select(label,values,selected){
+        const field=add(controls,'label',label);
+        const box=add(field,'select');
+        for(const v of values)add(box,'option',String(v)).value=String(v);
+        box.value=String(selected);
+        box.onchange=render;
+        return box;
+      }
+      const duration=select(t('Αρχική διάρκεια (ημ.)','Initial duration (d)'),[18,21,25,28,35,46],25);
+      const delay=select(t('Παράταση (ημ.)','Extension (d)'),[0,1,3,5,7,10],5);
+      const end=add(controls,'strong');
+      const body=add(panel,'div',null,'ab-body time-body');
+      const table=add(body,'table');
+      const head=add(add(table,'thead'),'tr');
+      for(const h of [t('Πηγή και πλαίσιο','Source and setting'),'K¹','Tₖ ('+day+')',t('Ημέρες²','Days²'),t('Απώλεια BED₁₀ (Gy)','BED₁₀ loss (Gy)')])add(head,'th',h).scope='col';
+      const tb=add(table,'tbody');
+      const note=add(body,'p',null,'time-note');
+      note.setAttribute('role','status');
+      add(body,'p',t('¹ Gy BED/ημέρα. ² Πρόσθετες ημέρες μετά το Tₖ. Κάθε γραμμή διατηρεί τις παραδοχές της πηγής.','¹ Gy BED/day. ² Additional days beyond Tₖ. Each row keeps the source assumptions together.'));
+      add(body,'p',t('Συνθετικό παράδειγμα για α/β = 10 Gy. Η απώλεια BED δεν είναι δόση προς χορήγηση. Τα θεραπευτικά πλαίσια διαφέρουν.','Synthetic example for α/β = 10 Gy. BED loss is not a dose to deliver. Treatment settings differ.'));
+      const info=add(body,'details');
+      add(info,'summary',t('Υπολογισμός και παραδοχές','Calculation and assumptions'));
+      add(info,'p','K × [max(0, T₂ − Tₖ) − max(0, T₁ − Tₖ)]');
+      add(info,'p',t('T₁ και T₂ είναι η αρχική και η τελική διάρκεια. Αρνητικός χρόνος επαναπολλαπλασιασμού μηδενίζεται. Τα K των δύο μελετών προκύπτουν από τον τύπο τους με α = 0,35 Gy⁻¹ και χρόνο διπλασιασμού 3 ή 5 ημερών.','T₁ and T₂ are the original and extended durations. Negative repopulation times are clipped to zero. The two study rates use their model equations with α = 0.35 Gy⁻¹ and doubling times of 3 or 5 days.'));
+      for(const m of timeModels)add(info,'p',refs.get(m.ref).short+' · '+m.where+' · K = '+(m.formula||rate(m)));
+      add(info,'p',t('Χρησιμοποιούνται οι μη στρογγυλοποιημένοι συντελεστές. Δεν γίνεται μετατροπή από Dprolif σε EQD2/ημέρα.','Calculations use unrounded rates. No conversion from Dprolif in EQD2/day is used.'));
+      function render(){
+        const a=Number(duration.value), b=a+Number(delay.value);
+        end.textContent=a+' → '+b+' '+day;
+        tb.replaceChildren();
+        const results=[];
+        for(const m of timeModels){
+          const days=Math.max(0,b-m.tk)-Math.max(0,a-m.tk);
+          const tr=add(tb,'tr'),cell=add(tr,'th'),ref=refs.get(m.ref);
+          cell.scope='row';
+          const link=add(cell,'a',ref.short+' ↗');
+          link.href=ref.url;link.target='_blank';link.rel='noopener noreferrer';
+          add(cell,'small',m.scope);
+          for(const value of [rate(m),m.tk,days,fmt(m.k*days)])add(tr,'td',value);
+          results.push(days);
+        }
+        note.textContent=results.every(n=>n===0)?t('Δεν προστέθηκαν ημέρες μετά το Tₖ σε κανένα μοντέλο.','No additional days beyond Tₖ in any model.'):
+          results.every(n=>n===b-a)?t('Όλη η παράταση προσμετράται και στα τρία μοντέλα.','All three models count the full extension.'):
+          t('Η παράταση μετρά μόνο για το τμήμα της που ξεπερνά το Tₖ κάθε μοντέλου.','Only the part of the extension beyond each model’s Tₖ counts.');
+      }
+      render();
+      duration.focus();
+    }
+    function openStudy(){
+      timeToggle.hidden=true;
       const panel=add(dlg,'div',null,'ab-study');
       const previous=document.activeElement;
       const hide=[form,bar,msg,list,footer];
@@ -108,10 +170,16 @@
       toggle.textContent=t('← Βιβλιοθήκη','← Library');
       toggle.onclick=()=>{
         panel.remove();
+        timeToggle.hidden=false;
         hide.forEach(node=>node.style.removeProperty('display'));
         resetToggle();
         (previous?.isConnected&&dlg.contains(previous)?previous:toggle).focus();
       };
+      return panel;
+    }
+    function comparison(initial){
+      let id=initial;
+      const panel=openStudy();
       const controls=add(panel,'div',null,'ab-controls');
       const selectors=['breast','prostate'].map(key=>{
         const b=add(controls,'button',key==='breast'?t('Μαστός','Breast'):t('Προστάτης','Prostate'));
@@ -199,6 +267,24 @@
       if(!src.includes('RCR19')&&a.alpha_beta===10)src.push('RCR19');
       record(1,siteName(id),v,note,src,both(id),[id],[tumourProof(id,a),...(a.k_bed_per_day!=null?[pairProof(id,a)]:[])]);
     }
+    // Endpoint-specific estimates for literature review only. Never feed the OAR picker.
+    for(const [ref,en,gr,ab,bounds] of [
+      ['CHHIPGI','Rectum · sphincter control G1+','Ορθό · έλεγχος σφιγκτήρα G1+',3.1,[1.4,9.1]],
+      ['CHHIPGU','Urinary tract · dysuria G1+','Ουροποιητικό · δυσουρία G1+',2,[1.2,3.2]],
+      ['CHHIPGU','Urinary tract · haematuria G2+','Ουροποιητικό · αιματουρία G2+',0.6,[0.1,1.7]]
+    ]){
+      const ctx=t('Προστάτης · όψιμη τοξικότητα CHHiP','Prostate · late CHHiP toxicity');
+      record(2,t(gr,en),['α/β '+f(ab)+' Gy'+ci(bounds)],ctx+' · '+t('Μόνο για αναφορά','Reference only'),[ref],
+        [gr,en,'OAR',both('prostate')].join(' '),['prostate'],
+        [proof('α/β',ref,fit,results,ctx+(ref==='CHHIPGI'?t(' χωρίς τροποποίηση δόσης.',' without dose modification.'):' · LKB-EQD2.'),
+        t('Ισχύει για τη συγκεκριμένη έκβαση και βαθμό. Δεν αποτελεί γενική τιμή οργάνου.','Specific to this endpoint and grade. Not an organ-wide value.'))]);
+    }
+    for(const m of timeModels.slice(1)){
+      record(3,m.scope,['K '+rate(m)+' Gy BED/'+day,'Tₖ '+m.tk+' '+day],t('Παραδοχές μοντέλου · μόνο για αναφορά','Model assumptions · reference only'),[m.ref],
+        both('hn_scc')+' '+refs.get(m.ref).text+' '+(m.ref==='GLOTTIS'?'γλωττίδα glottis':'μετεγχειρητική postoperative'),['hn_scc'],
+        [proof('K + Tₖ',m.ref,t('Υπολογισμένο K','Derived K'),m.where,m.scope+' · K = '+m.formula,
+        t('Το K υπολογίζεται από τις παραδοχές της εργασίας. Δεν αποτελεί προσαρμογή σε δεδομένα διακοπών.','K derives from model inputs, without fitting interruption data.'))]);
+    }
     for(const a of window.__rtgap.oarReferences){
       const values=['α/β '+f(a.ab)+' Gy'+(a.ci?' (95% CI '+a.ci+')':'')];
       if(a.repair)values.push('T½ '+f(a.repair)+' h');
@@ -226,6 +312,8 @@
       toggle.onclick=()=>comparison(site==='prostate'?'prostate':'breast');
     }
     resetToggle();
+    const timeToggle=add(top,'button',t('Χρόνος · K και Tₖ','Time · K and Tₖ'),'time-toggle');
+    timeToggle.onclick=timeComparison;
     const close=add(top,'button','×');
     close.setAttribute('aria-label',t('Κλείσιμο','Close'));
     close.onclick=()=>dlg.close();
@@ -258,6 +346,23 @@
         link.href=r.url;link.target='_blank';link.rel='noopener noreferrer';
       }
     }
+    // Fixed terms only. Never send text typed by the user or case properties.
+    function discovery(parent){
+      const section=add(parent,'details',null,'atlas-discover');
+      add(section,'summary',t('Αναζήτηση επιπλέον μελετών στο PubMed','Find additional studies on PubMed'));
+      add(section,'p',t('Ανοίγει εξωτερική αναζήτηση με τους παρακάτω όρους. Ελέγξτε πληθυσμό, έκβαση και μονάδες πριν χρησιμοποιήσετε μια τιμή.','Opens an external search with the terms below. Check population, endpoint and units before using an estimate.'));
+      for(const [name,query] of [
+        [t('Κεφαλή–τράχηλος · χρόνος','Head and neck · time'), '("head and neck" OR glottic) AND radiotherapy AND (repopulation OR "overall treatment time") AND (BED OR "biologically effective dose")'],
+        [t('Όψιμη τοξικότητα · α/β','Late toxicity · α/β'), '(rectal OR genitourinary) AND radiotherapy AND ("alpha/beta" OR "fraction size sensitivity") AND "late toxicity"'],
+        [t('Μαστός · α/β','Breast · α/β'), 'breast AND radiotherapy AND ("alpha/beta" OR "fractionation sensitivity") AND (relapse OR recurrence)'],
+        [t('Προστάτης · α/β','Prostate · α/β'), 'prostate AND radiotherapy AND ("alpha/beta" OR "fractionation sensitivity") AND biochemical']
+      ]){
+        const link=add(section,'a',name+' ↗');
+        link.href='https://pubmed.ncbi.nlm.nih.gov/?term='+encodeURIComponent(query);
+        link.target='_blank';link.rel='noopener noreferrer';
+        add(section,'p',query);
+      }
+    }
     function draw(){
       const words=norm(q.value).split(' ').filter(Boolean);
       const matches=(r,w)=>/^\d+(\.\d+)?$/.test(w)
@@ -275,6 +380,7 @@
       const visible=hits.filter(r=>!active||r.kind===active);
       msg.textContent=(scoped?siteName(site)+' · ':'')+visible.length+t(' αποτελέσματα',' results');
       list.replaceChildren();list.scrollTop=0;
+      if(active===4||!visible.length)discovery(list);
       if(!visible.length)add(list,'p',t('Δεν βρέθηκε καταχώριση. Δοκιμάστε πιο σύντομο όρο ή αφαιρέστε το φίλτρο.','No entry found. Try a shorter term or clear the filter.'));
       for(const r of visible){
         const row=add(list,'article');
@@ -291,6 +397,10 @@
           add(row,'p',studies[r.rel[0]].map(([key,ab])=>refs.get(key).short+' ('+f(ab)+' Gy)').join(' · '));
           compare.onclick=()=>comparison(r.rel[0]);
         }
+        if((r.kind===1&&r.rel[0]==='hn_scc')||(r.kind===3&&r.values[0].startsWith('K '))){
+          const b=add(row,'button',t('Σύγκριση K και Tₖ','Compare K and Tₖ'),'time-entry');
+          b.onclick=timeComparison;
+        }
         if(r.kind!==4){
           const box=add(row,'details',null,'atlas-proof');
           const labels=[...new Set(r.proofs.map(e=>e.type))];
@@ -305,8 +415,8 @@
               link.href=ref.url;link.target='_blank';link.rel='noopener noreferrer';
             }else add(item,'p',pending);
           }
-          if(r.kind===3&&r.values.length>1)add(box,'p',t('Το RTGap αναπαριστά την ημερήσια δόση σε EQD2. Ελέγξτε την αρχική κλασματοποίηση πριν από σύγκριση με K σε BED.','RTGap represents daily dose in EQD2. Check original fractionation before comparing with K in BED.'));
-          add(box,'small',t('17 Δεκ 2026 · Εκκρεμεί ανεξάρτητος έλεγχος','17 Dec 2026 · Independent review pending'));
+          if(r.kind===3&&r.values[0].startsWith('Dprolif '))add(box,'p',t('Το RTGap αναπαριστά την ημερήσια δόση σε EQD2. Ελέγξτε την αρχική κλασματοποίηση πριν από σύγκριση με K σε BED.','RTGap represents daily dose in EQD2. Check original fractionation before comparing with K in BED.'));
+          add(box,'small',t('18 Δεκ 2026 · Εκκρεμεί ανεξάρτητος έλεγχος','18 Dec 2026 · Independent review pending'));
         }
         if(!r.links.length)add(row,'small',t('Χωρίς συνδεδεμένη πηγή','No linked source'));
         for(const ref of r.links)cite(row,ref,r.kind===4);
@@ -319,10 +429,11 @@
     dlg.showModal();q.focus();
   }
   open.onclick=show;
-  if(['#parameters','#compare'].includes(location.hash)){
-    const compare=location.hash==='#compare';
+  if(['#parameters','#compare','#time'].includes(location.hash)){
+    const compare=location.hash==='#compare',time=location.hash==='#time';
     try{history.replaceState(null,'',location.pathname+location.search);}catch{}
     show();
+    if(time)dlg.querySelector('.time-toggle').click();
     if(compare)dlg.querySelector(".ab-toggle").click();
   }
   document.addEventListener('keydown',e=>{

@@ -107,11 +107,46 @@
     ];
     const fmt=(n,d=2)=>f(n.toFixed(d));
     const rate=m=>f(Number(m.k.toFixed(4)));
+    // Same inputs as the comparison table, sampled at every integer extension.
+    function drawLoss(holder,start,extension,change){
+      const ns='http://www.w3.org/2000/svg';
+      const svg=document.createElementNS(ns,'svg');
+      svg.setAttribute('viewBox','0 0 750 177');
+      svg.setAttribute('aria-hidden','true');
+      function paint(tag,attrs,label){
+        const node=document.createElementNS(ns,tag);
+        for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);
+        if(label!=null)node.textContent=label;
+        svg.append(node);
+      }
+      const x=n=>42+n*68,y=v=>138-13*v;
+      for(const level of [0,3,6,9]){
+        paint('line',{x1:42,x2:722,y1:y(level),y2:y(level),stroke:'var(--line)'});
+        paint('text',{x:25,y:y(level)+4,'text-anchor':'end'},level);
+      }
+      for(let d=0;d<=10;d++)paint('text',{x:x(d),y:158,'text-anchor':'middle',class:d===extension?'picked':''},d);
+      paint('line',{x1:x(extension),x2:x(extension),y1:9,y2:142,stroke:'currentColor',opacity:.55});
+      timeModels.forEach((m,i)=>{
+        const value=d=>m.k*Math.max(0,d-Math.max(0,m.tk-start));
+        const points=Array.from({length:11},(_,d)=>x(d)+','+y(value(d))).join(' ');
+        paint('polyline',{points,fill:'none',class:'series s'+i,'stroke-width':3,'stroke-dasharray':['none','9 4','3 4'][i]});
+        paint('circle',{cx:x(extension),cy:y(value(extension)),r:8-i*2.7,class:'series s'+i,fill:'var(--panel)','stroke-width':2.2});
+      });
+      const pick=e=>Math.min(10,Math.max(0,Math.round(((e.clientX-svg.getBoundingClientRect().left)*750/svg.getBoundingClientRect().width-42)/68)));
+      svg.onclick=e=>change(pick(e));
+      const title=document.createElementNS(ns,'title');
+      svg.append(title);
+      svg.onpointermove=e=>{
+        const d=pick(e);
+        title.textContent='+'+d+' '+day+' · '+timeModels.map(m=>refs.get(m.ref).short+' '+fmt(m.k*Math.max(0,d-Math.max(0,m.tk-start)))).join(' / ')+' Gy BED';
+      };
+      holder.replaceChildren(svg);
+    }
     function timeComparison(){
       const panel=openStudy();
       const intro=add(panel,'div',null,'ab-body');
       add(intro,'h3',t('Πόσο επηρεάζει την BED η παράταση;','How does prolongation affect BED?'));
-      add(intro,'p',t('Κεφαλή–τράχηλος · Ίδια φυσική δόση και κλασματοποίηση. Μετράμε ημέρες από το πρώτο κλάσμα (ημέρα 0).','Head and neck · Fixed physical dose and fractionation. Count elapsed days from the first fraction (day 0).'));
+      add(intro,'p',t('Κεφαλή–τράχηλος · Πρώτο κλάσμα την ημέρα 0. Η απώλεια BED δεν είναι δόση προς χορήγηση.','Head and neck · Day 0 is the first fraction. BED loss is not a dose to deliver.'));
       const controls=add(panel,'div',null,'time-controls');
       function select(label,values,selected){
         const field=add(controls,'label',label);
@@ -122,9 +157,13 @@
         return box;
       }
       const duration=select(t('Αρχική διάρκεια (ημ.)','Initial duration (d)'),[18,21,25,28,35,46],25);
-      const delay=select(t('Παράταση (ημ.)','Extension (d)'),[0,1,3,5,7,10],5);
+      const delay=select(t('Παράταση (ημ.)','Extension (d)'),Array.from({length:11},(_,i)=>i),5);
       const end=add(controls,'strong');
       const body=add(panel,'div',null,'ab-body time-body');
+      const caption=add(body,'div',null,'loss-caption');
+      add(caption,'strong',t('Πρόσθετη απώλεια BED₁₀ (Gy)','Additional BED₁₀ loss (Gy)'));
+      add(caption,'span',t('Παράταση σε ημέρες →','Extension in days →'));
+      const graph=add(body,'div',null,'loss-plot');
       const table=add(body,'table');
       const head=add(add(table,'thead'),'tr');
       for(const h of [t('Πηγή και πλαίσιο','Source and setting'),'K¹','Tₖ ('+day+')',t('Ημέρες²','Days²'),t('Απώλεια BED₁₀ (Gy)','BED₁₀ loss (Gy)')])add(head,'th',h).scope='col';
@@ -132,7 +171,7 @@
       const note=add(body,'p',null,'time-note');
       note.setAttribute('role','status');
       add(body,'p',t('¹ Gy BED/ημέρα. ² Πρόσθετες ημέρες μετά το Tₖ. Κάθε γραμμή διατηρεί τις παραδοχές της πηγής.','¹ Gy BED/day. ² Additional days beyond Tₖ. Each row keeps the source assumptions together.'));
-      add(body,'p',t('Συνθετικό παράδειγμα για α/β = 10 Gy. Η απώλεια BED δεν είναι δόση προς χορήγηση. Τα θεραπευτικά πλαίσια διαφέρουν.','Synthetic example for α/β = 10 Gy. BED loss is not a dose to deliver. Treatment settings differ.'));
+      add(body,'p',t('Συνθετικό παράδειγμα για α/β = 10 Gy. Σταθερή φυσική δόση και κλασματοποίηση. Τα θεραπευτικά πλαίσια διαφέρουν.','Synthetic example for α/β = 10 Gy. Fixed physical dose and fractionation. Treatment settings differ.'));
       const info=add(body,'details');
       add(info,'summary',t('Υπολογισμός και παραδοχές','Calculation and assumptions'));
       add(info,'p','K × [max(0, T₂ − Tₖ) − max(0, T₁ − Tₖ)]');
@@ -141,6 +180,7 @@
       add(info,'p',t('Χρησιμοποιούνται οι μη στρογγυλοποιημένοι συντελεστές. Δεν γίνεται μετατροπή από Dprolif σε EQD2/ημέρα.','Calculations use unrounded rates. No conversion from Dprolif in EQD2/day is used.'));
       function render(){
         const a=Number(duration.value), b=a+Number(delay.value);
+        drawLoss(graph,a,b-a,d=>{delay.value=String(d);render();});
         end.textContent=a+' → '+b+' '+day;
         tb.replaceChildren();
         const results=[];
@@ -161,8 +201,76 @@
       render();
       duration.focus();
     }
+    // Structured retrieval only. A claim keeps its own citation, not all profile links.
+    function guide(){
+      const panel=openStudy();
+      const body=add(panel,'div',null,'ab-body guide-body');
+      add(body,'h3',t('Ποια στοιχεία στηρίζουν την τιμή;','What supports this value?'));
+      const fields=add(body,'div',null,'guide-fields');
+      const select=(title,choices)=>{
+        const field=add(fields,'label',title);
+        const box=add(field,'select');
+        for(const [id,label] of choices)add(box,'option',label).value=id;
+        box.onchange=lookup;
+        return box;
+      };
+      const target=select(t('Προφίλ','Profile'),Object.keys(sites).map(id=>[id,siteName(id)]));
+      if(sites[site])target.value=site;
+      const topic=select(t('Αναζήτηση','Look up'),[
+        ['ab',t('α/β όγκου','Tumour α/β')],['time',t('K, Tₖ και Dprolif','K, Tₖ and Dprolif')],
+        ['late',t('Όψιμη τοξικότητα και OAR','Late effects and OAR')]
+      ]);
+      add(body,'p',t('Τοπική αναζήτηση στη βιβλιοθήκη. Οι τιμές δεν εφαρμόζονται στο περιστατικό. Εκκρεμεί ανεξάρτητος έλεγχος.','Local library lookup. Values are not applied to the case. Independent review pending.'));
+      const count=add(body,'div',null,'guide-status');
+      count.setAttribute('role','status');
+      const units=add(body,'p',null,'guide-units');
+      const answers=add(body,'div',null,'guide-results');
+      function lookup(){
+        answers.replaceChildren();
+        const id=target.value,mode=topic.value;
+        units.hidden=mode!=='time';
+        units.textContent=t('K σε BED/ημέρα και Dprolif σε EQD2/ημέρα έχουν διαφορετική βάση. Στο διάγραμμα μπαίνουν μόνο τα τρία ζεύγη K και Tₖ κεφαλής–τραχήλου.',
+          'K in BED/day and Dprolif in EQD2/day use different scales. Only the three head and neck K and Tₖ pairs enter the plot.');
+        const showEntry=(name,values,kind,detail,source,where)=>{
+          const ref=refs.get(source);
+          if(!ref?.url?.startsWith('https://'))return;
+          const item=add(answers,'section');
+          add(item,'small',kind);
+          add(item,'h4',name);
+          add(item,'strong',values.join(' · '));
+          add(item,'p',detail);
+          const link=add(item,'a',(where.startsWith(ref.short)?where:ref.short+' · '+where)+' ↗');
+          link.href=ref.url;link.target='_blank';link.rel='noopener noreferrer';
+        };
+        for(const r of records){
+          if(!r.rel.includes(id)||r.kind===4)continue;
+          if(mode==='late'?r.kind!==2:mode==='ab'?r.kind!==1:r.kind===2)continue;
+          for(const e of r.proofs){
+            if(r.kind===1&&(mode==='ab')!==(e.key==='α/β'))continue;
+            const values=r.kind===1?(mode==='ab'?r.values.slice(0,1):r.values.slice(1)):r.values;
+            const context=r.kind===1&&mode==='ab'&&studies[id]?tr.t(id+'_estimate')+' ':'';
+            showEntry(r.name,values,e.type,context+e.context+' '+e.limit,e.ref,e.where);
+          }
+        }
+        if(mode==='ab'&&studies[id]){
+          for(const [key,ab,bounds,context] of studies[id].slice(1))
+            showEntry(siteName(id),['α/β '+f(ab)+' Gy'+(bounds?ci(bounds):t(' · CI μη καταχωρισμένο',' · CI not entered'))],
+              t('Εναλλακτική εκτίμηση','Alternative estimate'),context,key,key==='CHHIP16'?'Discussion':key==='OWEN06'?'Findings':'Results');
+        }
+        const n=answers.childElementCount;
+        count.textContent=n===1?t('1 εγγραφή','1 record'):n?n+t(' εγγραφές · ενδέχεται να μοιράζονται δεδομένα',' records · datasets may overlap'):
+          t('Δεν υπάρχει σχετική εγγραφή γι’ αυτό το προφίλ. Δεν γίνεται εκτίμηση.','No matching record for this profile. No estimate made.');
+        if(n&&((mode==='ab'&&studies[id])||(mode==='time'&&id==='hn_scc'))){
+          const compare=add(count,'button',t('Σύγκριση παραδειγμάτων','Compare examples'));
+          compare.onclick=()=>{toggle.click();if(mode==='ab')comparison(id);else timeComparison();};
+        }
+        panel.scrollTop=0;
+      }
+      lookup();
+      target.focus();
+    }
     function openStudy(){
-      timeToggle.hidden=true;
+      timeToggle.hidden=helper.hidden=true;
       const panel=add(dlg,'div',null,'ab-study');
       const previous=document.activeElement;
       const hide=[form,bar,msg,list,footer];
@@ -170,7 +278,7 @@
       toggle.textContent=t('← Βιβλιοθήκη','← Library');
       toggle.onclick=()=>{
         panel.remove();
-        timeToggle.hidden=false;
+        timeToggle.hidden=helper.hidden=false;
         hide.forEach(node=>node.style.removeProperty('display'));
         resetToggle();
         (previous?.isConnected&&dlg.contains(previous)?previous:toggle).focus();
@@ -314,6 +422,8 @@
     resetToggle();
     const timeToggle=add(top,'button',t('Χρόνος · K και Tₖ','Time · K and Tₖ'),'time-toggle');
     timeToggle.onclick=timeComparison;
+    const helper=add(top,'button',t('Οδηγός πηγών','Source guide'),'guide-toggle');
+    helper.onclick=guide;
     const close=add(top,'button','×');
     close.setAttribute('aria-label',t('Κλείσιμο','Close'));
     close.onclick=()=>dlg.close();
@@ -429,10 +539,11 @@
     dlg.showModal();q.focus();
   }
   open.onclick=show;
-  if(['#parameters','#compare','#time'].includes(location.hash)){
-    const compare=location.hash==='#compare',time=location.hash==='#time';
+  if(['#parameters','#compare','#time','#guide'].includes(location.hash)){
+    const compare=location.hash==='#compare',time=location.hash==='#time',guided=location.hash==='#guide';
     try{history.replaceState(null,'',location.pathname+location.search);}catch{}
     show();
+    if(guided)dlg.querySelector('.guide-toggle').click();
     if(time)dlg.querySelector('.time-toggle').click();
     if(compare)dlg.querySelector(".ab-toggle").click();
   }

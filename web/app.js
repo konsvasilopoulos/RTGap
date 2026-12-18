@@ -939,11 +939,50 @@
   // Display preference is independent of case data, exports and calculation state.
   let compact = true;
   try { compact = localStorage.getItem('rtgap.resultsView') !== 'expanded'; } catch (e) { /* session only */ }
+  // Vary one tissue parameter at a time for the displayed fixed course.
+  // Never reuse the recommendation grid as if it were the user's chosen course.
+  function parameterView(m){
+    const p=m.p,o=m.sel;
+    if(!o||!m.base||!p.remaining||!o.course||!p.plannedCourse)return '';
+    const g=m.sens?.grid||RT.DEFAULT_GRID, bi=p.c.bid_interval_h;
+    const series=[];
+    const row=(title,levels,variant,unit)=>{
+      const samples=levels.map(level=>{
+        const v=variant(level);
+        return {level,delta:RT.tissueEqd2(v,o.course,bi)-RT.tissueEqd2(v,p.plannedCourse,bi)};
+      });
+      if(samples.length===3&&samples.every(v=>Number.isFinite(v.delta)))series.push({title,unit,samples});
+    };
+    const t=p.tumours[0];
+    const ab=(v,label,levels)=>row(label+' · α/β',levels,z=>({...v,ab:v.ab*z}),'×');
+    ab(t,p.rx.multilevel?t.name:choiceText('Όγκος','Tumour'),g.tumour_alpha_beta);
+    if(RT.hasTime(t)){
+      row('Dprolif',g.repopulation,z=>({...t,dprolif:t.dprolif*z}),'×');
+      row('Tₖ',g.kickoff_shift_days,z=>({...t,tk:Math.max(0,t.tk+z)}),choiceText(' ημ.',' d'));
+    }
+    p.oars.forEach((v,i)=>ab(v,(i+1)+'. '+v.name,g.late_alpha_beta));
+    if(!series.length)return '';
+    const scale=Math.max(.001,...series.flatMap(r=>r.samples.map(v=>Math.abs(v.delta))));
+    const render=({title,unit,samples})=>{
+      const lo=Math.min(...samples.map(v=>v.delta)),hi=Math.max(...samples.map(v=>v.delta));
+      const pos=x=>50+49*x/scale;
+      const cells=samples.map(({level,delta})=>{
+        const label=unit==='×'?'×'+String(level).replace('.',state.lang==='el'?',':'.'):(level>0?'+':'')+level+unit;
+        return '<td><small>'+esc(label)+'</small>'+esc(tr.sg(delta,2).replace('±','').replace('.',state.lang==='el'?',':'.'))+'</td>';
+      }).join('');
+      return '<tr><th scope="row">'+esc(title)+'</th>'+cells+'<td><div aria-hidden="true" class="range-track"><i style="left:'+pos(lo)+'%;width:'+(pos(hi)-pos(lo))+'%"></i><b style="left:'+pos(samples[1].delta)+'%"></b></div></td></tr>';
+    };
+    return '<section id="parameter-view" class="card" tabindex="-1"><h2>'+choiceText('Ευαισθησία του σχήματος','Schedule sensitivity')+'</h2><p class="pv-name">'+esc(viewLabel(m))+' · '+esc(tr.optTitle(o))+'</p>'+
+      '<p class="hint">'+choiceText('Δ EQD2 σε Gy έναντι του αρχικού πλάνου. Αλλάζει μία παράμετρος κάθε φορά και στα δύο σχήματα.','Δ EQD2 in Gy versus the original plan. One parameter changes at a time in both courses.')+'</p>'+
+      '<div class="scroll"><table><thead><tr>'+[choiceText('Παράμετρος','Parameter'),choiceText('Κάτω','Lower'),choiceText('Τρέχουσα','Current'),choiceText('Άνω','Higher'),choiceText('Εύρος γύρω από το 0','Range around 0')].map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+series.map(render).join('')+'</tbody></table></div>'+
+      '<p class="hint">'+choiceText('Η τελεία δείχνει την τρέχουσα διαφορά και η γραμμή το εύρος των τριών δοκιμών σε κοινή κλίμακα. Δεν είναι διάστημα εμπιστοσύνης.','The dot marks the current difference. The bar spans the three tests on a shared scale. This is not a confidence interval.')+'</p>'+
+      '<details><summary>'+choiceText('Παραδοχές','Assumptions')+'</summary><p>'+choiceText('Ίδιες δόσεις και ημερομηνίες σε κάθε δοκιμή. Η μεταβολή α/β κρατά σταθερό το Dprolif σε EQD2 ανά ημέρα, όχι απαραίτητα το K. Το Tₖ περιορίζεται στο μηδέν αν η μετατόπιση δώσει αρνητική τιμή. Εμφανίζεται το κύριο επίπεδο όγκου. Η χωριστή ανάλυση πλέγματος ακολουθεί το δικό της σχήμα αναφοράς.','Each test holds doses and dates fixed. Varying α/β holds Dprolif in EQD2/day fixed, so K can vary. Tₖ shifts are floored at zero. The primary tumour level is shown. The separate grid analysis uses its own reference schedule.')+'</p></details></section>';
+  }
   function scheduleImpact(m) {
     const p = m.p, L = tr.t;
     const shortcut = !printing && m.base && m.sel && p.remaining ?
       '<button type="button" class="ef-jump" data-review="effect">'+
-      choiceText('Μεταβολή EQD2 ανά ιστό','EQD2 change by tissue')+' <span aria-hidden="true">↓</span></button>' : '';
+      choiceText('EQD2 ανά ιστό','Tissue EQD2')+'</button><button type="button" class="ef-jump analyse-jump" data-review="sensitivity">'+choiceText('Ευαισθησία','Sensitivity')+'</button>' : '';
     const heading = `<h2>${esc(L('schedule_title'))}</h2>`;
     const title = printing ? heading : `<div class="schedule-head">${heading}
       <div class="seg lite" role="group" aria-label="${esc(L('layout'))}">
@@ -961,7 +1000,7 @@
         ${datum('no_comp', end(base), shift(base))}
         ${datum('sel_end', end(sel), shift(sel), 'chosen ' + (sel ? extensionClass(p, sel) : ''))}
         ${datum('missed_fractions', missed + ' ' + L('fx'), left, missed || p.doseErrors.length ? 'warn' : '')}
-      </dl>${kpiHtml(m, true)}${shortcut}</section>`;
+      </dl>${kpiHtml(m, true)}<div class="summary-actions">${shortcut}</div></section>`;
     }
     const item = (key, value) => `<div><dt>${esc(L(key))}</dt><dd>${esc(value)}</dd></div>`;
     const metrics = [item('end_plan', tr.date(p.plannedEnd))];
@@ -1161,7 +1200,7 @@
     B.rep += shareHtml() + savedHtml();
     const wantPre = ((state.ui && state.ui.tab) === 'an') || !(B.det + B.chart + B.opts);
     const onAn = (state.ui && state.ui.tab) === 'an';
-    const panes = { plan: effects(m, m.base, m.sel) + B.det + B.chart, opts: B.opts + B.map, an: completed ? '' : B.sens + (onAn && p.remaining && m.base ? mcHtml(m) : '') + B.scen + (wantPre ? preflightHtml() : ' '), rep: B.rep };
+    const panes = { plan: effects(m, m.base, m.sel) + B.det + B.chart, opts: B.opts + B.map, an: completed ? '' : (onAn&&!printing?parameterView(m):'') + B.sens + (onAn && p.remaining && m.base ? mcHtml(m) : '') + B.scen + (wantPre ? preflightHtml() : ' '), rep: B.rep };
     const avail = ['plan', 'opts', 'an', 'rep'].filter((k) => panes[k]);
     let tab = (state.ui && state.ui.tab) || 'plan'; if (!avail.includes(tab)) tab = avail[0];
     if(printing&&(needsChoice(m)||document.body.classList.contains('updating-case')||Object.keys(invalid).length)){
@@ -1381,9 +1420,25 @@
       [L('kpi_ext'), pair(b.ext, cur.ext, tr.sgi, esc(L('days'))), L('allowance') + ' ≤ ' + mx + ' ' + L('days'), extensionClass(p, cur)],
     ];
     if (late) tiles.push([L('kpi_late'), `<b>${tr.sg(late.deltaPct)}</b> %`, late.name + ' · ' + tr.sg(late.delta) + ' Gy', late.deltaPct > 5 ? 'bad' : (late.deltaPct > 1 ? 'warn' : 'ok')]);
-    const visible = brief ? [tiles[0], tiles[3]].filter(Boolean) : tiles;
-    const context = i => i === 0 && !same ? 'compare_sel' : o && o !== b ? 'sel_end' : 'no_comp';
-    return `<div class="kpis">${visible.map(([k, v, sub, c], i) => `<div class="kpi ${c}">${brief ? `<span class="basis">${esc(!m.explicit && context(i)!=='no_comp'?(context(i)==='compare_sel'?L('no_comp')+' → ':'')+viewLabel(m):L(context(i)))}</span>` : ''}<span class="k">${esc(k)}</span><span class="v">${v}</span><span class="s">${esc(sub)}</span></div>`).join('')}</div>`;
+    if(brief){
+      const fmt=n=>tr.sg(n,2).replace('±','').replace('.',state.lang==='el'?',':'.');
+      const cell=(before,after)=> (same?'':'<span>'+fmt(before)+'</span>')+'<b>'+fmt(after)+'</b>';
+      const label=choiceText('Δ από πλάνο','Δ from plan');
+      const heading='<div class="strip-line basis"><strong>'+label+'</strong>'+(same?'':'<span>'+esc(L('no_comp'))+'</span>')+'<b>'+esc(same?L('no_comp'):viewLabel(m))+'</b></div>';
+      const metric=(title,x,y)=>'<div class="strip-line"><span>'+esc(title)+'</span>'+cell(x,y)+'</div>';
+      const tumour='<div class="kpi '+tiles[0][3]+'"><strong>'+esc(p.rx.multilevel?p.tumour.name:choiceText('Όγκος','Tumour'))+'</strong>'+
+        metric('BED (Gy)',b.tumour.delta*factor,cur.tumour.delta*factor)+
+        metric((RT.hasTime(p.tumour)?L('eq_time'):'EQD2')+' (Gy)',b.tumour.delta,cur.tumour.delta)+'</div>';
+      let tissue='';
+      if(late){
+        const prev=b.oars[cur.oars.indexOf(late)];
+        tissue='<div class="kpi '+tiles[3][3]+'"><strong>'+esc(L('kpi_late'))+' · '+esc(late.name)+'</strong>'+
+          metric('EQD2 (Gy)',prev.delta,late.delta)+metric('EQD2 (%)',prev.deltaPct,late.deltaPct)+'</div>';
+      }
+      return '<div class="result-strip'+(same?' single':'')+'">'+heading+'<div class="kpis">'+tumour+tissue+'</div></div>';
+    }
+    return `<div class="kpis">${tiles.map(([k,v,sub,c])=>`<div class="kpi ${c}"><span class="k">${esc(k)}</span><span class="v">${v}</span><span class="s">${esc(sub)}</span></div>`).join('')}</div>`;
+
   }
   // ---- share link and cases saved on this device
   const CKEY = 'rtgap.cases';
@@ -1931,9 +1986,9 @@
   function onClick(ev) {
     const move=ev.target.closest('[data-review]');
     if(move){
-      const comparing=move.dataset.review==='compare', visual=move.dataset.review==='effect';
+      const sensitivity=move.dataset.review==='sensitivity',comparing=move.dataset.review==='compare', visual=move.dataset.review==='effect';
       state.ui=state.ui||{};
-      state.ui.tab=comparing?'opts':visual?'plan':'rep';
+      state.ui.tab=sensitivity?'an':comparing?'opts':visual?'plan':'rep';
       if(comparing){
         state.ui.compare=true;
         const m=model;
@@ -1942,7 +1997,7 @@
           .find(x=>x&&x!==m.sel)?.key;
       }
       persist();renderResults();
-      const dest=$(comparing?'#compare':visual?'#tissue-effect':'#report');
+      const dest=$(sensitivity?'#parameter-view':comparing?'#compare':visual?'#tissue-effect':'#report');
       if(dest){dest.tabIndex=-1;dest.focus({preventScroll:true});dest.scrollIntoView({block:'start'});}
       return;
     }

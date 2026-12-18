@@ -83,7 +83,7 @@ def check(browser, lang, width, height, theme, reduced):
     assert page.locator(".ab-study").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
     for start in [18,21,25,28,35,46]:
         controls.first.select_option(str(start))
-        for extension in [0,1,3,5,7,10]:
+        for extension in range(11):
             controls.last.select_option(str(extension))
             cells = rows.evaluate_all("rs=>rs.map(r=>Array.from(r.cells,c=>c.innerText))")
             for row, (tk, k) in zip(cells, [(28,.9),(21,.6601401719618527),(21,.396)]):

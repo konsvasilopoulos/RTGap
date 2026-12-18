@@ -29,6 +29,6 @@ These endpoints come from the same prostate trial. Grade thresholds can overlap.
 
 ## Verification and discovery
 
-Run python web/build.py and CHROMIUM=/path/to/chrome python validation/orbit_desktop.py. The independent check enumerates calendar days strictly after onset for 36 duration pairs and three models, checks output rounding, source links, new endpoints, search persistence and unchanged case state. This does not constitute clinical validation.
+Run python web/build.py and CHROMIUM=/path/to/chrome python validation/orbit_desktop.py. The independent check enumerates calendar days strictly after onset for 66 duration pairs in 1.17.0 (36 in 1.16.0) and three models, checks output rounding, source links, new endpoints, search persistence and unchanged case state. This does not constitute clinical validation.
 
 The Sources filter and empty searches expose four fixed PubMed queries for discovery. Only explicitly opening a link leaves RTGap. Typed searches and case data are never interpolated into those URLs. No AI service, live import or automatic acceptance of values is involved. Review the original study, population, units, endpoint, grade and overlap before adding any future record.

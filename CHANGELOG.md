@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.17.0 · Orbit — 2026-12-18
+
+* [Desktop results and sources](docs/insights.md). Plot additional BED loss, explore single-parameter changes for the displayed schedule, compare results in aligned columns and look up sources by profile.
+* No change to calculation rules, model defaults or report format.
+
 ## 1.16.0 · Orbit — 2026-12-18
 
 * [Compare three time models](docs/time-comparison.md) over 36 fixed duration pairs. Two derived K values and three late toxicity endpoints are reference-only.

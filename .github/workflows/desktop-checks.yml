@@ -1,7 +1,7 @@
 name: Desktop safeguards
 on:
   push:
-    branches: [release/clarity-122, release/orbit-1.13, release/orbit-1.14, release/orbit-1.15, release/orbit-1.16]
+    branches: [release/clarity-122, release/orbit-1.13, release/orbit-1.14, release/orbit-1.15, release/orbit-1.16, release/orbit-1.17]
 permissions:
   contents: read
 jobs:
@@ -16,6 +16,7 @@ jobs:
       - run: python web/build.py && git diff --exit-code --stat dist
       - run: node --test web/xval/*.test.js validation/calendar_review/search.test.js
       - run: CHROMIUM="$(which google-chrome)" python validation/orbit_desktop.py
+      - run: CHROMIUM="$(which google-chrome)" python validation/orbit_insights.py
       - run: CHROMIUM="$(which google-chrome)" python validation/desktop_entry.py
       - run: CHROMIUM="$(which google-chrome)" python validation/desktop_summary.py
       - run: python validation/first_visit.py

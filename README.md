@@ -1,6 +1,6 @@
 # RTGap
 
-**1.17.0 · Orbit · [Desktop insights](docs/insights.md) · [Time comparison](docs/time-comparison.md) · [Compare tumour α/β](docs/alpha-beta-comparison.md)** · [Parameters and sources](docs/REFERENCE.md#orbit-parameter-and-source-search) · [Desktop comparison and release checks](docs/REFERENCE.md#clarity-desktop-comparison)
+**1.18.0 · Orbit · [Desktop insights](docs/insights.md) · [Time comparison](docs/time-comparison.md) · [Compare tumour α/β](docs/alpha-beta-comparison.md)** · [Parameters and sources](docs/REFERENCE.md#orbit-parameter-and-source-search) · [Desktop comparison and release checks](docs/REFERENCE.md#clarity-desktop-comparison)
 
 **Compensation of unscheduled radiotherapy interruptions.** RTGap places every
 compensation method of the RCR guidance on the real treatment calendar,

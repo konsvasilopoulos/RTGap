@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.18.0 · Orbit — 2026-12-18
+
+* Prioritise the exported schedule and flag configured automatic-selection thresholds in both languages.
+* Align single-parameter and joint fixed-course ranges while retaining automatic decision stability.
+* Add [report identity and verified selection restore](docs/REFERENCE.md) to PDF, sheet and JSON. Start source lookup at the current profile.
+* No change to schedule ranking, radiobiological defaults or feasibility rules.
+
 ## 1.17.0 · Orbit — 2026-12-18
 
 * [Desktop results and sources](docs/insights.md). Plot additional BED loss, explore single-parameter changes for the displayed schedule, compare results in aligned columns and look up sources by profile.

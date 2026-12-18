@@ -163,3 +163,5 @@
 #impact .result-strip .strip-line>*:first-child{text-align:left}
 #impact .result-strip .strip-line.basis{padding:0 8px;font-size:12px}
 #impact .result-strip .strip-line b{color:var(--ink);font-weight:680}
+
+.criterion{border-inline-start:3px solid #d88a24;padding:5px 8px;margin:6px 0;background:rgba(222,144,42,.13);font-size:13px;font-weight:600;line-height:1.45;white-space:normal;overflow-wrap:anywhere;text-align:start}

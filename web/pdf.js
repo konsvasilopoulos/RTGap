@@ -139,19 +139,23 @@
     if(m.sel&&p.remaining){
       const different=dec.recommended&&m.sel!==dec.recommended;
       const title=m.explicit ? (a.lang==='el'?'Επιλεγμένο σχήμα':'Selected schedule') : (a.lang==='el'?'Πρόταση RTGap':'RTGap suggestion');
-      d.text(title+' · '+tr.optTitle(m.sel),{size:10,weight:600,after:3});
+      d.text(title.toUpperCase(),{size:10,color:COL.accent,weight:600,after:3});
+      const course=rx.multilevel ? m.sel.nNew+' '+L('fx')+' · '+tr.date(m.sel.end) : tr.optShort(m.sel);
+      d.text(course,{size:16,weight:600,after:3});
+      d.text(tr.optTitle(m.sel),{size:10,weight:600,after:3});
+      for(const msg of tr.criteria(p,m.sel))d.text(msg,{size:10,color:COL.warn,weight:600,after:4});
       if(different)d.text(a.lang==='el'?'Η επιλογή διαφέρει από την πρόταση του RTGap.':'The selection differs from the RTGap suggestion.',{size:10,color:COL.warn,after:5});
     }
     // decision box
     const stCol = { recommended: COL.accent, no_action: COL.good, clinical_decision: COL.warn, completed_deviation: COL.warn, no_gap: COL.good }[dec.status];
     const boxTop = d.y; d.y += 10;
     d.text(L('st_' + dec.status).toUpperCase(), { size: 8.5, fam: MONO, color: stCol, indent: 14, after: 2 });
-    d.text(tr.head(dec.head), { size: 15, weight: 600, fam: SERIF, indent: 14, after: 2, lh: 20 });
+    d.text(tr.head(dec.head), { size: m.explicit?11:15, weight: 600, fam: SERIF, indent: 14, after: 2, lh: 20 });
     if (dec.recommended && dec.recommended.family !== 'baseline') { d.text(tr.optShort(dec.recommended), { size: 10, fam: MONO, color: COL.muted, indent: 14, after: 2 }); d.text(L('dec_note'), { size: 8.8, color: COL.muted, indent: 14, after: 2 }); }
     d.y += 6; d.g.fillStyle = stCol; d.g.fillRect(M, boxTop, 4, d.y - boxTop); d.y += 8;
     d.text(L('why'), { size: 10, weight: 600, after: 3 });
     dec.trace.forEach((s, i) => d.text((i + 1) + '. ' + tr.trace(s) + ' ' + refTxt(s.refs), { size: 9.8, indent: 6, after: 2 }));
-    if (m.sens && dec.recommended && dec.recommended.family !== 'baseline') d.text(L('unc') + ' (' + m.sens.n + '): Δ ' + p.tumour.name + ' ' + tr.sg(m.sens.tumourPctRange[0]) + ' … ' + tr.sg(m.sens.tumourPctRange[1]) + ' %' + (p.oars.length ? ', Δ ' + p.oars[0].name + ' ' + tr.sg(m.sens.oarPctRanges[p.oars[0].name][0]) + ' … ' + tr.sg(m.sens.oarPctRanges[p.oars[0].name][1]) + ' %' : '') + '; ' + L('unc_same') + ' ' + Math.round(100 * m.sens.sameFraction) + ' % (' + L(m.sens.sameFraction >= 0.9 ? 'robust_yes' : 'robust_no') + ').', { size: 9.8, color: COL.muted, after: 4 });
+    if (m.sens && dec.recommended && dec.recommended.family !== 'baseline') d.text((a.lang==='el'?'Πρόταση RTGap':'RTGap suggestion')+' · '+L('unc') + ' (' + m.sens.n + '): Δ ' + p.tumour.name + ' ' + tr.sg(m.sens.tumourPctRange[0]) + ' … ' + tr.sg(m.sens.tumourPctRange[1]) + ' %' + (p.oars.length ? ', Δ ' + p.oars[0].name + ' ' + tr.sg(m.sens.oarPctRanges[p.oars[0].name][0]) + ' … ' + tr.sg(m.sens.oarPctRanges[p.oars[0].name][1]) + ' %' : '') + '; ' + L('unc_same') + ' ' + Math.round(100 * m.sens.sameFraction) + ' % (' + L(m.sens.sameFraction >= 0.9 ? 'robust_yes' : 'robust_no') + ').', { size: 9.8, color: COL.muted, after: 4 });
     if (m.rec0 != null) d.text(L('rec_line') + ': ' + Math.round(100 * m.rec0) + ' % ' + L('rec_fixed') + (m.rec5 != null && m.rec5 > m.rec0 + 0.005 ? ', ' + Math.round(100 * m.rec5) + ' % ' + L('rec_5') : '') + '.' + (a.lc && m.base && a.lc(m.base) ? ' ' + L('ch_uncomp') + ': ' + L('lc').toLowerCase() + ' ' + a.lc(m.base) + ' [1].' : ''), { size: 9.8, color: COL.muted, after: 4 });
     if (dec.candidates.length) d.text(L('weigh') + ': ' + dec.candidates.map((o) => tr.optTitle(o)).join(' · '), { size: 9.8, color: COL.warn, after: 2 });
     if (p.inputWarnings.length) { d.text(L('input_checks'), { size: 10, weight: 600, after: 3 }); d.bullets(p.inputWarnings.map((w) => tr.issue(w)), { color: COL.warn }); }
@@ -210,14 +214,14 @@
       d.text(L('col_delta') + '.', { size: 8.8, color: COL.muted, after: 6 });
       if (dec.rejected.length) { d.text(L('excluded'), { size: 10, weight: 600, after: 4 }); d.table(cols, dec.rejected.map((x) => row(x, true))); }
     }
-    if (m.sens) {
-      const s = m.sens, gq = s.grid;
+    if (m.displayGrid) {
+      const s = m.displayGrid, gq = s.grid;
       d.h2(L('robust'));
       d.text(s.n + ' ' + L('rob_grid') + ': ' + L('g_ab') + ' ' + gq.tumour_alpha_beta.join(', ') + '; ' + L('g_rep') + ' ' + gq.repopulation.join(', ') + '; ' + L('g_tk') + ' ' + gq.kickoff_shift_days.join(', ') + '; ' + L('g_late') + ' ' + gq.late_alpha_beta.join(', ') + '.', { size: 9.5, color: COL.muted });
-      d.text(L('rob_line') + ' ' + tr.optTitle(s.option), { size: 10, after: 4 });
+      d.text((m.explicit ? (a.lang==='el'?'Επιλεγμένο σχήμα':'Selected schedule') : (a.lang==='el'?'Πρόταση RTGap':'RTGap suggestion'))+' · '+L('rob_line') + ' ' + tr.optTitle(s.option), { size: 10, after: 4 });
       d.table([{ label: L('tissues'), w: 0.4 }, { label: 'Δ EQD2 (Gy)', w: 0.3, align: 'r' }, { label: 'Δ %', w: 0.3, align: 'r' }],
         [[p.tumour.name, { t: tr.sg(s.tumourRange[0]) + ' … ' + tr.sg(s.tumourRange[1]), mono: true }, { t: tr.sg(s.tumourPctRange[0]) + ' … ' + tr.sg(s.tumourPctRange[1]), mono: true }]].concat(Object.keys(s.oarRanges).map((k) => [k, { t: tr.sg(s.oarRanges[k][0]) + ' … ' + tr.sg(s.oarRanges[k][1]), mono: true }, { t: tr.sg(s.oarPctRanges[k][0]) + ' … ' + tr.sg(s.oarPctRanges[k][1]), mono: true }])));
-      d.text(L('rob_same') + ' ' + Math.round(100 * s.sameFraction) + ' %: ' + s.decisions.map((x) => (x.o ? tr.optTitle(x.o) : L('st_clinical_decision')) + ' (' + x.count + '/' + s.n + ')').join('; ') + '.', { size: 10 });
+      d.text((a.lang==='el'?'Αυτόματη απόφαση RTGap':'Automatic RTGap decision')+' · '+L('rob_same') + ' ' + Math.round(100 * s.sameFraction) + ' %: ' + s.decisions.map((x) => (x.o ? tr.optTitle(x.o) : L('st_clinical_decision')) + ' (' + x.count + '/' + s.n + ')').join('; ') + '.', { size: 10 });
     }
     if (m.scen && m.scen.length) {
       d.h2(L('scen_title'));
@@ -242,7 +246,7 @@
     }
     d.text(L('disclaimer'), { size: 8.8, color: COL.muted });
     // footers
-    d.pages.forEach((cv, i) => { const g = cv.getContext('2d'); g.font = '400 8px ' + MONO; g.fillStyle = COL.muted; g.fillText('RTGap ' + RT.VERSION + ' · Konstantinos Vasilopoulos, PhD Candidate · SHA-256 ' + m.checksum.slice(0, 12) + '…', M, PH - 30); const t2 = L('page') + ' ' + (i + 1) + ' ' + L('of') + ' ' + d.pages.length; g.fillText(t2, PW - M - g.measureText(t2).width, PH - 30); });
+    d.pages.forEach((cv, i) => { const g = cv.getContext('2d'); g.font = '400 8px ' + MONO; g.fillStyle = COL.muted; g.fillText('RTGap ' + RT.VERSION + ' · Konstantinos Vasilopoulos, PhD Candidate · SHA-256 ' + m.checksum.slice(0, 12) + '…' + (m.report?' · Report ID '+m.report.id.slice(0,16):''), M, PH - 30); const t2 = L('page') + ' ' + (i + 1) + ' ' + L('of') + ' ' + d.pages.length; g.fillText(t2, PW - M - g.measureText(t2).width, PH - 30); });
     const jpgs = [];
     for (const cv of d.pages) { const blob = await new Promise((res) => cv.toBlob(res, 'image/jpeg', 0.93)); jpgs.push(new Uint8Array(await blob.arrayBuffer())); }
     return assemble(jpgs, a.inputJson || '');
@@ -270,6 +274,7 @@
       d.text(a.lang==='el'?'Χωρίς αυτόματη πρόταση. Η επιλογή για αναφορά δεν αποτελεί κλινική έγκριση.':'No automatic suggestion. Report selection is not clinical approval.',{size:10,color:COL.warn,after:4});
     if(m.dec.recommended&&m.sel!==m.dec.recommended)
       d.text(a.lang==='el'?'Η επιλογή διαφέρει από την πρόταση του RTGap.':'The selection differs from the RTGap suggestion.',{size:10,color:COL.warn,after:4});
+    for(const msg of tr.criteria(p,o))d.text(msg,{size:10,color:COL.warn,weight:600,after:4});
     // key instructions
     const notes = [];
     const changed = Math.abs(o.scale - p.s0) > 1e-9;
@@ -310,7 +315,7 @@
       d.g.fillStyle = COL.muted; d.g.fillText(L('date'), M + 460, d.y + 10); d.y += 30;
     }
     d.text(L('sheet_foot'), { size: 8.6, color: COL.muted });
-    d.pages.forEach((cv, i) => { const g = cv.getContext('2d'); g.font = '400 8px ' + MONO; g.fillStyle = COL.muted; g.fillText('RTGap ' + RT.VERSION + ' · ' + L('sheet_title') + ' · SHA-256 ' + m.checksum.slice(0, 12) + '…', M, PH - 30); const pg = (i + 1) + '/' + d.pages.length; g.fillText(pg, PW - M - g.measureText(pg).width, PH - 30); });
+    d.pages.forEach((cv, i) => { const g = cv.getContext('2d'); g.font = '400 8px ' + MONO; g.fillStyle = COL.muted; g.fillText('RTGap ' + RT.VERSION + ' · ' + L('sheet_title') + ' · SHA-256 ' + m.checksum.slice(0, 12) + '…' + (m.report?' · Report ID '+m.report.id.slice(0,16):''), M, PH - 30); const pg = (i + 1) + '/' + d.pages.length; g.fillText(pg, PW - M - g.measureText(pg).width, PH - 30); });
     const jpgs = [];
     for (const cv of d.pages) { const blob = await new Promise((res) => cv.toBlob(res, 'image/jpeg', 0.93)); jpgs.push(new Uint8Array(await blob.arrayBuffer())); }
     return assemble(jpgs, a.inputJson || '');

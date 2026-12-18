@@ -221,7 +221,7 @@
       g_ab: 'tumour α/β ×', g_rep: 'repopulation ×', g_tk: 'T_k shift (d)', g_late: 'late α/β ×',
       scen_title: 'If treatment resumes on…', scen_hint: 'Each row re-runs the whole decision from the first missed day.', scen_resume: 'Resume', scen_uncomp: 'Uncompensated', scen_dec: 'Decision',
       input_checks: 'Input checks', errors: 'The calculation cannot run',
-      record: 'Report', case_ref: 'Case reference (stays in this browser)', calc_by: 'Calculated by', checked_by: 'Checked by', approved_by: 'Approved by (clinician)', date: 'Date',
+      record: 'Report', case_ref: 'Pseudonymous reference (visible in PDFs and filenames)', calc_by: 'Calculated by', checked_by: 'Checked by', approved_by: 'Approved by (clinician)', date: 'Date',
       pdf: 'Save PDF report', pdf_lang: 'Report language', json: 'Save input (JSON)', copy_json: 'Copy input', import: 'Import input (JSON)', copied: 'Copied', saved: 'Saved', busy: 'Preparing…',
       save_fail: 'The file could not be saved here.', import_fail: 'This file is not an RTGap input.',
       checksum: 'Input SHA-256', software: 'Software', generated: 'Generated',
@@ -482,7 +482,7 @@
       g_ab: 'α/β όγκου ×', g_rep: 'επαναπληθυσμός ×', g_tk: 'μετατόπιση T_k (ημ.)', g_late: 'α/β όψιμων ×',
       scen_title: 'Αν η θεραπεία ξαναρχίσει…', scen_hint: 'Κάθε γραμμή επαναλαμβάνει ολόκληρη την απόφαση από την πρώτη χαμένη ημέρα.', scen_resume: 'Επανέναρξη', scen_uncomp: 'Χωρίς αντιστάθμιση', scen_dec: 'Απόφαση',
       input_checks: 'Έλεγχοι στοιχείων', errors: 'Ο υπολογισμός δεν μπορεί να γίνει',
-      record: 'Αναφορά', case_ref: 'Κωδικός περιστατικού (μένει σε αυτόν τον browser)', calc_by: 'Υπολογίστηκε από', checked_by: 'Ελέγχθηκε από', approved_by: 'Εγκρίθηκε από (ιατρός)', date: 'Ημερομηνία',
+      record: 'Αναφορά', case_ref: 'Ψευδώνυμος κωδικός (εμφανίζεται στα PDF και στα ονόματα αρχείων)', calc_by: 'Υπολογίστηκε από', checked_by: 'Ελέγχθηκε από', approved_by: 'Εγκρίθηκε από (ιατρός)', date: 'Ημερομηνία',
       pdf: 'Αποθήκευση αναφοράς PDF', pdf_lang: 'Γλώσσα αναφοράς', json: 'Αποθήκευση στοιχείων (JSON)', copy_json: 'Αντιγραφή στοιχείων', import: 'Εισαγωγή στοιχείων (JSON)', copied: 'Αντιγράφηκε', saved: 'Αποθηκεύτηκε', busy: 'Ετοιμάζεται…',
       save_fail: 'Το αρχείο δεν μπόρεσε να αποθηκευτεί εδώ.', import_fail: 'Το αρχείο δεν είναι στοιχεία RTGap.',
       checksum: 'SHA-256 στοιχείων', software: 'Λογισμικό', generated: 'Δημιουργήθηκε',
@@ -969,7 +969,21 @@
     }
     const help = (k) => HELP[lang][k] || HELP.en[k] || null;
     const vm = (k, q) => { const M = VMSG[lang], src = M[k] != null ? M[k] : VMSG.en[k]; q = q || {}; return String(src).replace('{a}', q.a != null ? q.a : '').replace('{b}', q.b != null ? q.b : '').replace('{n}', q.n != null ? q.n : '').replace('{u}', M.u[q.u || ''] || ''); };
-    return { lang, el, t, help, vm, f1, f2, sg, sgi, date, dshort, wd2: WD2[lang], wdn: WDN[lang], mon: MON[lang], siteName, siteNotes, optTitle, optShort, optMethod, reason, trace, head, issue, hol: (k) => L.hol[k] || k };
+    function criteria(p,o){
+      const messages=[];
+      const prefix=el?'Εκτός κριτηρίου αυτόματης επιλογής':'Outside automatic selection criterion';
+      const fmt=(v,n)=>v.toFixed(n).replace('.',el?',':'.');
+      function check(label,value,limit){
+        if(limit==null || !(value>limit+1e-9))return;
+        let n=2;
+        while(n<10 && fmt(value,n)===fmt(limit,n))n++;
+        messages.push(prefix+' · '+label+' '+fmt(value,n)+'% > '+fmt(limit,n)+'%');
+      }
+      check(el?'Έλλειμμα όγκου':'Tumour deficit',-o.tumour.deltaPct,p.c.max_tumour_deficit_pct);
+      for(const row of o.oars)check(row.name+' Δ EQD2',row.deltaPct,p.c.max_late_increase_pct);
+      return messages;
+    }
+    return { criteria, lang, el, t, help, vm, f1, f2, sg, sgi, date, dshort, wd2: WD2[lang], wdn: WDN[lang], mon: MON[lang], siteName, siteNotes, optTitle, optShort, optMethod, reason, trace, head, issue, hol: (k) => L.hol[k] || k };
   }
   root.I18N = { make, REFS, REF_NUM };
 })(typeof window !== 'undefined' ? window : globalThis);

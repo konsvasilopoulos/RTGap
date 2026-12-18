@@ -17,7 +17,7 @@ Load a missed-fraction example and click **Sensitivity** in the result summary. 
 | Tₖ, when active | −7, 0, +7 days with a zero floor |
 | Each OAR α/β | ×0.67, ×1, ×1.33 |
 
-These are RTGap grid settings. The dot marks the central test. Bars span the sampled values with zero at the centre of a common symmetric scale. Calculations precede rounding. The endpoints need not be monotonic. The tests do not define clinical uncertainty bounds or probabilities. When varying α/β, Dprolif in EQD2/day stays fixed, so the implied K can change. Existing LQ or LQL and repair assumptions remain active. The original joint grid below keeps its own reference option and can differ from an explicitly selected alternative. The [literature comparison](alpha-beta-comparison.md) remains a separate fixed-example exercise.
+These are RTGap grid settings. The dot marks the central test. Bars span the sampled values with zero at the centre of a common symmetric scale. Calculations precede rounding. The endpoints need not be monotonic. The tests do not define clinical uncertainty bounds or probabilities. When varying α/β, Dprolif in EQD2/day stays fixed, so the implied K can change. Existing LQ or LQL and repair assumptions remain active. Since 1.18, both fixed-course views use the displayed option. The separate decision summary evaluates the RTGap suggestion. The stability percentage compares automatic decision keys across scenarios, including no recommendation. It does not measure endorsement of a manual choice. The [literature comparison](alpha-beta-comparison.md) remains a separate fixed-example exercise.
 
 ## 3. Compact summary
 

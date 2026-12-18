@@ -95,7 +95,7 @@ footer { padding: 24px 0 40px; color: var(--mut); font-size: .88rem; border-top:
 <p data-en="MR-linac outage, July 2024. The replay compares three delivered target schedules with their prescriptions. Two reconstructed calendars show how department availability affects the RTGap decision." data-el="Διακοπή MR-linac, Ιούλιος 2024. Συγκρίναμε τρία χορηγηθέντα σχήματα με το αρχικό BED του όγκου. Σε δύο ανακατασκευασμένα ημερολόγια ελέγξαμε πώς αλλάζει η απόφαση του RTGap με τις δυνατότητες του τμήματος."></p>
 <a href="https://github.com/konsvasilopoulos/RTGap/blob/main/validation/clinical-replay.md" data-el="Περιστατικά, αποτελέσματα και παραδοχές" data-en="Cases, results and assumptions"></a>
 </section>
-<footer>RTGap 1.17.0 · Konstantinos Vasilopoulos, PhD Candidate · <a href="mailto:kostasvasilopoulosgr@yahoo.com">kostasvasilopoulosgr@yahoo.com</a></footer>
+<footer>RTGap 1.18.0 · Konstantinos Vasilopoulos, PhD Candidate · <a href="mailto:kostasvasilopoulosgr@yahoo.com">kostasvasilopoulosgr@yahoo.com</a></footer>
 </div>
 <script>
 /* rtgap engine (JavaScript port of the Python reference implementation).
@@ -104,7 +104,7 @@ footer { padding: 24px 0 40px; color: var(--mut); font-size: .88rem; border-top:
  * Cross-validated against the Python package (web/xval.mjs). */
 (function (root) {
   'use strict';
-  const VERSION = '1.17.0';
+  const VERSION = '1.18.0';
 
   // ------------------------------------------------------------------ dates
   const DAY = 86400000;
@@ -811,11 +811,11 @@ footer { padding: 24px 0 40px; color: var(--mut); font-size: .88rem; border-top:
 
   // ------------------------------------------------------------------ analysis
   const DEFAULT_GRID = { tumour_alpha_beta: [0.6, 1.0, 1.6], repopulation: [0.67, 1.0, 1.33], kickoff_shift_days: [-7, 0, 7], late_alpha_beta: [0.67, 1.0, 1.33] };
-  function sensitivity(p, dec, grid) {
+  function sensitivity(p, dec, grid, displayed) {
     if (p.remaining === 0) return null;
     const g = Object.assign({}, DEFAULT_GRID, grid || {});
     if (!hasTime(p.tumour)) { g.repopulation = [1]; g.kickoff_shift_days = [0]; }
-    const chosen = dec.recommended || dec.candidates[0] || dec.feasible[0];
+    const chosen = displayed || dec.recommended || dec.candidates[0] || dec.feasible[0];
     if (!chosen) return null;
     const tD = [], tP = [], oD = {}, oP = {}, counts = new Map(), dR = new Map();
     for (const o of p.oars) { oD[o.name] = []; oP[o.name] = []; }
@@ -833,7 +833,7 @@ footer { padding: 24px 0 40px; color: var(--mut); font-size: .88rem; border-top:
       if (!counts.has(label)) { counts.set(label, { o: rec, count: 0 }); dR.set(label, []); }
       counts.get(label).count++;
       if (rec) dR.get(label).push(rec.d);
-      if ((rec ? rec.key : null) === (dec.recommended ? chosen.key : null)) same++;
+      if ((rec ? rec.key : null) === (dec.recommended ? dec.recommended.key : null)) same++;
     }
     const rng = (a) => a.length ? [Math.min(...a), Math.max(...a)] : [0, 0];
     const oarR = {}, oarP = {};

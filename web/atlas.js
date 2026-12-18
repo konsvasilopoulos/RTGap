@@ -146,7 +146,7 @@
       const panel=openStudy();
       const intro=add(panel,'div',null,'ab-body');
       add(intro,'h3',t('Πόσο επηρεάζει την BED η παράταση;','How does prolongation affect BED?'));
-      add(intro,'p',t('Κεφαλή–τράχηλος · Πρώτο κλάσμα την ημέρα 0. Η απώλεια BED δεν είναι δόση προς χορήγηση.','Head and neck · Day 0 is the first fraction. BED loss is not a dose to deliver.'));
+      add(intro,'p',t('Ανεξάρτητο παράδειγμα κεφαλής–τραχήλου · Πρώτο κλάσμα την ημέρα 0. Η απώλεια BED δεν είναι δόση προς χορήγηση.','Independent head and neck example · Day 0 is the first fraction. BED loss is not a dose to deliver.'));
       const controls=add(panel,'div',null,'time-controls');
       function select(label,values,selected){
         const field=add(controls,'label',label);
@@ -408,7 +408,7 @@
       }
     }
     for(const r of refs.values())record(4,r.short,[],r.text,[r.id],r.use?.[lang]||'',[]);
-    let active=0, scoped=false;
+    let active=0, scoped=true;
     const site=window.__rtgap.state.site;
     records.sort((a,b)=>a.kind-b.kind || Number(b.rel.includes(site))-Number(a.rel.includes(site)));
     dlg.replaceChildren();
@@ -486,7 +486,8 @@
         b.setAttribute('aria-pressed',String(i===active));
         b.textContent=labels[i]+' '+hits.filter(r=>!i||r.kind===i).length;
       });
-      scope.setAttribute('aria-pressed',String(scoped));
+      scope.textContent=scoped?t('Όλα τα προφίλ','All profiles'):t('Τρέχον προφίλ','Current profile');
+      scope.title=scoped?scope.textContent:siteName(site);
       const visible=hits.filter(r=>!active||r.kind===active);
       msg.textContent=(scoped?siteName(site)+' · ':'')+visible.length+t(' αποτελέσματα',' results');
       list.replaceChildren();list.scrollTop=0;

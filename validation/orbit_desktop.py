@@ -26,8 +26,10 @@ def check(browser, lang, width, height, theme, reduced):
         assert page.evaluate("document.getAnimations().length") == 0
     page.click(".explore a")
     page.wait_for_selector("#atlas[open]")
-    assert page.locator(".atlas-list article").count() == 88
     assert page.evaluate("document.activeElement.id") == "atlas-query"
+    assert page.locator(".atlas-list article").count() == 13
+    page.click(".atlas-form button")
+    assert page.locator(".atlas-list article").count() == 88
     page.keyboard.press("Escape")
     page.select_option("#ex", "desk_gap")
     assert page.evaluate("__rtgapModel.sel.end === RT.parseDate('2026-02-20') && __rtgapModel.base.end === RT.parseDate('2026-02-23')")
@@ -45,6 +47,8 @@ def check(browser, lang, width, height, theme, reduced):
     page.wait_for_selector("#atlas[open]")
     assert page.evaluate("document.querySelector('#atlas').scrollWidth <= document.querySelector('#atlas').clientWidth+1")
     assert page.evaluate("document.querySelector('#atlas').scrollHeight <= document.querySelector('#atlas').clientHeight+1")
+    assert page.locator(".atlas-list article").count() == 13
+    page.click(".atlas-form button")
     assert page.locator(".atlas-list article").count() == 88
     # Review changes to identities, scopes, numerical inputs and source mappings
     # alongside the prose, even when counts and link structure are unchanged.

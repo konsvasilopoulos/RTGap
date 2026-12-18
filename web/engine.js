@@ -4,7 +4,7 @@
  * Cross-validated against the Python package (web/xval.mjs). */
 (function (root) {
   'use strict';
-  const VERSION = '1.17.0';
+  const VERSION = '1.18.0';
 
   // ------------------------------------------------------------------ dates
   const DAY = 86400000;
@@ -711,11 +711,11 @@
 
   // ------------------------------------------------------------------ analysis
   const DEFAULT_GRID = { tumour_alpha_beta: [0.6, 1.0, 1.6], repopulation: [0.67, 1.0, 1.33], kickoff_shift_days: [-7, 0, 7], late_alpha_beta: [0.67, 1.0, 1.33] };
-  function sensitivity(p, dec, grid) {
+  function sensitivity(p, dec, grid, displayed) {
     if (p.remaining === 0) return null;
     const g = Object.assign({}, DEFAULT_GRID, grid || {});
     if (!hasTime(p.tumour)) { g.repopulation = [1]; g.kickoff_shift_days = [0]; }
-    const chosen = dec.recommended || dec.candidates[0] || dec.feasible[0];
+    const chosen = displayed || dec.recommended || dec.candidates[0] || dec.feasible[0];
     if (!chosen) return null;
     const tD = [], tP = [], oD = {}, oP = {}, counts = new Map(), dR = new Map();
     for (const o of p.oars) { oD[o.name] = []; oP[o.name] = []; }
@@ -733,7 +733,7 @@
       if (!counts.has(label)) { counts.set(label, { o: rec, count: 0 }); dR.set(label, []); }
       counts.get(label).count++;
       if (rec) dR.get(label).push(rec.d);
-      if ((rec ? rec.key : null) === (dec.recommended ? chosen.key : null)) same++;
+      if ((rec ? rec.key : null) === (dec.recommended ? dec.recommended.key : null)) same++;
     }
     const rng = (a) => a.length ? [Math.min(...a), Math.max(...a)] : [0, 0];
     const oarR = {}, oarP = {};

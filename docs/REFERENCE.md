@@ -310,8 +310,22 @@ on a department PC. It is rebuilt with `python web/build.py`.
   without compensation, and with the selected schedule.
 * Robustness analysis and "if treatment resumes on…" scenarios.
 * PDF report (Greek or English) with the complete input attached to the PDF
-  as `rtgap-input.json`, its SHA-256 and sign-off lines. The input JSON uses
-  the same schema as the Python package (`rtgap plan input.json`).
+  as `rtgap-input.json` and sign-off lines. The input checksum covers the case
+  and engine version. The optional web `report` object records the schedule key,
+  role, suggested key, input checksum and report ID. The ID hashes the input
+  checksum, course fingerprint and role. Its first 16 hex characters appear
+  on the PDF, treatment sheet and filenames. This identifies a calculation,
+  not a signed document or a patient. Use a pseudonym because the case
+  reference appears in the files and filenames.
+* On JSON import the web app recalculates the course. A matching explicit
+  selection can be restored. A mismatched report with an available course
+  requires review before PDF export. Legacy inputs remain supported.
+  The Python planner reads the case independently of web selection metadata.
+* Automatic-selection warnings compare unrounded tumour deficit and individual
+  late EQD2 increases to the configured percentages, using the decision code's
+  tolerance of 1e-9 percentage points. They do not veto manual review.
+  See `web/engine.js` (decide), `web/i18n.js` (criteria) and `web/app.js`
+  (compute, importReport).
 * Calculators for dose-per-fraction errors (Joiner) and BED/EQD2.
 
 The JavaScript engine (`web/engine.js`) is a port of this package. It is

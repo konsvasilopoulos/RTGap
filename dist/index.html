@@ -1021,6 +1021,8 @@ html:has(#cr[open]) {overflow:hidden}
 #impact .result-strip .strip-line.basis{padding:0 8px;font-size:12px}
 #impact .result-strip .strip-line b{color:var(--ink);font-weight:680}
 
+.criterion{border-inline-start:3px solid #d88a24;padding:5px 8px;margin:6px 0;background:rgba(222,144,42,.13);font-size:13px;font-weight:600;line-height:1.45;white-space:normal;overflow-wrap:anywhere;text-align:start}
+
 </style>
 <script>
 try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.state');}catch{}
@@ -1079,7 +1081,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
  * Cross-validated against the Python package (web/xval.mjs). */
 (function (root) {
   'use strict';
-  const VERSION = '1.17.0';
+  const VERSION = '1.18.0';
 
   // ------------------------------------------------------------------ dates
   const DAY = 86400000;
@@ -1786,11 +1788,11 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
 
   // ------------------------------------------------------------------ analysis
   const DEFAULT_GRID = { tumour_alpha_beta: [0.6, 1.0, 1.6], repopulation: [0.67, 1.0, 1.33], kickoff_shift_days: [-7, 0, 7], late_alpha_beta: [0.67, 1.0, 1.33] };
-  function sensitivity(p, dec, grid) {
+  function sensitivity(p, dec, grid, displayed) {
     if (p.remaining === 0) return null;
     const g = Object.assign({}, DEFAULT_GRID, grid || {});
     if (!hasTime(p.tumour)) { g.repopulation = [1]; g.kickoff_shift_days = [0]; }
-    const chosen = dec.recommended || dec.candidates[0] || dec.feasible[0];
+    const chosen = displayed || dec.recommended || dec.candidates[0] || dec.feasible[0];
     if (!chosen) return null;
     const tD = [], tP = [], oD = {}, oP = {}, counts = new Map(), dR = new Map();
     for (const o of p.oars) { oD[o.name] = []; oP[o.name] = []; }
@@ -1808,7 +1810,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       if (!counts.has(label)) { counts.set(label, { o: rec, count: 0 }); dR.set(label, []); }
       counts.get(label).count++;
       if (rec) dR.get(label).push(rec.d);
-      if ((rec ? rec.key : null) === (dec.recommended ? chosen.key : null)) same++;
+      if ((rec ? rec.key : null) === (dec.recommended ? dec.recommended.key : null)) same++;
     }
     const rng = (a) => a.length ? [Math.min(...a), Math.max(...a)] : [0, 0];
     const oarR = {}, oarP = {};
@@ -2409,7 +2411,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       g_ab: 'tumour α/β ×', g_rep: 'repopulation ×', g_tk: 'T_k shift (d)', g_late: 'late α/β ×',
       scen_title: 'If treatment resumes on…', scen_hint: 'Each row re-runs the whole decision from the first missed day.', scen_resume: 'Resume', scen_uncomp: 'Uncompensated', scen_dec: 'Decision',
       input_checks: 'Input checks', errors: 'The calculation cannot run',
-      record: 'Report', case_ref: 'Case reference (stays in this browser)', calc_by: 'Calculated by', checked_by: 'Checked by', approved_by: 'Approved by (clinician)', date: 'Date',
+      record: 'Report', case_ref: 'Pseudonymous reference (visible in PDFs and filenames)', calc_by: 'Calculated by', checked_by: 'Checked by', approved_by: 'Approved by (clinician)', date: 'Date',
       pdf: 'Save PDF report', pdf_lang: 'Report language', json: 'Save input (JSON)', copy_json: 'Copy input', import: 'Import input (JSON)', copied: 'Copied', saved: 'Saved', busy: 'Preparing…',
       save_fail: 'The file could not be saved here.', import_fail: 'This file is not an RTGap input.',
       checksum: 'Input SHA-256', software: 'Software', generated: 'Generated',
@@ -2670,7 +2672,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       g_ab: 'α/β όγκου ×', g_rep: 'επαναπληθυσμός ×', g_tk: 'μετατόπιση T_k (ημ.)', g_late: 'α/β όψιμων ×',
       scen_title: 'Αν η θεραπεία ξαναρχίσει…', scen_hint: 'Κάθε γραμμή επαναλαμβάνει ολόκληρη την απόφαση από την πρώτη χαμένη ημέρα.', scen_resume: 'Επανέναρξη', scen_uncomp: 'Χωρίς αντιστάθμιση', scen_dec: 'Απόφαση',
       input_checks: 'Έλεγχοι στοιχείων', errors: 'Ο υπολογισμός δεν μπορεί να γίνει',
-      record: 'Αναφορά', case_ref: 'Κωδικός περιστατικού (μένει σε αυτόν τον browser)', calc_by: 'Υπολογίστηκε από', checked_by: 'Ελέγχθηκε από', approved_by: 'Εγκρίθηκε από (ιατρός)', date: 'Ημερομηνία',
+      record: 'Αναφορά', case_ref: 'Ψευδώνυμος κωδικός (εμφανίζεται στα PDF και στα ονόματα αρχείων)', calc_by: 'Υπολογίστηκε από', checked_by: 'Ελέγχθηκε από', approved_by: 'Εγκρίθηκε από (ιατρός)', date: 'Ημερομηνία',
       pdf: 'Αποθήκευση αναφοράς PDF', pdf_lang: 'Γλώσσα αναφοράς', json: 'Αποθήκευση στοιχείων (JSON)', copy_json: 'Αντιγραφή στοιχείων', import: 'Εισαγωγή στοιχείων (JSON)', copied: 'Αντιγράφηκε', saved: 'Αποθηκεύτηκε', busy: 'Ετοιμάζεται…',
       save_fail: 'Το αρχείο δεν μπόρεσε να αποθηκευτεί εδώ.', import_fail: 'Το αρχείο δεν είναι στοιχεία RTGap.',
       checksum: 'SHA-256 στοιχείων', software: 'Λογισμικό', generated: 'Δημιουργήθηκε',
@@ -3157,7 +3159,21 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     }
     const help = (k) => HELP[lang][k] || HELP.en[k] || null;
     const vm = (k, q) => { const M = VMSG[lang], src = M[k] != null ? M[k] : VMSG.en[k]; q = q || {}; return String(src).replace('{a}', q.a != null ? q.a : '').replace('{b}', q.b != null ? q.b : '').replace('{n}', q.n != null ? q.n : '').replace('{u}', M.u[q.u || ''] || ''); };
-    return { lang, el, t, help, vm, f1, f2, sg, sgi, date, dshort, wd2: WD2[lang], wdn: WDN[lang], mon: MON[lang], siteName, siteNotes, optTitle, optShort, optMethod, reason, trace, head, issue, hol: (k) => L.hol[k] || k };
+    function criteria(p,o){
+      const messages=[];
+      const prefix=el?'Εκτός κριτηρίου αυτόματης επιλογής':'Outside automatic selection criterion';
+      const fmt=(v,n)=>v.toFixed(n).replace('.',el?',':'.');
+      function check(label,value,limit){
+        if(limit==null || !(value>limit+1e-9))return;
+        let n=2;
+        while(n<10 && fmt(value,n)===fmt(limit,n))n++;
+        messages.push(prefix+' · '+label+' '+fmt(value,n)+'% > '+fmt(limit,n)+'%');
+      }
+      check(el?'Έλλειμμα όγκου':'Tumour deficit',-o.tumour.deltaPct,p.c.max_tumour_deficit_pct);
+      for(const row of o.oars)check(row.name+' Δ EQD2',row.deltaPct,p.c.max_late_increase_pct);
+      return messages;
+    }
+    return { criteria, lang, el, t, help, vm, f1, f2, sg, sgi, date, dshort, wd2: WD2[lang], wdn: WDN[lang], mon: MON[lang], siteName, siteNotes, optTitle, optShort, optMethod, reason, trace, head, issue, hol: (k) => L.hol[k] || k };
   }
   root.I18N = { make, REFS, REF_NUM };
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -3305,19 +3321,23 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     if(m.sel&&p.remaining){
       const different=dec.recommended&&m.sel!==dec.recommended;
       const title=m.explicit ? (a.lang==='el'?'Επιλεγμένο σχήμα':'Selected schedule') : (a.lang==='el'?'Πρόταση RTGap':'RTGap suggestion');
-      d.text(title+' · '+tr.optTitle(m.sel),{size:10,weight:600,after:3});
+      d.text(title.toUpperCase(),{size:10,color:COL.accent,weight:600,after:3});
+      const course=rx.multilevel ? m.sel.nNew+' '+L('fx')+' · '+tr.date(m.sel.end) : tr.optShort(m.sel);
+      d.text(course,{size:16,weight:600,after:3});
+      d.text(tr.optTitle(m.sel),{size:10,weight:600,after:3});
+      for(const msg of tr.criteria(p,m.sel))d.text(msg,{size:10,color:COL.warn,weight:600,after:4});
       if(different)d.text(a.lang==='el'?'Η επιλογή διαφέρει από την πρόταση του RTGap.':'The selection differs from the RTGap suggestion.',{size:10,color:COL.warn,after:5});
     }
     // decision box
     const stCol = { recommended: COL.accent, no_action: COL.good, clinical_decision: COL.warn, completed_deviation: COL.warn, no_gap: COL.good }[dec.status];
     const boxTop = d.y; d.y += 10;
     d.text(L('st_' + dec.status).toUpperCase(), { size: 8.5, fam: MONO, color: stCol, indent: 14, after: 2 });
-    d.text(tr.head(dec.head), { size: 15, weight: 600, fam: SERIF, indent: 14, after: 2, lh: 20 });
+    d.text(tr.head(dec.head), { size: m.explicit?11:15, weight: 600, fam: SERIF, indent: 14, after: 2, lh: 20 });
     if (dec.recommended && dec.recommended.family !== 'baseline') { d.text(tr.optShort(dec.recommended), { size: 10, fam: MONO, color: COL.muted, indent: 14, after: 2 }); d.text(L('dec_note'), { size: 8.8, color: COL.muted, indent: 14, after: 2 }); }
     d.y += 6; d.g.fillStyle = stCol; d.g.fillRect(M, boxTop, 4, d.y - boxTop); d.y += 8;
     d.text(L('why'), { size: 10, weight: 600, after: 3 });
     dec.trace.forEach((s, i) => d.text((i + 1) + '. ' + tr.trace(s) + ' ' + refTxt(s.refs), { size: 9.8, indent: 6, after: 2 }));
-    if (m.sens && dec.recommended && dec.recommended.family !== 'baseline') d.text(L('unc') + ' (' + m.sens.n + '): Δ ' + p.tumour.name + ' ' + tr.sg(m.sens.tumourPctRange[0]) + ' … ' + tr.sg(m.sens.tumourPctRange[1]) + ' %' + (p.oars.length ? ', Δ ' + p.oars[0].name + ' ' + tr.sg(m.sens.oarPctRanges[p.oars[0].name][0]) + ' … ' + tr.sg(m.sens.oarPctRanges[p.oars[0].name][1]) + ' %' : '') + '; ' + L('unc_same') + ' ' + Math.round(100 * m.sens.sameFraction) + ' % (' + L(m.sens.sameFraction >= 0.9 ? 'robust_yes' : 'robust_no') + ').', { size: 9.8, color: COL.muted, after: 4 });
+    if (m.sens && dec.recommended && dec.recommended.family !== 'baseline') d.text((a.lang==='el'?'Πρόταση RTGap':'RTGap suggestion')+' · '+L('unc') + ' (' + m.sens.n + '): Δ ' + p.tumour.name + ' ' + tr.sg(m.sens.tumourPctRange[0]) + ' … ' + tr.sg(m.sens.tumourPctRange[1]) + ' %' + (p.oars.length ? ', Δ ' + p.oars[0].name + ' ' + tr.sg(m.sens.oarPctRanges[p.oars[0].name][0]) + ' … ' + tr.sg(m.sens.oarPctRanges[p.oars[0].name][1]) + ' %' : '') + '; ' + L('unc_same') + ' ' + Math.round(100 * m.sens.sameFraction) + ' % (' + L(m.sens.sameFraction >= 0.9 ? 'robust_yes' : 'robust_no') + ').', { size: 9.8, color: COL.muted, after: 4 });
     if (m.rec0 != null) d.text(L('rec_line') + ': ' + Math.round(100 * m.rec0) + ' % ' + L('rec_fixed') + (m.rec5 != null && m.rec5 > m.rec0 + 0.005 ? ', ' + Math.round(100 * m.rec5) + ' % ' + L('rec_5') : '') + '.' + (a.lc && m.base && a.lc(m.base) ? ' ' + L('ch_uncomp') + ': ' + L('lc').toLowerCase() + ' ' + a.lc(m.base) + ' [1].' : ''), { size: 9.8, color: COL.muted, after: 4 });
     if (dec.candidates.length) d.text(L('weigh') + ': ' + dec.candidates.map((o) => tr.optTitle(o)).join(' · '), { size: 9.8, color: COL.warn, after: 2 });
     if (p.inputWarnings.length) { d.text(L('input_checks'), { size: 10, weight: 600, after: 3 }); d.bullets(p.inputWarnings.map((w) => tr.issue(w)), { color: COL.warn }); }
@@ -3376,14 +3396,14 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       d.text(L('col_delta') + '.', { size: 8.8, color: COL.muted, after: 6 });
       if (dec.rejected.length) { d.text(L('excluded'), { size: 10, weight: 600, after: 4 }); d.table(cols, dec.rejected.map((x) => row(x, true))); }
     }
-    if (m.sens) {
-      const s = m.sens, gq = s.grid;
+    if (m.displayGrid) {
+      const s = m.displayGrid, gq = s.grid;
       d.h2(L('robust'));
       d.text(s.n + ' ' + L('rob_grid') + ': ' + L('g_ab') + ' ' + gq.tumour_alpha_beta.join(', ') + '; ' + L('g_rep') + ' ' + gq.repopulation.join(', ') + '; ' + L('g_tk') + ' ' + gq.kickoff_shift_days.join(', ') + '; ' + L('g_late') + ' ' + gq.late_alpha_beta.join(', ') + '.', { size: 9.5, color: COL.muted });
-      d.text(L('rob_line') + ' ' + tr.optTitle(s.option), { size: 10, after: 4 });
+      d.text((m.explicit ? (a.lang==='el'?'Επιλεγμένο σχήμα':'Selected schedule') : (a.lang==='el'?'Πρόταση RTGap':'RTGap suggestion'))+' · '+L('rob_line') + ' ' + tr.optTitle(s.option), { size: 10, after: 4 });
       d.table([{ label: L('tissues'), w: 0.4 }, { label: 'Δ EQD2 (Gy)', w: 0.3, align: 'r' }, { label: 'Δ %', w: 0.3, align: 'r' }],
         [[p.tumour.name, { t: tr.sg(s.tumourRange[0]) + ' … ' + tr.sg(s.tumourRange[1]), mono: true }, { t: tr.sg(s.tumourPctRange[0]) + ' … ' + tr.sg(s.tumourPctRange[1]), mono: true }]].concat(Object.keys(s.oarRanges).map((k) => [k, { t: tr.sg(s.oarRanges[k][0]) + ' … ' + tr.sg(s.oarRanges[k][1]), mono: true }, { t: tr.sg(s.oarPctRanges[k][0]) + ' … ' + tr.sg(s.oarPctRanges[k][1]), mono: true }])));
-      d.text(L('rob_same') + ' ' + Math.round(100 * s.sameFraction) + ' %: ' + s.decisions.map((x) => (x.o ? tr.optTitle(x.o) : L('st_clinical_decision')) + ' (' + x.count + '/' + s.n + ')').join('; ') + '.', { size: 10 });
+      d.text((a.lang==='el'?'Αυτόματη απόφαση RTGap':'Automatic RTGap decision')+' · '+L('rob_same') + ' ' + Math.round(100 * s.sameFraction) + ' %: ' + s.decisions.map((x) => (x.o ? tr.optTitle(x.o) : L('st_clinical_decision')) + ' (' + x.count + '/' + s.n + ')').join('; ') + '.', { size: 10 });
     }
     if (m.scen && m.scen.length) {
       d.h2(L('scen_title'));
@@ -3408,7 +3428,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     }
     d.text(L('disclaimer'), { size: 8.8, color: COL.muted });
     // footers
-    d.pages.forEach((cv, i) => { const g = cv.getContext('2d'); g.font = '400 8px ' + MONO; g.fillStyle = COL.muted; g.fillText('RTGap ' + RT.VERSION + ' · Konstantinos Vasilopoulos, PhD Candidate · SHA-256 ' + m.checksum.slice(0, 12) + '…', M, PH - 30); const t2 = L('page') + ' ' + (i + 1) + ' ' + L('of') + ' ' + d.pages.length; g.fillText(t2, PW - M - g.measureText(t2).width, PH - 30); });
+    d.pages.forEach((cv, i) => { const g = cv.getContext('2d'); g.font = '400 8px ' + MONO; g.fillStyle = COL.muted; g.fillText('RTGap ' + RT.VERSION + ' · Konstantinos Vasilopoulos, PhD Candidate · SHA-256 ' + m.checksum.slice(0, 12) + '…' + (m.report?' · Report ID '+m.report.id.slice(0,16):''), M, PH - 30); const t2 = L('page') + ' ' + (i + 1) + ' ' + L('of') + ' ' + d.pages.length; g.fillText(t2, PW - M - g.measureText(t2).width, PH - 30); });
     const jpgs = [];
     for (const cv of d.pages) { const blob = await new Promise((res) => cv.toBlob(res, 'image/jpeg', 0.93)); jpgs.push(new Uint8Array(await blob.arrayBuffer())); }
     return assemble(jpgs, a.inputJson || '');
@@ -3436,6 +3456,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       d.text(a.lang==='el'?'Χωρίς αυτόματη πρόταση. Η επιλογή για αναφορά δεν αποτελεί κλινική έγκριση.':'No automatic suggestion. Report selection is not clinical approval.',{size:10,color:COL.warn,after:4});
     if(m.dec.recommended&&m.sel!==m.dec.recommended)
       d.text(a.lang==='el'?'Η επιλογή διαφέρει από την πρόταση του RTGap.':'The selection differs from the RTGap suggestion.',{size:10,color:COL.warn,after:4});
+    for(const msg of tr.criteria(p,o))d.text(msg,{size:10,color:COL.warn,weight:600,after:4});
     // key instructions
     const notes = [];
     const changed = Math.abs(o.scale - p.s0) > 1e-9;
@@ -3476,7 +3497,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       d.g.fillStyle = COL.muted; d.g.fillText(L('date'), M + 460, d.y + 10); d.y += 30;
     }
     d.text(L('sheet_foot'), { size: 8.6, color: COL.muted });
-    d.pages.forEach((cv, i) => { const g = cv.getContext('2d'); g.font = '400 8px ' + MONO; g.fillStyle = COL.muted; g.fillText('RTGap ' + RT.VERSION + ' · ' + L('sheet_title') + ' · SHA-256 ' + m.checksum.slice(0, 12) + '…', M, PH - 30); const pg = (i + 1) + '/' + d.pages.length; g.fillText(pg, PW - M - g.measureText(pg).width, PH - 30); });
+    d.pages.forEach((cv, i) => { const g = cv.getContext('2d'); g.font = '400 8px ' + MONO; g.fillStyle = COL.muted; g.fillText('RTGap ' + RT.VERSION + ' · ' + L('sheet_title') + ' · SHA-256 ' + m.checksum.slice(0, 12) + '…' + (m.report?' · Report ID '+m.report.id.slice(0,16):''), M, PH - 30); const pg = (i + 1) + '/' + d.pages.length; g.fillText(pg, PW - M - g.measureText(pg).width, PH - 30); });
     const jpgs = [];
     for (const cv of d.pages) { const blob = await new Promise((res) => cv.toBlob(res, 'image/jpeg', 0.93)); jpgs.push(new Uint8Array(await blob.arrayBuffer())); }
     return assemble(jpgs, a.inputJson || '');
@@ -3886,6 +3907,16 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
   }
 
   // ------------------------------------------------------------------ compute
+  // A candidate can be viewed without being selected. Bind a choice to its actual course.
+  function selectionId(m,o){
+    return RT.checksum({key:o.key, status:m.dec.status, suggested:m.dec.recommended?.key || null,
+      cause:m.cfg.gap.cause || '', resume:m.p.resume, delivered:m.p.delivered, course:o.course,
+      start:m.p.rx.start, site:m.p.siteId, model:m.cfg.model || null, planned:m.p.planned,
+      phases:o.phaseDoses || {}, fixed:m.p.fixed});
+  }
+  function needsChoice(m){
+    return !!(m?.p?.remaining && m.sel && !m.explicit && (state.sel || !m.dec.recommended));
+  }
   function compute() {
     if (state.given) { delete state.given._dates; delete state.given._bid; }
     const cfg = toCase(state), m = { cfg, error: null };
@@ -3928,7 +3959,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       }
       m.dec = RT.decide(m.p, opts);
       m.rec0 = RT.recoverable(m.p, m.dec, 0.5); m.rec5 = RT.recoverable(m.p, m.dec, 5);
-      m.sens = m.p.remaining ? RT.sensitivity(m.p, m.dec) : null;
+
       m.scen = null;
       if (cfg.scenarios && m.p.missed.length && m.p.remaining) {
         const os = RT.currentOutageStart(m.p);
@@ -3941,6 +3972,16 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       m.explicit = !!(want && state.selectionId && state.selectionId === selectionId(m,want));
       if(state.selectionId && !m.explicit) delete state.selectionId;
       m.checksum = RT.checksum({ case: m.cfg, engine: RT.VERSION });
+      // Fixed-course ranges follow the screen. Recommendation stability always
+      // compares automatic decisions, including the absence of a recommendation.
+      m.sens = m.p.remaining ? RT.sensitivity(m.p,m.dec) : null;
+      m.displayGrid = m.sel && m.sens && m.sel !== m.sens.option
+        ? RT.sensitivity(m.p,m.dec,m.sens.grid,m.sel) : m.sens;
+      if(m.sel && m.p.remaining){
+        const role=needsChoice(m)?'preview':m.explicit?'selected':'suggested';
+        const id=RT.checksum({input:m.checksum,course:selectionId(m,m.sel),role});
+        m.report={id,role,key:m.sel.key,input:m.checksum,suggestion:m.dec.recommended?.key||null};
+      }
     } catch (e) {
       m.error = e.validation ? e.errors : [{ code: 'e_generic', p: { msg: e.message || String(e) } }];
     }
@@ -4493,12 +4534,16 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
   }
 
   // ------------------------------------------------------------------ results
+  function criterionHtml(m,o){
+    if(!o || !m.p.remaining)return '';
+    return tr.criteria(m.p,o).map(msg=>'<div class="criterion">'+esc(msg)+'</div>').join('');
+  }
   function optionRow(o, i, excluded) {
     const p = model.p, late = o.oars[0];
     const tags = (o.recommended ? `<span class="tag rec">★</span>` : '') + (o.nSat ? `<span class="tag">${tr.wd2[5]} ×${o.nSat}</span>` : '') + (o.nSun ? `<span class="tag">${tr.wd2[6]} ×${o.nSun}</span>` : '') + (o.nBid ? `<span class="tag">BID ×${o.nBid}</span>` : '');
     const why = excluded ? `<div class="why">${o.rejected.map((w) => '✕ ' + esc(tr.reason(w)) + refs(w.refs)).join('<br>')}</div>` : '';
     const sel = !excluded && model.explicit && model.sel === o;
-    return `<tr class="${excluded ? '' : 'pick'} ${sel ? 'sel' : ''}" ${excluded ? '' : `data-opt="${o.key}" tabindex="0" role="button" aria-pressed="${sel}"`}><td class="t">${excluded ? '' : `<span class="tag">${i + 1}</span>`}${esc(tr.optTitle(o))}<br>${tags}${why}</td><td class="n">${tr.f2(o.d)}</td>${dcell(o.tumour.delta, true)}${late ? dcell(late.delta, false) : ''}<td class="n ${o.weeklyInc > 10 ? 'neg' : 'zero'}">${o.weeklyInc > 0.5 ? '+' + o.weeklyInc.toFixed(0) + ' %' : '±0'}</td><td class="n">${o.nNew}</td><td class="n">${esc(tr.dshort(o.end))}</td><td class="n">${tr.sgi(o.ext)}</td></tr>`;
+    return `<tr class="${excluded ? '' : 'pick'} ${sel ? 'sel' : ''}" ${excluded ? '' : `data-opt="${o.key}" tabindex="0" role="button" aria-pressed="${sel}"`}><td class="t">${excluded ? '' : `<span class="tag">${i + 1}</span>`}${esc(tr.optTitle(o))}<br>${tags}${why}${excluded?'':criterionHtml(model,o)}</td><td class="n">${tr.f2(o.d)}</td>${dcell(o.tumour.delta, true)}${late ? dcell(late.delta, false) : ''}<td class="n ${o.weeklyInc > 10 ? 'neg' : 'zero'}">${o.weeklyInc > 0.5 ? '+' + o.weeklyInc.toFixed(0) + ' %' : '±0'}</td><td class="n">${o.nNew}</td><td class="n">${esc(tr.dshort(o.end))}</td><td class="n">${tr.sgi(o.ext)}</td></tr>`;
   }
   function scheduleRow(o, excluded) {
     const L = tr.t, p = model.p, needs = [];
@@ -4512,7 +4557,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     return `<tr class="${model.explicit&&model.sel===o?'chosen-row':''}"><td>${excluded ? title : `<button type="button" class="linkbtn" data-opt="${esc(o.key)}" data-schedule="1">${title}</button>`}${o.recommended ? ' ★' : ''}${model.sel===o?'<small class="row-marker">'+viewLabel(model)+'</small>':''}</td>
       <td>${esc(tr.date(o.end))}</td><td class="n">${o.ext ? tr.sgi(o.ext) : '0'}</td>
       <td>${esc(needs.length ? needs.join(' · ') : L('usual_schedule'))}</td>
-      <td>${flags.length ? `<details><summary class="schedule-flags">${esc(L('schedule_checks'))} (${flags.length})</summary><ul>${flags.map(w => `<li>${esc(tr.reason(w))}${refs(w.refs)}</li>`).join('')}</ul></details>` : '—'}</td></tr>`;
+      <td>${excluded?'':criterionHtml(model,o)}${flags.length ? `<details><summary class="schedule-flags">${esc(L('schedule_checks'))} (${flags.length})</summary><ul>${flags.map(w => `<li>${esc(tr.reason(w))}${refs(w.refs)}</li>`).join('')}</ul></details>` : (!excluded && criterionHtml(model,o)?'':'—')}</td></tr>`;
   }
   function scheduleTable(list, excluded) {
     const L = tr.t;
@@ -4626,7 +4671,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
         ${datum('no_comp', end(base), shift(base))}
         ${datum('sel_end', end(sel), shift(sel), 'chosen ' + (sel ? extensionClass(p, sel) : ''))}
         ${datum('missed_fractions', missed + ' ' + L('fx'), left, missed || p.doseErrors.length ? 'warn' : '')}
-      </dl>${kpiHtml(m, true)}<div class="summary-actions">${shortcut}</div></section>`;
+      </dl>${kpiHtml(m, true)}${criterionHtml(m,m.sel)}<div class="summary-actions">${shortcut}</div></section>`;
     }
     const item = (key, value) => `<div><dt>${esc(L(key))}</dt><dd>${esc(value)}</dd></div>`;
     const metrics = [item('end_plan', tr.date(p.plannedEnd))];
@@ -4634,7 +4679,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       const missed = p.interruptions.reduce((sum, gap) => sum + gap[2], 0);
       metrics.push(item('end_base', tr.date(m.base.end)), item('calendar_shift', m.base.ext ? tr.sgi(m.base.ext) : '0'), item('missed_fractions', String(missed)));
     }
-    return `<section class="card schedule-impact">${title}<dl>${metrics.join('')}</dl>
+    return `<section class="card schedule-impact">${title}<dl>${metrics.join('')}</dl>${criterionHtml(m,m.sel)}
       ${!p.missed.length && !m.base && !p.hasDoseError ? `<p class="hint">${esc(L('pick_missed'))}</p>` : ''}${shortcut}</section>`;
   }
 
@@ -4644,16 +4689,6 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     return m.p.rx.multilevel
       ? o.nNew+' '+tr.t('fx')+' · '+tr.date(o.end)
       : tr.optShort(o);
-  }
-  // A candidate can be viewed without being selected. Bind a choice to its actual course.
-  function selectionId(m,o){
-    return RT.checksum({key:o.key, status:m.dec.status, suggested:m.dec.recommended?.key || null,
-      cause:m.cfg.gap.cause || '', resume:m.p.resume, delivered:m.p.delivered, course:o.course,
-      start:m.p.rx.start, site:m.p.siteId, model:m.cfg.model || null, planned:m.p.planned,
-      phases:o.phaseDoses || {}, fixed:m.p.fixed});
-  }
-  function needsChoice(m){
-    return !!(m?.p?.remaining && m.sel && !m.explicit && (state.sel || !m.dec.recommended));
   }
   function viewLabel(m){
     if(needsChoice(m))return choiceText('Προεπισκόπηση','Preview');
@@ -4706,8 +4741,8 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
                    'The PDF also includes the RTGap suggestion. The treatment sheet follows only your selection.')
       : choiceText('Το ημερολόγιο της αναφοράς και το φύλλο συνεδριών ακολουθούν αυτό το σχήμα.',
                    'The report calendar and the treatment sheet follow this schedule.');
-    return '<div id="export-context"><b>'+esc(tr.optTitle(pick))+'</b> · '+esc(choiceSummary(m,pick))+
-      '<p>'+note+'</p></div>';
+    return '<div id="export-context"><b>'+esc(viewLabel(m))+' · '+esc(tr.optTitle(pick))+'</b> · '+esc(choiceSummary(m,pick))+
+      criterionHtml(m,pick)+'<p>'+note+'</p><small>Report ID · '+m.report.id.slice(0,16)+'</small></div>';
   }
   function changeTable(m,A,B){
     const make=o=>{
@@ -4770,11 +4805,11 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     const collapse = brief && (hasSensitivity || m.rec0 != null);
     let h = `<div id="vbar">${vbarInner()}</div>` + scheduleImpact(m);
     if (!empty || printing) h += `<div class="card decision ${dec.status}" id="decision">
-      ${brief && rec && m.sel && rec.key !== m.sel.key ? `<strong class="distinct">${esc(m.explicit?L('other_sel'):choiceText('Η πρόταση διαφέρει από την προεπισκόπηση.','The suggestion differs from the preview.'))}</strong>` : ''}
+      ${rec && m.sel && rec.key !== m.sel.key ? `<strong class="distinct">${esc(m.explicit?L('other_sel'):choiceText('Η πρόταση διαφέρει από την προεπισκόπηση.','The suggestion differs from the preview.'))}</strong>` : ''}
       <div class="status">${esc(L('st_' + dec.status))}</div><div class="headline">${esc(tr.head(dec.head))}</div>
       ${rec && rec.family !== 'baseline' ? `<p class="subline">${esc(tr.optShort(rec))}</p><p class="small" style="margin:0 0 8px">${esc(L('dec_note'))}</p>` : ''}
       ${collapse ? `<details data-fold="proposalDetail" ${fold('proposalDetail')}><summary class="small">${pill} ${esc(L('proposal_detail'))}</summary>` : ''}
-      ${hasSensitivity ? `<p class="small" style="margin:0 0 8px">${collapse ? '' : pill} ${esc(L('unc'))} (${m.sens.n}): Δ ${esc(p.tumour.name === p.rx.primary || !p.rx.multilevel ? L('col_t').toLowerCase() : p.tumour.name)} ${tr.sg(m.sens.tumourPctRange[0])} … ${tr.sg(m.sens.tumourPctRange[1])} %${p.oars.length ? `, Δ ${esc(p.oars[0].name)} ${tr.sg(m.sens.oarPctRanges[p.oars[0].name][0])} … ${tr.sg(m.sens.oarPctRanges[p.oars[0].name][1])} %` : ''}; ${esc(L(brief ? 'method_same' : 'unc_same'))} ${Math.round(100 * m.sens.sameFraction)} %.</p>` : ''}
+      ${hasSensitivity ? `<p class="small" style="margin:0 0 8px">${collapse ? '' : pill} ${esc(choiceText('Πρόταση RTGap','RTGap suggestion'))} · ${esc(L('unc'))} (${m.sens.n}): Δ ${esc(p.tumour.name === p.rx.primary || !p.rx.multilevel ? L('col_t').toLowerCase() : p.tumour.name)} ${tr.sg(m.sens.tumourPctRange[0])} … ${tr.sg(m.sens.tumourPctRange[1])} %${p.oars.length ? `, Δ ${esc(p.oars[0].name)} ${tr.sg(m.sens.oarPctRanges[p.oars[0].name][0])} … ${tr.sg(m.sens.oarPctRanges[p.oars[0].name][1])} %` : ''}; ${esc(L(brief ? 'method_same' : 'unc_same'))} ${Math.round(100 * m.sens.sameFraction)} %.</p>` : ''}
       ${m.rec0 != null ? `<p class="small" style="margin:0 0 8px">${esc(L('rec_line'))} ${refs(['PUTORA'])}: <b>${Math.round(100 * m.rec0)} %</b> ${esc(L('rec_fixed'))}${m.rec5 != null && m.rec5 > m.rec0 + 0.005 ? `, <b>${Math.round(100 * m.rec5)} %</b> ${esc(L('rec_5'))}` : ''}.${m.base && lcText(m.base) ? ` ${esc(L('ch_uncomp'))}: ${esc(L('lc').toLowerCase())} ${esc(lcText(m.base))}.` : ''}</p>` : ''}
       ${collapse ? '</details>' : ''}
       ${!printing && rec && rec.warnings.length ? `<details class="model-detail cautions" data-fold="suggestionChecks" ${fold('suggestionChecks')}><summary>${state.lang==='el'?'Επισημάνσεις για την πρόταση':'Checks for this suggestion'} (${rec.warnings.length})</summary><ul class="warn">${rec.warnings.map(w=>`<li>${esc(tr.reason(w))}${refs(w.refs)}</li>`).join('')}</ul></details>` : ''}
@@ -4801,14 +4836,14 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       if (p.oars.length) B.map += `<div class="card"><h2>${esc(L('map_title'))} ${refs(['PUTORA'])}</h2><p class="hint">${esc(L('map_sub'))}</p><div class="chartbox" style="height:280px"><canvas id="map" role="img" aria-label="${esc(L('map_title'))}"></canvas></div>
         <div class="legend"><span><i style="background:var(--accent);border-radius:50%"></i>${esc(L('map_feas'))}</span><span><i style="border:1.5px solid var(--muted);border-radius:50%;background:transparent"></i>${esc(L('map_excl'))}</span>${m.given ? `<span><i style="background:var(--warn);transform:rotate(45deg)"></i>${esc(L('map_given'))}</span>` : ''}<span><i style="background:var(--ink);border-radius:50%"></i>${esc(L('ch_planned'))}</span></div></div>`;
       if (m.sel) B.det += detailHtml(m.sel);
-      if (m.sens) {
-        const s = m.sens, g = s.grid;
+      if (m.displayGrid) {
+        const s = m.displayGrid, g = s.grid;
         B.sens += `<div class="card"><h2>${esc(L('robust'))}</h2><p class="hint">${s.n} ${esc(L('rob_grid'))}: ${esc(L('g_ab'))} ${g.tumour_alpha_beta.join(', ')}; ${esc(L('g_rep'))} ${g.repopulation.join(', ')}; ${esc(L('g_tk'))} ${g.kickoff_shift_days.join(', ')}; ${esc(L('g_late'))} ${g.late_alpha_beta.join(', ')}.</p>
-          <p style="margin:0 0 8px">${esc(L('rob_line'))} <b>${esc(tr.optTitle(s.option))}</b></p>
+          <p style="margin:0 0 8px">${esc(L('rob_line'))} <b>${esc(viewLabel(m))} · ${esc(tr.optTitle(s.option))}</b></p>
           <div class="scroll"><table><thead><tr><th>${esc(L('tissues'))}</th><th>Δ EQD2 (Gy)</th><th>Δ %</th></tr></thead><tbody>
           <tr><td>${esc(p.tumour.name)}</td><td class="n">${tr.sg(s.tumourRange[0])} … ${tr.sg(s.tumourRange[1])}</td><td class="n">${tr.sg(s.tumourPctRange[0])} … ${tr.sg(s.tumourPctRange[1])}</td></tr>
           ${Object.keys(s.oarRanges).map((k) => `<tr><td>${esc(k)}</td><td class="n">${tr.sg(s.oarRanges[k][0])} … ${tr.sg(s.oarRanges[k][1])}</td><td class="n">${tr.sg(s.oarPctRanges[k][0])} … ${tr.sg(s.oarPctRanges[k][1])}</td></tr>`).join('')}</tbody></table></div>
-          <p style="margin:12px 0 6px">${esc(L('rob_same'))} <b>${Math.round(100 * s.sameFraction)} %</b>.</p>
+          <p style="margin:12px 0 6px">${esc(choiceText('Αυτόματη απόφαση RTGap','Automatic RTGap decision'))} · ${esc(L('rob_same'))} <b>${Math.round(100 * s.sameFraction)} %</b>.</p>
           <div class="scroll"><table><thead><tr><th>${esc(L('rob_dec'))}</th><th>${esc(L('rob_cases'))}</th><th>${esc(L('rob_drange'))}</th></tr></thead><tbody>${s.decisions.map((d) => `<tr><td>${esc(d.o ? tr.optTitle(d.o) : L('st_clinical_decision'))}</td><td class="n">${d.count} / ${s.n}</td><td class="n">${d.o ? tr.f2(d.dRange[0]) + '–' + tr.f2(d.dRange[1]) : '–'}</td></tr>`).join('')}</tbody></table></div></div>`;
       }
       if (m.scen && m.scen.length) {
@@ -5132,7 +5167,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     if (m.dec.status === 'completed_deviation') lines.push(...m.dec.trace.map(tr.trace));
     if (m.given && m.given.rejected.length) lines.push(L('given_excluded'), ...m.given.rejected.map(tr.reason));
     if (o && p.remaining) {
-      lines.push(viewLabel(m)+' · '+tr.optTitle(o));
+      lines.push(viewLabel(m)+' · '+tr.optTitle(o),...tr.criteria(p,o),'Report ID · '+m.report.id.slice(0,16));
       if(needsChoice(m))lines.push(choiceText('Εκκρεμεί επιβεβαίωση σχήματος','Schedule confirmation pending'));
       if(m.dec.recommended && o!==m.dec.recommended)lines.push(choiceText('Πρόταση RTGap','RTGap suggestion')+' · '+tr.optTitle(m.dec.recommended));
       lines.push(L('remaining') + ': ' + choiceSummary(m,o));
@@ -5478,8 +5513,8 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       return true;
     } catch (e) { toast(tr.t('save_fail')); return false; }
   }
-  const exportJson = () => JSON.stringify({ rtgap: RT.VERSION, software: 'RTGap', case: model.cfg, protocol: {} }, null, 1);
-  const fileStem = () => 'RTGap-' + (state.caseRef ? state.caseRef.replace(/[^\w\-]+/g, '_').slice(0, 40) + '-' : '') + (model.checksum || '').slice(0, 8);
+  const exportJson = () => JSON.stringify({ rtgap: RT.VERSION, software: 'RTGap', case: model.cfg, protocol: {}, report: model.report }, null, 1);
+  const fileStem = () => 'RTGap-' + (state.caseRef ? state.caseRef.replace(/[^\w\-]+/g, '_').slice(0, 40) + '-' : '') + (model.checksum || '').slice(0, 8) + (model.report ? '-' + model.report.id.slice(0,16) : '');
   async function makeSheet() {
     if (needsChoice(model)) return null;
     if (Object.keys(invalid).length || document.body.classList.contains('updating-case')) return null;
@@ -5879,8 +5914,8 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     }
     if (a === 'copysum') { if(needsChoice(model))return; try { navigator.clipboard.writeText(summaryText()).then(() => toast(tr.t('copied')), () => toast(tr.t('save_fail'))); } catch (e) { toast(tr.t('save_fail')); } return; }
     if (a === 'copy') { try { navigator.clipboard.writeText(exportJson()).then(() => toast(tr.t('copied')), () => toast(tr.t('save_fail'))); } catch (e) { toast(tr.t('save_fail')); } return; }
-    if (a === 'sheet') { const old = t.textContent; t.textContent = tr.t('busy'); t.disabled = true; makeSheet().then((blob) => blob && saveFile(fileStem() + '-sheet.pdf', blob, 'application/pdf')).catch(() => toast(tr.t('save_fail'))).then(() => { t.textContent = old; t.disabled = false; }); return; }
-    if (a === 'pdf') { const old = t.textContent; t.textContent = tr.t('busy'); t.disabled = true; makePdf().then((blob) => blob && saveFile(fileStem() + '.pdf', blob, 'application/pdf')).catch(() => toast(tr.t('save_fail'))).then(() => { t.textContent = old; t.disabled = false; }); return; }
+    if (a === 'sheet') { const stem=fileStem(), old = t.textContent; t.textContent = tr.t('busy'); t.disabled = true; makeSheet().then((blob) => blob && saveFile(stem + '-sheet.pdf', blob, 'application/pdf')).catch(() => toast(tr.t('save_fail'))).then(() => { t.textContent = old; t.disabled = false; }); return; }
+    if (a === 'pdf') { const stem=fileStem(), old = t.textContent; t.textContent = tr.t('busy'); t.disabled = true; makePdf().then((blob) => blob && saveFile(stem + '.pdf', blob, 'application/pdf')).catch(() => toast(tr.t('save_fail'))).then(() => { t.textContent = old; t.disabled = false; }); return; }
     if (a === 'dock') { const d = $('#decision') || $('#results'); d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   }
   const theme = () => { try { return localStorage.getItem('rtgap.theme') || 'auto'; } catch (e) { return 'auto'; } };
@@ -5888,6 +5923,27 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     try { localStorage.setItem('rtgap.theme', v); } catch (e) { /* ignore */ }
     if (v === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', v);
     const b = $('#theme'); if (b) { b.innerHTML = '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="' + (v === 'dark' ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.8"/>' + (v === 'auto' ? '<path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/>' : '') + '</svg>'; b.title = tr.t('theme_' + v); b.setAttribute('aria-label', tr.t('theme_' + v)); }
+  }
+  function importReport(j){
+    const s=fromCase(j.case || j,j.case && j.protocol || {});
+    const r=j.report;
+    if(!r)return loadState(s);
+    // Reconstruct from the inputs, never trust imported doses or decision flags.
+    const suggested=r.role==='suggested';
+    s.sel=suggested?null:(typeof r.key==='string' && r.key || '__review');
+    loadState(s);
+    if(model.error || !model.report)return;
+    const o=model.sel;
+    const id=RT.checksum({input:model.checksum,course:selectionId(model,o),role:r.role});
+    if(typeof r.role==='string' && j.rtgap===RT.VERSION && r.input===model.checksum && id===r.id && r.key===o.key &&
+       r.suggestion===(model.dec.recommended?.key||null)){
+      if(r.role==='selected' && selectOption(o.key)){ refresh(true); return; }
+      if(suggested && o===model.dec.recommended)return;
+    }
+    state.sel=o.key;
+    delete state.selectionId;
+    refresh(true);
+    toast(choiceText('Ελέγξτε ξανά το σχήμα πριν από την εξαγωγή.','Review the schedule again before export.'));
   }
   function loadState(s) { const notice = $('#import-error'); if (notice) notice.remove(); s.lang = state.lang; state = s; invalid = {}; tr = I.make(state.lang); refresh(true); }
   // ------------------------------------------------------------------ guided tour
@@ -6012,7 +6068,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       }).catch(() => toast(tr.t('bk_fail'))); return;
     }
     if (t.id === 'csv-imp') { const f = t.files && t.files[0]; if (!f) return; f.text().then((txt) => { const r = importCsv(txt); renderResults(); renderTriage(); renderAudit(); toast(r.ok + ' ' + tr.t('csv_ok') + (r.bad.length ? ' · ' + tr.t('csv_bad') + ' ' + r.bad.slice(0, 8).join(', ') : '')); }).catch(() => toast(tr.t('csv_fail'))); return; }
-    if (t.id === 'imp') { const f = t.files && t.files[0]; if (!f) return; t.value = ''; f.text().then((txt) => { const j = JSON.parse(txt); loadState(fromCase(j.case || j, j.case && j.protocol || {})); }).catch(explainImportError); return; }
+    if (t.id === 'imp') { const f = t.files && t.files[0]; if (!f) return; t.value = ''; f.text().then((txt) => { const j = JSON.parse(txt); importReport(j); }).catch(explainImportError); return; }
     onInput(ev);
   });
   document.addEventListener('click', onClick);
@@ -6969,7 +7025,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       const panel=openStudy();
       const intro=add(panel,'div',null,'ab-body');
       add(intro,'h3',t('Πόσο επηρεάζει την BED η παράταση;','How does prolongation affect BED?'));
-      add(intro,'p',t('Κεφαλή–τράχηλος · Πρώτο κλάσμα την ημέρα 0. Η απώλεια BED δεν είναι δόση προς χορήγηση.','Head and neck · Day 0 is the first fraction. BED loss is not a dose to deliver.'));
+      add(intro,'p',t('Ανεξάρτητο παράδειγμα κεφαλής–τραχήλου · Πρώτο κλάσμα την ημέρα 0. Η απώλεια BED δεν είναι δόση προς χορήγηση.','Independent head and neck example · Day 0 is the first fraction. BED loss is not a dose to deliver.'));
       const controls=add(panel,'div',null,'time-controls');
       function select(label,values,selected){
         const field=add(controls,'label',label);
@@ -7231,7 +7287,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       }
     }
     for(const r of refs.values())record(4,r.short,[],r.text,[r.id],r.use?.[lang]||'',[]);
-    let active=0, scoped=false;
+    let active=0, scoped=true;
     const site=window.__rtgap.state.site;
     records.sort((a,b)=>a.kind-b.kind || Number(b.rel.includes(site))-Number(a.rel.includes(site)));
     dlg.replaceChildren();
@@ -7309,7 +7365,8 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
         b.setAttribute('aria-pressed',String(i===active));
         b.textContent=labels[i]+' '+hits.filter(r=>!i||r.kind===i).length;
       });
-      scope.setAttribute('aria-pressed',String(scoped));
+      scope.textContent=scoped?t('Όλα τα προφίλ','All profiles'):t('Τρέχον προφίλ','Current profile');
+      scope.title=scoped?scope.textContent:siteName(site);
       const visible=hits.filter(r=>!active||r.kind===active);
       msg.textContent=(scoped?siteName(site)+' · ':'')+visible.length+t(' αποτελέσματα',' results');
       list.replaceChildren();list.scrollTop=0;

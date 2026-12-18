@@ -260,6 +260,16 @@
   }
 
   // ------------------------------------------------------------------ compute
+  // A candidate can be viewed without being selected. Bind a choice to its actual course.
+  function selectionId(m,o){
+    return RT.checksum({key:o.key, status:m.dec.status, suggested:m.dec.recommended?.key || null,
+      cause:m.cfg.gap.cause || '', resume:m.p.resume, delivered:m.p.delivered, course:o.course,
+      start:m.p.rx.start, site:m.p.siteId, model:m.cfg.model || null, planned:m.p.planned,
+      phases:o.phaseDoses || {}, fixed:m.p.fixed});
+  }
+  function needsChoice(m){
+    return !!(m?.p?.remaining && m.sel && !m.explicit && (state.sel || !m.dec.recommended));
+  }
   function compute() {
     if (state.given) { delete state.given._dates; delete state.given._bid; }
     const cfg = toCase(state), m = { cfg, error: null };
@@ -302,7 +312,7 @@
       }
       m.dec = RT.decide(m.p, opts);
       m.rec0 = RT.recoverable(m.p, m.dec, 0.5); m.rec5 = RT.recoverable(m.p, m.dec, 5);
-      m.sens = m.p.remaining ? RT.sensitivity(m.p, m.dec) : null;
+
       m.scen = null;
       if (cfg.scenarios && m.p.missed.length && m.p.remaining) {
         const os = RT.currentOutageStart(m.p);
@@ -315,6 +325,16 @@
       m.explicit = !!(want && state.selectionId && state.selectionId === selectionId(m,want));
       if(state.selectionId && !m.explicit) delete state.selectionId;
       m.checksum = RT.checksum({ case: m.cfg, engine: RT.VERSION });
+      // Fixed-course ranges follow the screen. Recommendation stability always
+      // compares automatic decisions, including the absence of a recommendation.
+      m.sens = m.p.remaining ? RT.sensitivity(m.p,m.dec) : null;
+      m.displayGrid = m.sel && m.sens && m.sel !== m.sens.option
+        ? RT.sensitivity(m.p,m.dec,m.sens.grid,m.sel) : m.sens;
+      if(m.sel && m.p.remaining){
+        const role=needsChoice(m)?'preview':m.explicit?'selected':'suggested';
+        const id=RT.checksum({input:m.checksum,course:selectionId(m,m.sel),role});
+        m.report={id,role,key:m.sel.key,input:m.checksum,suggestion:m.dec.recommended?.key||null};
+      }
     } catch (e) {
       m.error = e.validation ? e.errors : [{ code: 'e_generic', p: { msg: e.message || String(e) } }];
     }
@@ -867,12 +887,16 @@
   }
 
   // ------------------------------------------------------------------ results
+  function criterionHtml(m,o){
+    if(!o || !m.p.remaining)return '';
+    return tr.criteria(m.p,o).map(msg=>'<div class="criterion">'+esc(msg)+'</div>').join('');
+  }
   function optionRow(o, i, excluded) {
     const p = model.p, late = o.oars[0];
     const tags = (o.recommended ? `<span class="tag rec">★</span>` : '') + (o.nSat ? `<span class="tag">${tr.wd2[5]} ×${o.nSat}</span>` : '') + (o.nSun ? `<span class="tag">${tr.wd2[6]} ×${o.nSun}</span>` : '') + (o.nBid ? `<span class="tag">BID ×${o.nBid}</span>` : '');
     const why = excluded ? `<div class="why">${o.rejected.map((w) => '✕ ' + esc(tr.reason(w)) + refs(w.refs)).join('<br>')}</div>` : '';
     const sel = !excluded && model.explicit && model.sel === o;
-    return `<tr class="${excluded ? '' : 'pick'} ${sel ? 'sel' : ''}" ${excluded ? '' : `data-opt="${o.key}" tabindex="0" role="button" aria-pressed="${sel}"`}><td class="t">${excluded ? '' : `<span class="tag">${i + 1}</span>`}${esc(tr.optTitle(o))}<br>${tags}${why}</td><td class="n">${tr.f2(o.d)}</td>${dcell(o.tumour.delta, true)}${late ? dcell(late.delta, false) : ''}<td class="n ${o.weeklyInc > 10 ? 'neg' : 'zero'}">${o.weeklyInc > 0.5 ? '+' + o.weeklyInc.toFixed(0) + ' %' : '±0'}</td><td class="n">${o.nNew}</td><td class="n">${esc(tr.dshort(o.end))}</td><td class="n">${tr.sgi(o.ext)}</td></tr>`;
+    return `<tr class="${excluded ? '' : 'pick'} ${sel ? 'sel' : ''}" ${excluded ? '' : `data-opt="${o.key}" tabindex="0" role="button" aria-pressed="${sel}"`}><td class="t">${excluded ? '' : `<span class="tag">${i + 1}</span>`}${esc(tr.optTitle(o))}<br>${tags}${why}${excluded?'':criterionHtml(model,o)}</td><td class="n">${tr.f2(o.d)}</td>${dcell(o.tumour.delta, true)}${late ? dcell(late.delta, false) : ''}<td class="n ${o.weeklyInc > 10 ? 'neg' : 'zero'}">${o.weeklyInc > 0.5 ? '+' + o.weeklyInc.toFixed(0) + ' %' : '±0'}</td><td class="n">${o.nNew}</td><td class="n">${esc(tr.dshort(o.end))}</td><td class="n">${tr.sgi(o.ext)}</td></tr>`;
   }
   function scheduleRow(o, excluded) {
     const L = tr.t, p = model.p, needs = [];
@@ -886,7 +910,7 @@
     return `<tr class="${model.explicit&&model.sel===o?'chosen-row':''}"><td>${excluded ? title : `<button type="button" class="linkbtn" data-opt="${esc(o.key)}" data-schedule="1">${title}</button>`}${o.recommended ? ' ★' : ''}${model.sel===o?'<small class="row-marker">'+viewLabel(model)+'</small>':''}</td>
       <td>${esc(tr.date(o.end))}</td><td class="n">${o.ext ? tr.sgi(o.ext) : '0'}</td>
       <td>${esc(needs.length ? needs.join(' · ') : L('usual_schedule'))}</td>
-      <td>${flags.length ? `<details><summary class="schedule-flags">${esc(L('schedule_checks'))} (${flags.length})</summary><ul>${flags.map(w => `<li>${esc(tr.reason(w))}${refs(w.refs)}</li>`).join('')}</ul></details>` : '—'}</td></tr>`;
+      <td>${excluded?'':criterionHtml(model,o)}${flags.length ? `<details><summary class="schedule-flags">${esc(L('schedule_checks'))} (${flags.length})</summary><ul>${flags.map(w => `<li>${esc(tr.reason(w))}${refs(w.refs)}</li>`).join('')}</ul></details>` : (!excluded && criterionHtml(model,o)?'':'—')}</td></tr>`;
   }
   function scheduleTable(list, excluded) {
     const L = tr.t;
@@ -1000,7 +1024,7 @@
         ${datum('no_comp', end(base), shift(base))}
         ${datum('sel_end', end(sel), shift(sel), 'chosen ' + (sel ? extensionClass(p, sel) : ''))}
         ${datum('missed_fractions', missed + ' ' + L('fx'), left, missed || p.doseErrors.length ? 'warn' : '')}
-      </dl>${kpiHtml(m, true)}<div class="summary-actions">${shortcut}</div></section>`;
+      </dl>${kpiHtml(m, true)}${criterionHtml(m,m.sel)}<div class="summary-actions">${shortcut}</div></section>`;
     }
     const item = (key, value) => `<div><dt>${esc(L(key))}</dt><dd>${esc(value)}</dd></div>`;
     const metrics = [item('end_plan', tr.date(p.plannedEnd))];
@@ -1008,7 +1032,7 @@
       const missed = p.interruptions.reduce((sum, gap) => sum + gap[2], 0);
       metrics.push(item('end_base', tr.date(m.base.end)), item('calendar_shift', m.base.ext ? tr.sgi(m.base.ext) : '0'), item('missed_fractions', String(missed)));
     }
-    return `<section class="card schedule-impact">${title}<dl>${metrics.join('')}</dl>
+    return `<section class="card schedule-impact">${title}<dl>${metrics.join('')}</dl>${criterionHtml(m,m.sel)}
       ${!p.missed.length && !m.base && !p.hasDoseError ? `<p class="hint">${esc(L('pick_missed'))}</p>` : ''}${shortcut}</section>`;
   }
 
@@ -1018,16 +1042,6 @@
     return m.p.rx.multilevel
       ? o.nNew+' '+tr.t('fx')+' · '+tr.date(o.end)
       : tr.optShort(o);
-  }
-  // A candidate can be viewed without being selected. Bind a choice to its actual course.
-  function selectionId(m,o){
-    return RT.checksum({key:o.key, status:m.dec.status, suggested:m.dec.recommended?.key || null,
-      cause:m.cfg.gap.cause || '', resume:m.p.resume, delivered:m.p.delivered, course:o.course,
-      start:m.p.rx.start, site:m.p.siteId, model:m.cfg.model || null, planned:m.p.planned,
-      phases:o.phaseDoses || {}, fixed:m.p.fixed});
-  }
-  function needsChoice(m){
-    return !!(m?.p?.remaining && m.sel && !m.explicit && (state.sel || !m.dec.recommended));
   }
   function viewLabel(m){
     if(needsChoice(m))return choiceText('Προεπισκόπηση','Preview');
@@ -1080,8 +1094,8 @@
                    'The PDF also includes the RTGap suggestion. The treatment sheet follows only your selection.')
       : choiceText('Το ημερολόγιο της αναφοράς και το φύλλο συνεδριών ακολουθούν αυτό το σχήμα.',
                    'The report calendar and the treatment sheet follow this schedule.');
-    return '<div id="export-context"><b>'+esc(tr.optTitle(pick))+'</b> · '+esc(choiceSummary(m,pick))+
-      '<p>'+note+'</p></div>';
+    return '<div id="export-context"><b>'+esc(viewLabel(m))+' · '+esc(tr.optTitle(pick))+'</b> · '+esc(choiceSummary(m,pick))+
+      criterionHtml(m,pick)+'<p>'+note+'</p><small>Report ID · '+m.report.id.slice(0,16)+'</small></div>';
   }
   function changeTable(m,A,B){
     const make=o=>{
@@ -1144,11 +1158,11 @@
     const collapse = brief && (hasSensitivity || m.rec0 != null);
     let h = `<div id="vbar">${vbarInner()}</div>` + scheduleImpact(m);
     if (!empty || printing) h += `<div class="card decision ${dec.status}" id="decision">
-      ${brief && rec && m.sel && rec.key !== m.sel.key ? `<strong class="distinct">${esc(m.explicit?L('other_sel'):choiceText('Η πρόταση διαφέρει από την προεπισκόπηση.','The suggestion differs from the preview.'))}</strong>` : ''}
+      ${rec && m.sel && rec.key !== m.sel.key ? `<strong class="distinct">${esc(m.explicit?L('other_sel'):choiceText('Η πρόταση διαφέρει από την προεπισκόπηση.','The suggestion differs from the preview.'))}</strong>` : ''}
       <div class="status">${esc(L('st_' + dec.status))}</div><div class="headline">${esc(tr.head(dec.head))}</div>
       ${rec && rec.family !== 'baseline' ? `<p class="subline">${esc(tr.optShort(rec))}</p><p class="small" style="margin:0 0 8px">${esc(L('dec_note'))}</p>` : ''}
       ${collapse ? `<details data-fold="proposalDetail" ${fold('proposalDetail')}><summary class="small">${pill} ${esc(L('proposal_detail'))}</summary>` : ''}
-      ${hasSensitivity ? `<p class="small" style="margin:0 0 8px">${collapse ? '' : pill} ${esc(L('unc'))} (${m.sens.n}): Δ ${esc(p.tumour.name === p.rx.primary || !p.rx.multilevel ? L('col_t').toLowerCase() : p.tumour.name)} ${tr.sg(m.sens.tumourPctRange[0])} … ${tr.sg(m.sens.tumourPctRange[1])} %${p.oars.length ? `, Δ ${esc(p.oars[0].name)} ${tr.sg(m.sens.oarPctRanges[p.oars[0].name][0])} … ${tr.sg(m.sens.oarPctRanges[p.oars[0].name][1])} %` : ''}; ${esc(L(brief ? 'method_same' : 'unc_same'))} ${Math.round(100 * m.sens.sameFraction)} %.</p>` : ''}
+      ${hasSensitivity ? `<p class="small" style="margin:0 0 8px">${collapse ? '' : pill} ${esc(choiceText('Πρόταση RTGap','RTGap suggestion'))} · ${esc(L('unc'))} (${m.sens.n}): Δ ${esc(p.tumour.name === p.rx.primary || !p.rx.multilevel ? L('col_t').toLowerCase() : p.tumour.name)} ${tr.sg(m.sens.tumourPctRange[0])} … ${tr.sg(m.sens.tumourPctRange[1])} %${p.oars.length ? `, Δ ${esc(p.oars[0].name)} ${tr.sg(m.sens.oarPctRanges[p.oars[0].name][0])} … ${tr.sg(m.sens.oarPctRanges[p.oars[0].name][1])} %` : ''}; ${esc(L(brief ? 'method_same' : 'unc_same'))} ${Math.round(100 * m.sens.sameFraction)} %.</p>` : ''}
       ${m.rec0 != null ? `<p class="small" style="margin:0 0 8px">${esc(L('rec_line'))} ${refs(['PUTORA'])}: <b>${Math.round(100 * m.rec0)} %</b> ${esc(L('rec_fixed'))}${m.rec5 != null && m.rec5 > m.rec0 + 0.005 ? `, <b>${Math.round(100 * m.rec5)} %</b> ${esc(L('rec_5'))}` : ''}.${m.base && lcText(m.base) ? ` ${esc(L('ch_uncomp'))}: ${esc(L('lc').toLowerCase())} ${esc(lcText(m.base))}.` : ''}</p>` : ''}
       ${collapse ? '</details>' : ''}
       ${!printing && rec && rec.warnings.length ? `<details class="model-detail cautions" data-fold="suggestionChecks" ${fold('suggestionChecks')}><summary>${state.lang==='el'?'Επισημάνσεις για την πρόταση':'Checks for this suggestion'} (${rec.warnings.length})</summary><ul class="warn">${rec.warnings.map(w=>`<li>${esc(tr.reason(w))}${refs(w.refs)}</li>`).join('')}</ul></details>` : ''}
@@ -1175,14 +1189,14 @@
       if (p.oars.length) B.map += `<div class="card"><h2>${esc(L('map_title'))} ${refs(['PUTORA'])}</h2><p class="hint">${esc(L('map_sub'))}</p><div class="chartbox" style="height:280px"><canvas id="map" role="img" aria-label="${esc(L('map_title'))}"></canvas></div>
         <div class="legend"><span><i style="background:var(--accent);border-radius:50%"></i>${esc(L('map_feas'))}</span><span><i style="border:1.5px solid var(--muted);border-radius:50%;background:transparent"></i>${esc(L('map_excl'))}</span>${m.given ? `<span><i style="background:var(--warn);transform:rotate(45deg)"></i>${esc(L('map_given'))}</span>` : ''}<span><i style="background:var(--ink);border-radius:50%"></i>${esc(L('ch_planned'))}</span></div></div>`;
       if (m.sel) B.det += detailHtml(m.sel);
-      if (m.sens) {
-        const s = m.sens, g = s.grid;
+      if (m.displayGrid) {
+        const s = m.displayGrid, g = s.grid;
         B.sens += `<div class="card"><h2>${esc(L('robust'))}</h2><p class="hint">${s.n} ${esc(L('rob_grid'))}: ${esc(L('g_ab'))} ${g.tumour_alpha_beta.join(', ')}; ${esc(L('g_rep'))} ${g.repopulation.join(', ')}; ${esc(L('g_tk'))} ${g.kickoff_shift_days.join(', ')}; ${esc(L('g_late'))} ${g.late_alpha_beta.join(', ')}.</p>
-          <p style="margin:0 0 8px">${esc(L('rob_line'))} <b>${esc(tr.optTitle(s.option))}</b></p>
+          <p style="margin:0 0 8px">${esc(L('rob_line'))} <b>${esc(viewLabel(m))} · ${esc(tr.optTitle(s.option))}</b></p>
           <div class="scroll"><table><thead><tr><th>${esc(L('tissues'))}</th><th>Δ EQD2 (Gy)</th><th>Δ %</th></tr></thead><tbody>
           <tr><td>${esc(p.tumour.name)}</td><td class="n">${tr.sg(s.tumourRange[0])} … ${tr.sg(s.tumourRange[1])}</td><td class="n">${tr.sg(s.tumourPctRange[0])} … ${tr.sg(s.tumourPctRange[1])}</td></tr>
           ${Object.keys(s.oarRanges).map((k) => `<tr><td>${esc(k)}</td><td class="n">${tr.sg(s.oarRanges[k][0])} … ${tr.sg(s.oarRanges[k][1])}</td><td class="n">${tr.sg(s.oarPctRanges[k][0])} … ${tr.sg(s.oarPctRanges[k][1])}</td></tr>`).join('')}</tbody></table></div>
-          <p style="margin:12px 0 6px">${esc(L('rob_same'))} <b>${Math.round(100 * s.sameFraction)} %</b>.</p>
+          <p style="margin:12px 0 6px">${esc(choiceText('Αυτόματη απόφαση RTGap','Automatic RTGap decision'))} · ${esc(L('rob_same'))} <b>${Math.round(100 * s.sameFraction)} %</b>.</p>
           <div class="scroll"><table><thead><tr><th>${esc(L('rob_dec'))}</th><th>${esc(L('rob_cases'))}</th><th>${esc(L('rob_drange'))}</th></tr></thead><tbody>${s.decisions.map((d) => `<tr><td>${esc(d.o ? tr.optTitle(d.o) : L('st_clinical_decision'))}</td><td class="n">${d.count} / ${s.n}</td><td class="n">${d.o ? tr.f2(d.dRange[0]) + '–' + tr.f2(d.dRange[1]) : '–'}</td></tr>`).join('')}</tbody></table></div></div>`;
       }
       if (m.scen && m.scen.length) {
@@ -1506,7 +1520,7 @@
     if (m.dec.status === 'completed_deviation') lines.push(...m.dec.trace.map(tr.trace));
     if (m.given && m.given.rejected.length) lines.push(L('given_excluded'), ...m.given.rejected.map(tr.reason));
     if (o && p.remaining) {
-      lines.push(viewLabel(m)+' · '+tr.optTitle(o));
+      lines.push(viewLabel(m)+' · '+tr.optTitle(o),...tr.criteria(p,o),'Report ID · '+m.report.id.slice(0,16));
       if(needsChoice(m))lines.push(choiceText('Εκκρεμεί επιβεβαίωση σχήματος','Schedule confirmation pending'));
       if(m.dec.recommended && o!==m.dec.recommended)lines.push(choiceText('Πρόταση RTGap','RTGap suggestion')+' · '+tr.optTitle(m.dec.recommended));
       lines.push(L('remaining') + ': ' + choiceSummary(m,o));
@@ -1852,8 +1866,8 @@
       return true;
     } catch (e) { toast(tr.t('save_fail')); return false; }
   }
-  const exportJson = () => JSON.stringify({ rtgap: RT.VERSION, software: 'RTGap', case: model.cfg, protocol: {} }, null, 1);
-  const fileStem = () => 'RTGap-' + (state.caseRef ? state.caseRef.replace(/[^\w\-]+/g, '_').slice(0, 40) + '-' : '') + (model.checksum || '').slice(0, 8);
+  const exportJson = () => JSON.stringify({ rtgap: RT.VERSION, software: 'RTGap', case: model.cfg, protocol: {}, report: model.report }, null, 1);
+  const fileStem = () => 'RTGap-' + (state.caseRef ? state.caseRef.replace(/[^\w\-]+/g, '_').slice(0, 40) + '-' : '') + (model.checksum || '').slice(0, 8) + (model.report ? '-' + model.report.id.slice(0,16) : '');
   async function makeSheet() {
     if (needsChoice(model)) return null;
     if (Object.keys(invalid).length || document.body.classList.contains('updating-case')) return null;
@@ -2253,8 +2267,8 @@
     }
     if (a === 'copysum') { if(needsChoice(model))return; try { navigator.clipboard.writeText(summaryText()).then(() => toast(tr.t('copied')), () => toast(tr.t('save_fail'))); } catch (e) { toast(tr.t('save_fail')); } return; }
     if (a === 'copy') { try { navigator.clipboard.writeText(exportJson()).then(() => toast(tr.t('copied')), () => toast(tr.t('save_fail'))); } catch (e) { toast(tr.t('save_fail')); } return; }
-    if (a === 'sheet') { const old = t.textContent; t.textContent = tr.t('busy'); t.disabled = true; makeSheet().then((blob) => blob && saveFile(fileStem() + '-sheet.pdf', blob, 'application/pdf')).catch(() => toast(tr.t('save_fail'))).then(() => { t.textContent = old; t.disabled = false; }); return; }
-    if (a === 'pdf') { const old = t.textContent; t.textContent = tr.t('busy'); t.disabled = true; makePdf().then((blob) => blob && saveFile(fileStem() + '.pdf', blob, 'application/pdf')).catch(() => toast(tr.t('save_fail'))).then(() => { t.textContent = old; t.disabled = false; }); return; }
+    if (a === 'sheet') { const stem=fileStem(), old = t.textContent; t.textContent = tr.t('busy'); t.disabled = true; makeSheet().then((blob) => blob && saveFile(stem + '-sheet.pdf', blob, 'application/pdf')).catch(() => toast(tr.t('save_fail'))).then(() => { t.textContent = old; t.disabled = false; }); return; }
+    if (a === 'pdf') { const stem=fileStem(), old = t.textContent; t.textContent = tr.t('busy'); t.disabled = true; makePdf().then((blob) => blob && saveFile(stem + '.pdf', blob, 'application/pdf')).catch(() => toast(tr.t('save_fail'))).then(() => { t.textContent = old; t.disabled = false; }); return; }
     if (a === 'dock') { const d = $('#decision') || $('#results'); d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   }
   const theme = () => { try { return localStorage.getItem('rtgap.theme') || 'auto'; } catch (e) { return 'auto'; } };
@@ -2262,6 +2276,27 @@
     try { localStorage.setItem('rtgap.theme', v); } catch (e) { /* ignore */ }
     if (v === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', v);
     const b = $('#theme'); if (b) { b.innerHTML = '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="' + (v === 'dark' ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.8"/>' + (v === 'auto' ? '<path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/>' : '') + '</svg>'; b.title = tr.t('theme_' + v); b.setAttribute('aria-label', tr.t('theme_' + v)); }
+  }
+  function importReport(j){
+    const s=fromCase(j.case || j,j.case && j.protocol || {});
+    const r=j.report;
+    if(!r)return loadState(s);
+    // Reconstruct from the inputs, never trust imported doses or decision flags.
+    const suggested=r.role==='suggested';
+    s.sel=suggested?null:(typeof r.key==='string' && r.key || '__review');
+    loadState(s);
+    if(model.error || !model.report)return;
+    const o=model.sel;
+    const id=RT.checksum({input:model.checksum,course:selectionId(model,o),role:r.role});
+    if(typeof r.role==='string' && j.rtgap===RT.VERSION && r.input===model.checksum && id===r.id && r.key===o.key &&
+       r.suggestion===(model.dec.recommended?.key||null)){
+      if(r.role==='selected' && selectOption(o.key)){ refresh(true); return; }
+      if(suggested && o===model.dec.recommended)return;
+    }
+    state.sel=o.key;
+    delete state.selectionId;
+    refresh(true);
+    toast(choiceText('Ελέγξτε ξανά το σχήμα πριν από την εξαγωγή.','Review the schedule again before export.'));
   }
   function loadState(s) { const notice = $('#import-error'); if (notice) notice.remove(); s.lang = state.lang; state = s; invalid = {}; tr = I.make(state.lang); refresh(true); }
   // ------------------------------------------------------------------ guided tour
@@ -2386,7 +2421,7 @@
       }).catch(() => toast(tr.t('bk_fail'))); return;
     }
     if (t.id === 'csv-imp') { const f = t.files && t.files[0]; if (!f) return; f.text().then((txt) => { const r = importCsv(txt); renderResults(); renderTriage(); renderAudit(); toast(r.ok + ' ' + tr.t('csv_ok') + (r.bad.length ? ' · ' + tr.t('csv_bad') + ' ' + r.bad.slice(0, 8).join(', ') : '')); }).catch(() => toast(tr.t('csv_fail'))); return; }
-    if (t.id === 'imp') { const f = t.files && t.files[0]; if (!f) return; t.value = ''; f.text().then((txt) => { const j = JSON.parse(txt); loadState(fromCase(j.case || j, j.case && j.protocol || {})); }).catch(explainImportError); return; }
+    if (t.id === 'imp') { const f = t.files && t.files[0]; if (!f) return; t.value = ''; f.text().then((txt) => { const j = JSON.parse(txt); importReport(j); }).catch(explainImportError); return; }
     onInput(ev);
   });
   document.addEventListener('click', onClick);

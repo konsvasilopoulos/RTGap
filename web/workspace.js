@@ -60,7 +60,7 @@
     showChanges(impact);
     const link=$('#sec-3 a[href^="#"]');
     if(link)link.href=invalid?'#impact':'#review';
-    impact.querySelectorAll('.review-jump,#different-choice,#scope-detail').forEach(el=>el.remove());
+    impact.querySelectorAll('.review-jump,#different-choice,#scope-detail,#fixed-dose-check').forEach(el=>el.remove());
     const old=$('#week-profile');
     if(old)old.remove();
     const schedule=$('.schedule-impact');
@@ -99,6 +99,13 @@
       }
       const jump=add(impact,'a',lang('Έλεγχος σχημάτων και αναφορά','Review schedules and report'),'btn pri review-jump');
       jump.href='#review';
+      const rec=m.dec.recommended;
+      if(ready && (!rec || rec.ext>0 || rec.nNew!==p.remaining || Math.abs(rec.d-p.dCur)>1e-9)){
+        const fixed=add(impact,'button',lang('Έλεγχος ημερολογίων με ίδια δόση','Check fixed-dose calendars'),'btn sm');
+        fixed.id='fixed-dose-check';fixed.type='button';
+        fixed.setAttribute('aria-haspopup','dialog');
+        fixed.onclick=()=>compare.click();
+      }
       if(reason){
         const detail=add(impact,'details','','model-detail');
         detail.id='scope-detail';

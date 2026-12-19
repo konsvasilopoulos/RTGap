@@ -110,3 +110,6 @@ html:has(#cr[open]) {overflow:hidden}
   #cr .cr-inspect .cr-peaks td,#cr .cr-inspect .cr-peaks th {padding:2px 0}
   #cr .cr-inspect details {margin-top:5px}
 }
+/* Keep row identity and controls visible when scrolling a long course. */
+#cr .cr-calendar th:first-child {position:sticky;left:0;z-index:1;background:#fff;box-shadow:1px 0 var(--cr-line)}
+#cr .cr-wrap:focus-visible {outline:2px solid var(--cr-blue);outline-offset:3px}

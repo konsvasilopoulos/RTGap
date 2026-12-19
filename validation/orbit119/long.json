@@ -1,0 +1,33 @@
+{
+  "site": "hn_scc",
+  "prescription": {
+    "start": "2026-01-05",
+    "n_fractions": 35,
+    "dose_per_fraction": 2
+  },
+  "gap": {
+    "missed_dates": [
+      "2026-02-02",
+      "2026-02-03",
+      "2026-02-04"
+    ],
+    "cause": "machine"
+  },
+  "constraints": {
+    "allow_saturday": false,
+    "allow_sunday": true,
+    "allow_bid": true,
+    "bid_interval_h": 6,
+    "max_tumour_deficit_pct": 1,
+    "max_late_increase_pct": 3,
+    "max_fractions_per_week": 6
+  },
+  "oars": [
+    {
+      "name": "Late3",
+      "alpha_beta": 3,
+      "repair_half_time_h": 4.4,
+      "dose_ratio": 1
+    }
+  ]
+}

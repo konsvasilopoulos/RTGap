@@ -2,6 +2,7 @@
 Run python validation/first_visit.py with Playwright and Chrome.
 """
 import json
+import os
 from datetime import datetime, timezone
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -123,7 +124,7 @@ if __name__ == "__main__":
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(root))) as srv:
         Thread(target=srv.serve_forever, daemon=True).start()
         with sync_playwright() as pw:
-            browser = pw.chromium.launch(channel="chrome")
+            browser = pw.chromium.launch(executable_path=os.environ["CHROMIUM"]) if os.getenv("CHROMIUM") else pw.chromium.launch(channel="chrome")
             for locale, width in [("el-GR", 1366), ("en-US", 1440)]:
                 exercise(browser, f"http://127.0.0.1:{srv.server_port}/", locale, width)
             date_probe(browser, f"http://127.0.0.1:{srv.server_port}/", root)

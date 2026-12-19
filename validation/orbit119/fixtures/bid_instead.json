@@ -1,0 +1,46 @@
+{
+  "site": "hn_scc",
+  "prescription": {
+    "start": "2026-01-05",
+    "n_fractions": 35,
+    "dose_per_fraction": 2
+  },
+  "gap": {
+    "missed_dates": [
+      "2026-02-06"
+    ],
+    "cause": "machine"
+  },
+  "constraints": {
+    "allow_sunday": false
+  },
+  "oars": [
+    {
+      "name": "Late",
+      "alpha_beta": 3,
+      "repair_half_time_h": 4.4
+    }
+  ],
+  "custom_options": [
+    {
+      "name": "given",
+      "strategy": "dose",
+      "dose": 2,
+      "dates": [
+        "2026-02-09",
+        "2026-02-10",
+        "2026-02-11",
+        "2026-02-12",
+        "2026-02-13",
+        "2026-02-16",
+        "2026-02-17",
+        "2026-02-18",
+        "2026-02-19",
+        "2026-02-20"
+      ],
+      "bid_dates": [
+        "2026-02-09"
+      ]
+    }
+  ]
+}

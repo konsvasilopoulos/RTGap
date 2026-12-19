@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.19.0 · Orbit — 2026-12-19
+
+* Isolate entered schedules from suggestions, fallback candidates, recovery estimates and automatic grid selection in both implementations. Retain manual selection and reports. Older custom suggestions require review on import.
+* Compare observed courses by date, slot, phase and dose. Report non-evaluable records separately. See the [validation migration notes](validation/README.md).
+* Extend the separate research calendar browser to 42 days for eligible fixed-dose weekday courses. Show grouped examples for longer windows without adding them to the automatic decision.
+* Distinguish informational percentage warnings from dose-change criteria, link the RCR bladder consensus and locate the worked bowel example. Radiobiological defaults, feasibility limits and rankings of generated courses stay unchanged.
+* Add [synthetic regression tests](validation/orbit119/README.md) and bilingual export checks.
+
 ## 1.18.0 · Orbit — 2026-12-18
 
 * Prioritise the exported schedule and flag configured automatic-selection thresholds in both languages.

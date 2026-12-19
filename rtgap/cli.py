@@ -74,41 +74,21 @@ def _plan(args) -> int:
 
 
 def _validate(args) -> int:
-    """Retrospective validation: each case file holds the interruption and, as its first
-    ``custom_options`` entry, the schedule that was actually given. The tool's suggestion and the
-    given schedule are evaluated side by side."""
+    """Compare past courses with predictions made without their recorded schedule."""
     import csv
     import pathlib
-    from .analysis import local_control_loss
-    protocol = load_file(args.protocol) if args.protocol else {}
+    from .comparison import compare_case
+    protocol = load_file(args.protocol) if args.protocol else None
     rows = []
-    files = sorted(f for f in pathlib.Path(args.folder).iterdir() if f.suffix.lower() in (".yaml", ".yml", ".json"))
-    for f in files:
-        cfg = load_file(f)
-        if "case" in cfg and "prescription" not in cfg:
-            cfg = cfg["case"]
-        try:
-            planner, custom = planner_from_dict(cfg, protocol)
-        except Exception as exc:                      # noqa: BLE001 - report and continue
-            rows.append({"case": f.name, "status": f"error: {exc}"})
+    for f in sorted(pathlib.Path(args.folder).iterdir()):
+        if f.suffix.lower() not in (".yaml", ".yml", ".json"):
             continue
-        dec = decide(planner, planner.options())
-        sug = dec.recommended
-        row = {"case": f.name, "site": planner.rules.site_id or "", "status": dec.status,
-               "tool_schedule": f"{sug.n_new} x {sug.dose_per_fraction:.2f} Gy ({sug.title})" if sug else "; ".join(o.title for o in dec.candidates),
-               "tool_end": sug.end_date.isoformat() if sug else "", "tool_d_tumour": round(sug.tumour.delta, 2) if sug else "",
-               "tool_d_late_pct": round(sug.max_late_increase_pct, 1) if sug else ""}
-        if custom:
-            g = custom[0]
-            decide(planner, [g] + planner.options())   # fills warnings / rule violations of the given schedule
-            lc = local_control_loss(planner, g)
-            same = bool(sug) and sug.end_date == g.end_date and sug.n_new == g.n_new and abs(sug.dose_per_fraction - g.dose_per_fraction) < 0.011
-            row.update({"given_schedule": f"{g.n_new} x {g.dose_per_fraction:.2f} Gy", "given_end": g.end_date.isoformat(),
-                        "given_ext_days": g.extension_days, "given_d_tumour": round(g.tumour.delta, 2),
-                        "given_d_late_pct": round(g.max_late_increase_pct, 1), "given_peak7_pct": round(g.weekly_increase_pct),
-                        "given_lc_loss_pct": f"{lc[0]:.1f}-{lc[1]:.1f}" if lc else "",
-                        "given_rule_violations": "; ".join(g.rejected), "same_as_tool": "yes" if same else "no"})
-        rows.append(row)
+        try:
+            row = compare_case(load_file(f), protocol)
+        except Exception as exc:
+            row = dict(status="input_error", same_as_tool="not_evaluable",
+                       comparison_reason=type(exc).__name__)
+        rows.append(dict(case=f.name, **row))
     keys = []
     for r in rows:
         for k in r:
@@ -116,9 +96,10 @@ def _validate(args) -> int:
                 keys.append(k)
     for r in rows:
         print(" | ".join(f"{k}={r.get(k, '')}" for k in keys if r.get(k, "") != ""))
-    n_given = sum(1 for r in rows if "same_as_tool" in r)
-    n_same = sum(1 for r in rows if r.get("same_as_tool") == "yes")
-    print(f"\n{len(rows)} cases; {n_given} with a given schedule; identical to the tool's suggestion: {n_same}")
+    evaluated = sum(r["same_as_tool"] in ("yes", "no") for r in rows)
+    matches = sum(r["same_as_tool"] == "yes" for r in rows)
+    print(f"\n{len(rows)} cases, {evaluated} evaluable, {matches} exact matches, "
+          f"{len(rows) - evaluated} not evaluable")
     if args.csv:
         with open(args.csv, "w", newline="", encoding="utf-8") as fh:
             w = csv.DictWriter(fh, fieldnames=keys)

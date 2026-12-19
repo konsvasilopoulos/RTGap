@@ -5,8 +5,8 @@ type: software
 authors:
   - family-names: Vasilopoulos
     given-names: Konstantinos
-version: 1.18.0
-date-released: 2026-12-18
+version: 1.19.0
+date-released: 2026-12-19
 license: AGPL-3.0-or-later
 repository-code: "https://github.com/konsvasilopoulos/RTGap"
 url: "https://konsvasilopoulos.github.io/RTGap/"

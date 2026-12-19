@@ -17,7 +17,7 @@ There are 50 numerical records with 68 explanations. These include 26 tumour rat
 | Palpable induration | [Yarnold](https://pubmed.ncbi.nlm.nih.gov/15878095/), abstract Results | Early breast cancer. Endpoint-specific estimate. |
 | Rectal bleeding G1+ and haematuria G1+ | CHHiP [GI](https://pmc.ncbi.nlm.nih.gov/articles/PMC8129972/) and [GU](https://pubmed.ncbi.nlm.nih.gov/35985457/), abstract Results | Prostate trials. GI without dose modification, GU LKB-EQD2. Distinct outcomes and model specifications. |
 | D2cm³ OAR α/β and repair half-time | [EMBRACE II](https://www.embracestudy.dk/UserUpload/PublicDocuments/EMBRACE%20II%20Protocol.pdf#page=10), dose summation p. 10 and planning §10.6.2 | Assumptions for combining cervical EBRT and brachytherapy. |
-| Late bowel α/β | [Book catalogue](https://search.worldcat.org/title/Basic-clinical-radiobiology/oclc/390491852) | Example 5 is the existing attribution. Edition, page and numerical value need direct checking before treating this as verified. |
+| Late bowel α/β | [Book catalogue](https://search.worldcat.org/title/Basic-clinical-radiobiology/oclc/390491852) | Bentzen and Joiner, 4th edition, chapter 9, printed p. 128, Example 5 citing Table 9.1. Bowel α/β 4 Gy is a worked assumption. 2 × 5 plus 2 × 6.7 Gy yields 38.90 Gy EQD2. Rounding the tumour match to 6.73 instead gives 39.07 Gy EQD2. |
 
 ## Seven time sources
 
@@ -37,4 +37,9 @@ An article reporting Gy/day does not automatically establish a BED rate. The app
 
 Run python web/build.py and python validation/orbit_desktop.py with CHROMIUM set. The test compares inputs against the snapshot, checks evidence counts and links, then exercises searches without allowing state changes. A snapshot difference requires checking the article and both languages before accepting updated data. These tests cannot validate medical applicability, the content of external pages or their availability.
 
-Next review should record reviewer identity, source edition, exact table or equation, original units, endpoint, population, uncertainty and applicability per estimate. Recheck the book example, the seven time sources and all extrapolations before considering changes to defaults.
+Next review should record reviewer identity, source edition, exact table or equation, original units, endpoint, population, uncertainty and applicability per estimate. Recheck the seven time sources and all extrapolations before considering changes to defaults.
+
+
+## Orbit 1.19 · Source addendum, 19 December 2026
+
+[Bladder cancer, RCR consensus, 2023, §3.7, p. 21](https://www.rcr.ac.uk/media/00nfoiko/rcr-publications_bladder-cancer-rcr-consensus-statements_may-2023.pdf#page=21) supports category 1 independently of the consultation draft. The historical 2019 profile is retained. The classification supplies no K or Tₖ. This update changes source attribution only.

@@ -104,7 +104,9 @@
     const L=(el,en)=>language==='el'?el:en;
     return ({
       window:L('Δεν απομένουν κλάσματα ή η επανέναρξη είναι μετά την αρχική λήξη.','No fractions remain or resumption falls after the initial end.'),
-      long:L('Η δοκιμή καλύπτει διάστημα έως 14 ημερολογιακών ημερών από την επανέναρξη έως την αρχική λήξη.','The preview covers up to 14 calendar days from resumption through the original end.'),
+      large:L('Η ομαδοποιημένη σύγκριση 15–42 ημερών καλύπτει έως έξι πρόσθετες θέσεις με διατήρηση των καθημερινών.','The grouped 15–42 day comparison supports up to six extra slots and retains available weekdays.'),
+      states:L('Η ομαδοποίηση ξεπέρασε το όριο αναζήτησης. Δεν εμφανίζονται μερικά αποτελέσματα.','Grouped search exceeded its limit. No partial results shown.'),
+      long:L('Η δοκιμή καλύπτει διάστημα έως 42 ημερολογιακών ημερών από την επανέναρξη έως την αρχική λήξη.','The preview covers up to 42 calendar days from resumption through the original end.'),
       complex:L('Η σύγκριση υποστηρίζει μία φάση, ένα επίπεδο δόσης και σταθερό σχήμα Δευτέρα έως Παρασκευή, χωρίς βραχυθεραπεία, αλλαγή πλάνου, αποκλίσεις δόσης ή προηγούμενα BID.','Use a single phase, one dose level and a constant Monday–Friday schedule without brachytherapy, replanning, dose deviations or historical BID.'),
       policy:L('Εκτός πεδίου της δοκιμής. Απαιτείται πλαίσιο RCR 2019, δυνατότητα επιτάχυνσης και διακοπή που δεν οφείλεται σε τοξικότητα.','Outside the preview scope. Requires RCR 2019 mode, permitted acceleration and an interruption unrelated to toxicity.'),
       review:L('Έλεγξε πρώτα την εισαγωγή, το ιστορικό και τις προειδοποιήσεις στο RTGap. Η σύγκριση δεν εκτελέστηκε.','Check the input, history and warnings in RTGap first. Comparison was not run.'),
@@ -119,6 +121,11 @@
     if(result.reason){message(L('Δεν έγινε αναζήτηση','Search not run'),reason(result.reason));return;}
     data=result;subtitle();
     const rows=data.rows;
+    if(data.compact && !rows.length){
+      message(L('Χωρίς διαθέσιμο παράδειγμα','No example available'),
+        L('Ελέγχθηκαν οι διαθέσιμες θέσεις με διατήρηση των καθημερινών, της δόσης και της λήξης. Δεν δοκιμάστηκε μετακίνηση των τακτικών κλασμάτων.','Available slots were checked with fixed weekdays, dose and end date. No redistribution of regular fractions was tested.'));
+      return;
+    }
     if(data.moved && !rows.length){
       message(L('Χωρίς αντιστοίχιση εντός των ορίων της δοκιμής','No match within the tested scope'),
         L('Ελέγχθηκαν και κατανομές που αφήνουν κενές εργάσιμες. Η δόση, το πλήθος και η προθεσμία έμειναν σταθερά.','The check included patterns leaving regular weekdays vacant. Dose, count and deadline were fixed.'));
@@ -216,7 +223,7 @@
     function control(r,i){
       const label=L('Ημερολόγιο ','Calendar ')+letter(i);
       if(rows.length===1)return `<strong>${label}</strong>`;
-      const labels=rows.map((row,j)=>[j,`${String(j+1).padStart(2,'0')} · ${row.nBid} BID · ${row.weekend} ${L('ΣΚ','WE')}`]);
+      const labels=rows.map((row,j)=>[j,data.compact?(j+1)+' · '+row.nBid+' BID · '+signed(row.weekly,1)+'%':`${String(j+1).padStart(2,'0')} · ${row.nBid} BID · ${row.weekend} ${L('ΣΚ','WE')}`]);
       const arrow=(direction,icon,text)=>`<button type="button" class="cr-step" data-which="${i}" data-step="${direction}" aria-label="${text} · ${label}">${icon}</button>`;
       return `<div class="cr-picker">${arrow(-1,'‹',L('Προηγούμενο','Previous'))}<select id="cr-row-${i}" aria-label="${label}" data-row="${i}">${options(labels,selection[i])}</select>${arrow(1,'›',L('Επόμενο','Next'))}</div>`;
     }
@@ -239,6 +246,10 @@
     const trial=data.moved?L('Μετακίνηση τακτικών κλασμάτων · Μόνο για έλεγχο','Redistributed weekday slots · Review only'):L('Ίδια δόση ανά κλάσμα','Unchanged fraction dose');
     const warnings=new Map();
     for(const [i,r] of shown.entries()){
+      for(const msg of t.criteria(p,r)){
+        if(!warnings.has(msg))warnings.set(msg,[]);
+        warnings.get(msg).push(letter(i));
+      }
       for(const w of r.warnings){
         let s=t.reason(w);
         if(w.code==='w_bid_consec') s=L('Διαδοχικές ημέρες BID. Απαιτείται έλεγχος της παραδοχής επιδιόρθωσης.','Consecutive BID days. Review the repair assumption.');
@@ -258,27 +269,29 @@
     const trace=movements.size?`<p class="cr-trace">${[...movements].map(([path,ids])=>
         `<b>${ids.join(' · ')} · ${path}</b>`).join('')}
         ${L('Σε σχέση με την αντίστοιχη απορριφθείσα κατανομή, αλλάζει μόνο η ημέρα του δεύτερου κλάσματος που συνέπιπτε με ΧΜΘ.','Compared with each rejected pattern, only the second fraction on the chemotherapy date moves.')}</p>`:'';
+    const groupedNote=L('Διάστημα 15–42 ημερών. Ένα παράδειγμα ανά συνδυασμό ημερών BID και μέγιστου πλήθους κλασμάτων σε επτά συνεχόμενες ημέρες. Διατηρούνται οι διαθέσιμες καθημερινές. Η κατανομή των BID μπορεί να διαφέρει μέσα στην ίδια ομάδα. Τα παραδείγματα δεν αλλάζουν την πρόταση.','Window of 15–42 days. One example per combination of BID days and peak fractions over seven consecutive days. Available weekdays are retained. The spacing of BID days can vary within a group. Examples do not change the suggestion.');
     const details=`<details><summary>${L('Μέθοδος και όρια','Method and scope')}</summary>
-      <p>${L('Αρχικά διατηρείται μία θέση σε κάθε διαθέσιμη εργάσιμη. Ο προαιρετικός δεύτερος έλεγχος επιτρέπει κενές εργάσιμες. Η αναζήτηση δοκιμάζει μία επιπλέον θέση ανά τακτική ημέρα ή μία θέση το Σαββατοκύριακο, έως την αρχική λήξη. Καλύπτει διάστημα έως 14 ημερών. Εφαρμόζονται οι έλεγχοι αποκλεισμού του RTGap. Η συμμετοχή στη σύγκριση δεν σημαίνει ότι πληρούνται οι ανοχές αυτόματης επιλογής.','The first pass keeps a slot on every available weekday. The optional second check permits empty weekdays. The search tries a second weekday slot or one weekend slot up to the original end, over at most 14 days. RTGap exclusion checks apply. Inclusion does not imply that automatic selection tolerances are met.')}</p>
+      <p>${data.compact?groupedNote:L('Αρχικά διατηρείται μία θέση σε κάθε διαθέσιμη εργάσιμη. Ο προαιρετικός δεύτερος έλεγχος επιτρέπει κενές εργάσιμες. Η αναζήτηση δοκιμάζει μία επιπλέον θέση ανά τακτική ημέρα ή μία θέση το Σαββατοκύριακο, έως την αρχική λήξη. Καλύπτει διάστημα έως 14 ημερών. Εφαρμόζονται οι έλεγχοι αποκλεισμού του RTGap. Η συμμετοχή στη σύγκριση δεν σημαίνει ότι πληρούνται οι ανοχές αυτόματης επιλογής.','The first pass keeps a slot on every available weekday. The optional second check permits empty weekdays. The search tries a second weekday slot or one weekend slot up to the original end, over at most 14 days. RTGap exclusion checks apply. Inclusion does not imply that automatic selection tolerances are met.')}</p>
       <p>${L('ΣΚ σημαίνει κλάσματα το Σαββατοκύριακο. BID σημαίνει δύο κλάσματα την ίδια ημέρα. Η λίστα του RTGap περιλαμβάνει εδώ μόνο αυτόματα σχήματα που πληρούν τα κριτήρια της σύγκρισης. Η αρίθμηση αφορά την κατανομή των κλασμάτων στις ημέρες. Δεν δηλώνει προτίμηση. Οι μεταβολές συγκρίνονται με το αρχικό πλάνο. Οι ποσοστιαίες διαφορές EQD2 δεν εκφράζουν πιθανότητα τοξικότητας.','WE counts weekend fractions. BID indicates two fractions on the same day. The RTGap list here includes only automatic schedules matching this comparison. Numbers identify calendar patterns without ranking them. Changes are relative to the original plan. EQD2 differences do not estimate toxicity probabilities.')}</p>
       <p>${L('Το όριο κλασμάτων αφορά Δευτέρα έως Κυριακή. Η επισήμανση πάνω από 10% είναι εσωτερικός κανόνας του RTGap. Η αιχμή είναι το μέγιστο άθροισμα EQD2 του κύριου επιπέδου δόσης σε επτά διαδοχικές ημέρες, μαζί με το ιστορικό. Αυτός ο δείκτης δεν περιλαμβάνει χρονική διόρθωση ή όρο ατελούς επιδιόρθωσης μεταξύ κλασμάτων.','The fraction cap uses Monday to Sunday. The alert above 10% is an internal RTGap rule. Peak EQD2 sums the primary dose level over any seven consecutive days, including the delivered history. This metric omits time and inter-fraction repair corrections.')}</p>
-      ${!auto&&!data.moved?`<p>${L('Η σύγκριση του Α χρησιμοποιεί μία απορριφθείσα δοκιμή με το ίδιο πλήθος, ίδια δόση και λήξη έως την προθεσμία. Επιλέγεται με βάση τις λιγότερες μετακινήσεις κλασμάτων. Σε ισοβαθμία προηγούνται οι λιγότερες αιτίες αποκλεισμού, η μικρότερη διαφορά σε ημέρες BID και η σειρά των ημερήσιων αριθμών. Σε ισόπαλες αιχμές φαίνεται το τελευταίο διάστημα που τελειώνει σε ημέρα θεραπείας.','The rejected example has the same fraction count, dose and deadline. It minimises transfers to A. Ties use fewer exclusions, closer BID counts, then daily counts in sequence. For equal peaks the last window ending on a treatment date is shown.')}</p>`:''}
+      ${!data.compact&&!auto&&!data.moved?`<p>${L('Η σύγκριση του Α χρησιμοποιεί μία απορριφθείσα δοκιμή με το ίδιο πλήθος, ίδια δόση και λήξη έως την προθεσμία. Επιλέγεται με βάση τις λιγότερες μετακινήσεις κλασμάτων. Σε ισοβαθμία προηγούνται οι λιγότερες αιτίες αποκλεισμού, η μικρότερη διαφορά σε ημέρες BID και η σειρά των ημερήσιων αριθμών. Σε ισόπαλες αιχμές φαίνεται το τελευταίο διάστημα που τελειώνει σε ημέρα θεραπείας.','The rejected example has the same fraction count, dose and deadline. It minimises transfers to A. Ties use fewer exclusions, closer BID counts, then daily counts in sequence. For equal peaks the last window ending on a treatment date is shown.')}</p>`:''}
       <p>${esc(L('Διάστημα BID','BID interval'))} ${esc(p.c.bid_interval_h)} h · ${p.tumour.lql?'LQ-L':'LQ'} · α/β ${esc(p.tumour.ab)} Gy
       ${fixtures[demo]?' · '+p.rx.n+' × '+format(p.dCur)+' Gy · '+L('Συνθετικό σενάριο. Η ένδειξη «Κώλυμα» αφορά μη διαθεσιμότητα του περιστατικού. Τα σημεία αναφοράς λαμβάνουν την πλήρη δόση.','Synthetic case. Blocked indicates case unavailability. Reference points receive full dose.'):isCurrent()?'':L(' · 35 × 2 Gy · K = 0,9 Gy BED/ημέρα · Tₖ = 28 ημέρες. Τα δύο σημεία αναφοράς λαμβάνουν την πλήρη δόση. Οι ημερομηνίες, οι χρόνοι επιδιόρθωσης και τα σημεία είναι υποθέσεις της δοκιμής.',' · 35 × 2 Gy · K = 0.9 Gy BED/day · Tₖ = 28 days. Both reference points receive the full dose. Dates, repair times and reference points are test assumptions.')}</p>
       ${(isCurrent()||fixtures[demo])?`<p>${esc(L('Παράμετροι ιστών','Tissue parameters'))} · ${p.oars.map(o=>esc(o.name)+' · α/β '+esc(o.ab)+' Gy · T½ '+(o.repairH?esc(o.repairH)+' h':L('πλήρης','full'))).join(' / ')}</p>`:''}
       </details>`;
     const b2=demo==='rcr'&&shown.some(r=>r.key==='0022222')&&shown.some(r=>r.key==='1121212');
-    const message=data.moved?L('Κάθε κατανομή αφήνει κενή τουλάχιστον μία διαθέσιμη εργάσιμη. Η μετακίνηση τακτικού κλάσματος χρειάζεται ξεχωριστή αξιολόγηση.','Each pattern leaves at least one available weekday vacant. Moving regular fractions requires separate review.'):b2?L('Στο παράδειγμα 2 το RCR προτιμά την κατανομή με Σαββατοκύριακο και τρεις μη διαδοχικές ημέρες BID, εφόσον είναι εφικτή.','For Example 2 the RCR favours the weekend pattern with three non-consecutive BID days when feasible.'):
+    const message=data.compact?groupedNote:data.moved?L('Κάθε κατανομή αφήνει κενή τουλάχιστον μία διαθέσιμη εργάσιμη. Η μετακίνηση τακτικού κλάσματος χρειάζεται ξεχωριστή αξιολόγηση.','Each pattern leaves at least one available weekday vacant. Moving regular fractions requires separate review.'):b2?L('Στο παράδειγμα 2 το RCR προτιμά την κατανομή με Σαββατοκύριακο και τρεις μη διαδοχικές ημέρες BID, εφόσον είναι εφικτή.','For Example 2 the RCR favours the weekend pattern with three non-consecutive BID days when feasible.'):
       (auto===0?L('Η αυτόματη λίστα δεν περιείχε καμία από τις κατανομές που βρέθηκαν εδώ.','The automatic list contained none of the patterns found here.'):
       L('Οι επιπλέον κατανομές εμφανίζονται μόνο σε αυτήν τη σύγκριση.','Additional patterns appear only in this comparison.'));
     const why=whyCalendar(p,shown[0]);
     const sideBySide=why && ['rolling','iso','sunday'].includes(demo);
     const alerts=[...warnings].map(([s,ids])=>`<p class="cr-warning"><b>${ids.join(' · ')}</b> ${esc(s)}</p>`).join('');
     $('output').innerHTML=`<div class="cr-summary"><h3>${trial}</h3>
-      <div class="cr-count"><strong id="cr-count">${rows.length}</strong> ${L('σύνολο','total')} <span>·</span>
+      <div class="cr-count"><strong id="cr-count">${rows.length}</strong> ${data.compact?L('παραδείγματα','examples'):L('σύνολο','total')} <span>·</span>
       <strong>${auto}</strong> ${L('στη λίστα RTGap','in RTGap')} <span>·</span>
       <strong id="cr-added">${add}</strong> ${L('επιπλέον','additional')}</div></div>
-      <div class="cr-wrap"><table class="cr-calendar" aria-label="${L('Κλάσματα ανά ημέρα','Fractions per day')}">
+      ${data.compact?'<p class="cr-limits">'+L('Ομαδοποιημένα παραδείγματα · Κύλιση δεξιά για όλες τις ημέρες','Grouped examples · Scroll right for all dates')+'</p>':''}
+      <div class="cr-wrap" tabindex="0"><table class="cr-calendar" style="min-width:${269+days.length*54}px"  aria-label="${L('Κλάσματα ανά ημέρα','Fractions per day')}">
       <thead><tr><th>${L('Ημερολόγιο','Calendar')} · ${esc(years)}</th>${days.map(dateHeader).join('')}</tr></thead>
       <tbody>${grid}</tbody></table></div>
       <div class="cr-pair ${sideBySide?'cr-inspect':''}"><section><table class="cr-data" id="cr-metrics"><thead><tr><th>${L('Σύγκριση με το αρχικό πλάνο','Comparison with the initial plan')}</th>${shown.map((_,i)=>'<th>'+mark(i)+'</th>').join('')}</tr></thead>
@@ -316,7 +329,10 @@
       const i=+el.dataset.row,other=1-i,n=+el.value;
       if(selection[other]===n)selection[other]=selection[i];
       selection[i]=n;
-      visualize();$('row-'+i).focus({preventScroll:true});
+      const offset=dialog.querySelector('.cr-wrap').scrollLeft;
+      visualize();
+      dialog.querySelector('.cr-wrap').scrollLeft=offset;
+      $('row-'+i).focus({preventScroll:true});
     }
   });
   dialog.addEventListener('click',e=>{

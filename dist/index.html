@@ -801,6 +801,9 @@ html:has(#cr[open]) {overflow:hidden}
   #cr .cr-inspect .cr-peaks td,#cr .cr-inspect .cr-peaks th {padding:2px 0}
   #cr .cr-inspect details {margin-top:5px}
 }
+/* Keep row identity and controls visible when scrolling a long course. */
+#cr .cr-calendar th:first-child {position:sticky;left:0;z-index:1;background:#fff;box-shadow:1px 0 var(--cr-line)}
+#cr .cr-wrap:focus-visible {outline:2px solid var(--cr-blue);outline-offset:3px}
 
 /* Bars extend from the plan in either direction. Separate lanes preserve coincident points. */
 .effects{--ef-violet:#6941ab;--ef-first:var(--muted);--ef-second:var(--accent);scroll-margin-top:68px}
@@ -1073,7 +1076,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
 <div id="about" class="modal" role="dialog" aria-modal="true" hidden></div>
 <div id="docs" class="modal" role="dialog" aria-modal="true" hidden></div>
 <button type="button" class="dock" id="dock" data-act="dock"></button>
-<script>window.RTGAP_SITES = {"hn_scc": {"name": "Squamous cell carcinoma, head & neck", "category": 1, "tumour": {"alpha_beta": 10, "k_bed_per_day": 0.9, "kickoff_days": 28}, "oars": [{"name": "Late (α/β 3)", "alpha_beta": 3}, {"name": "Spinal cord", "alpha_beta": 2}], "sources": ["RCR19"], "published_time_factors": [{"dprolif_eqd2_per_day": 0.6, "kickoff_days": 28, "kickoff_range": [21, 35], "source": "WITHERS88", "scope": "hn_withers"}, {"dprolif_eqd2_per_day": 0.8, "ci": [0.5, 1.1], "kickoff_days": 21, "kickoff_ci": [0, 27], "source": "ROBERTS94", "scope": "larynx_bir"}]}, "nsclc": {"name": "Non-small cell lung cancer (radical)", "category": 1, "tumour": {"alpha_beta": 10, "k_bed_per_day": 0.9, "kickoff_days": 28}, "oars": [{"name": "Late (α/β 3)", "alpha_beta": 3}, {"name": "Spinal cord", "alpha_beta": 2}], "sources": ["RCR19"], "published_time_factors": [{"dprolif_eqd2_per_day": 0.45, "kickoff_days": 20, "source": "KOUK96", "scope": "nsclc_kouk"}]}, "sclc_chemort": {"name": "Small cell lung cancer, chemoradiotherapy", "category": 1, "tumour": {"alpha_beta": 10, "k_bed_per_day": 0.9, "kickoff_days": 28}, "oars": [{"name": "Late (α/β 3)", "alpha_beta": 3}, {"name": "Spinal cord", "alpha_beta": 2}], "sources": ["RCR19"]}, "cervix_scc": {"name": "Squamous cell carcinoma, cervix (external beam)", "category": 1, "max_overall_time_days": 56, "tumour": {"alpha_beta": 10, "k_bed_per_day": 0.9, "kickoff_days": 28}, "sources": ["RCR19"], "published_time_factors": [{"kickoff_days": 19, "kickoff_ci": [11, 22], "source": "HUANG12", "scope": "cervix_huang"}], "notes": ["RCR: overall treatment time for squamous cervix should not exceed 56 days."]}, "oesophagus_scc": {"name": "Squamous cell carcinoma, oesophagus", "category": 1, "tumour": {"alpha_beta": 10, "k_bed_per_day": 0.9, "kickoff_days": 28}, "sources": ["RCR19"]}, "oesophagus_adeno": {"name": "Adenocarcinoma, oesophagus", "category": 1, "tumour": {"alpha_beta": 10, "k_bed_per_day": 0.9, "kickoff_days": 28}, "sources": ["RCR19"]}, "anus_scc": {"name": "Squamous cell carcinoma, anus", "category": 1, "tumour": {"alpha_beta": 10, "k_bed_per_day": 0.9, "kickoff_days": 28}, "sources": ["RCR19"]}, "skin_scc": {"name": "Squamous cell carcinoma, skin", "category": 1, "tumour": {"alpha_beta": 10, "k_bed_per_day": 0.9, "kickoff_days": 28}, "sources": ["RCR19"]}, "vulva_vagina_scc": {"name": "Squamous cell carcinoma, vulva / vagina", "category": 1, "tumour": {"alpha_beta": 10, "k_bed_per_day": 0.9, "kickoff_days": 28}, "sources": ["RCR19"]}, "medulloblastoma": {"name": "Medulloblastoma / CNS embryonal tumours", "category": 1, "tumour": {"alpha_beta": 10, "k_bed_per_day": 0.9, "kickoff_days": 28}, "oars": [{"name": "Late (α/β 3)", "alpha_beta": 3}, {"name": "Brainstem / cord", "alpha_beta": 2}], "sources": ["RCR19"], "rcr5_draft": {"target_overall_time_days": 44, "rule": "medullo"}}, "glioblastoma": {"name": "Glioblastoma", "category": 1, "tumour": {"alpha_beta": 10, "k_bed_per_day": 0.9, "kickoff_days": 28}, "oars": [{"name": "Late (α/β 3)", "alpha_beta": 3}, {"name": "Brainstem / optic", "alpha_beta": 2}], "sources": ["RCR19", "RCR5d"], "notes": ["2019 edition: described as very fast-growing, not in the category list. Category 1 in the 5th edition draft."]}, "ependymoma_intracranial": {"name": "Intracranial ependymoma", "category": 1, "tumour": {"alpha_beta": 10, "k_bed_per_day": 0.9, "kickoff_days": 28}, "oars": [{"name": "Late (α/β 3)", "alpha_beta": 3}, {"name": "Brainstem / cord", "alpha_beta": 2}], "sources": ["RCR5d"], "notes": ["Not mentioned in the 2019 edition. Category 1 in the 5th edition draft."]}, "bladder": {"name": "Carcinoma of bladder (radical)", "category": 1, "tumour": {"alpha_beta": 10, "k_bed_per_day": 0.9, "kickoff_days": 28}, "sources": ["RCR5d"], "published_time_factors": [{"dprolif_eqd2_per_day": 0.36, "kickoff_days": 35, "kickoff_range": [35, 42], "source": "MM91", "scope": "bladder_mm"}], "notes": ["Category 1 in the 5th edition draft and in the RCR bladder consensus statements, to which the RCR page of the 2019 guidance refers. The 2019 text itself lists bladder in category 2 (entry 'Carcinoma of bladder (2019 classification)')."]}, "short_doubling": {"name": "Other tumour with short mass-doubling time", "category": 1, "tumour": {"alpha_beta": 10, "k_bed_per_day": 0.9, "kickoff_days": 28}, "sources": ["RCR19"]}, "cervix_scc_brachy": {"name": "Squamous cervix, EBRT + brachytherapy", "category": 1, "ideal_extension_days": 0, "max_extension_days": 1, "max_overall_time_days": 56, "tumour": {"alpha_beta": 10, "k_bed_per_day": 0.9, "kickoff_days": 28}, "sources": ["RCR19"], "published_time_factors": [{"kickoff_days": 19, "kickoff_ci": [11, 22], "source": "HUANG12", "scope": "cervix_huang"}], "notes": ["RCR: combined brachytherapy + EBRT, maximum prolongation 1–2 days (1 used here; set 2 if local protocol allows).", "Overall time should not exceed 56 days."]}, "vulva_vagina_scc_brachy": {"name": "Squamous vulva / vagina, EBRT + brachytherapy", "category": 1, "ideal_extension_days": 0, "max_extension_days": 1, "tumour": {"alpha_beta": 10, "k_bed_per_day": 0.9, "kickoff_days": 28}, "sources": ["RCR19", "RCR5d"], "notes": ["RCR: combined brachytherapy + EBRT, maximum prolongation 1–2 days."]}, "tongue_scc_brachy": {"name": "Squamous tongue, EBRT + brachytherapy", "category": 1, "ideal_extension_days": 0, "max_extension_days": 1, "tumour": {"alpha_beta": 10, "k_bed_per_day": 0.9, "kickoff_days": 28}, "sources": ["RCR19"], "notes": ["RCR: combined brachytherapy + EBRT, maximum prolongation 1–2 days."]}, "anus_scc_brachy": {"name": "Squamous anus, EBRT + brachytherapy", "category": 1, "ideal_extension_days": 0, "max_extension_days": 1, "tumour": {"alpha_beta": 10, "k_bed_per_day": 0.9, "kickoff_days": 28}, "sources": ["RCR19"], "notes": ["RCR: combined brachytherapy + EBRT, maximum prolongation 1–2 days."]}, "breast": {"name": "Breast adenocarcinoma (radical / adjuvant)", "category": 2, "tumour": {"alpha_beta": 3.5}, "published_time_factors": [{"dprolif_eqd2_per_day": 0.6, "ci": [0.1, 1.18], "kickoff_days": 0, "source": "STARTT", "scope": "breast_start"}], "oars": [{"name": "Late (α/β 3)", "alpha_beta": 3}], "sources": ["RCR19", "START"], "notes": ["Tumour α/β 3.5 Gy (START, 95% CI 1.2–5.7). No time factor by default.", "The 5th edition draft adds rules for hypofractionated breast: 1-week schedules get no extra dose, 3-week schedules finish within 5 weeks (choose the 5th edition in the department settings)."], "rcr5_draft": {"by_fractions": [{"max_fractions": 5, "no_dose_compensation": true, "target_overall_time_days": 20, "rule": "breast_1wk"}, {"min_fractions": 13, "max_fractions": 16, "max_overall_time_days": 34, "rule": "breast_3wk"}]}}, "prostate": {"name": "Prostate carcinoma (radical)", "category": 2, "tumour": {"alpha_beta": 1.6}, "published_time_factors": [{"dprolif_eqd2_per_day": 0.31, "ci": [0.2, 0.42], "kickoff_days": 0, "source": "VB13", "scope": "prostate_vb"}], "oars": [{"name": "Rectum (late, α/β 3)", "alpha_beta": 3}], "sources": ["RCR19", "VB20"], "notes": ["Tumour α/β 1.6 Gy (Vogelius & Bentzen 2020, 95% CI 1.3–2.0). No time factor by default.", "With α/β below the late-tissue value, fewer/larger fractions favour the tumour: check both 'match' variants."]}, "bladder_rcr2019": {"name": "Carcinoma of bladder (2019 classification)", "category": 2, "tumour": {"alpha_beta": 10}, "sources": ["RCR19"], "published_time_factors": [{"dprolif_eqd2_per_day": 0.36, "kickoff_days": 35, "kickoff_range": [35, 42], "source": "MM91", "scope": "bladder_mm"}], "notes": ["Use 'bladder' to follow the 5th edition draft (category 1)."]}, "rectum": {"name": "Rectal adenocarcinoma (radical / neoadjuvant)", "category": 2, "tumour": {"alpha_beta": 10}, "oars": [{"name": "Bowel (late, α/β 4)", "alpha_beta": 4}], "sources": ["RCR19"], "notes": ["Category 2 as a 'remaining radical' tumour."]}, "radical_other": {"name": "Other radical treatment (category 2)", "category": 2, "tumour": {"alpha_beta": 10}, "sources": ["RCR19"]}, "palliative": {"name": "Palliative treatment", "category": 3, "tumour": {"alpha_beta": 10}, "sources": ["RCR19"]}, "sabr": {"name": "SABR / stereotactic", "category": null, "no_acceleration": true, "tumour": {"alpha_beta": 10}, "sources": ["RCR19"], "notes": ["RCR (2019 and 5th edition draft): accelerated scheduling is not appropriate for SABR; after an unintended delay treatment resumes on non-consecutive days. Follow the local SABR protocol."]}, "generic": {"name": "Generic (no site rules)", "category": null, "tumour": {"alpha_beta": 10}, "notes": ["No category rules: set max_extension_days / ideal_extension_days in the case or protocol."]}};</script>
+<script>window.RTGAP_SITES = {"hn_scc": {"name": "Squamous cell carcinoma, head & neck", "category": 1, "tumour": {"alpha_beta": 10, "k_bed_per_day": 0.9, "kickoff_days": 28}, "oars": [{"name": "Late (α/β 3)", "alpha_beta": 3}, {"name": "Spinal cord", "alpha_beta": 2}], "sources": ["RCR19"], "published_time_factors": [{"dprolif_eqd2_per_day": 0.6, "kickoff_days": 28, "kickoff_range": [21, 35], "source": "WITHERS88", "scope": "hn_withers"}, {"dprolif_eqd2_per_day": 0.8, "ci": [0.5, 1.1], "kickoff_days": 21, "kickoff_ci": [0, 27], "source": "ROBERTS94", "scope": "larynx_bir"}]}, "nsclc": {"name": "Non-small cell lung cancer (radical)", "category": 1, "tumour": {"alpha_beta": 10, "k_bed_per_day": 0.9, "kickoff_days": 28}, "oars": [{"name": "Late (α/β 3)", "alpha_beta": 3}, {"name": "Spinal cord", "alpha_beta": 2}], "sources": ["RCR19"], "published_time_factors": [{"dprolif_eqd2_per_day": 0.45, "kickoff_days": 20, "source": "KOUK96", "scope": "nsclc_kouk"}]}, "sclc_chemort": {"name": "Small cell lung cancer, chemoradiotherapy", "category": 1, "tumour": {"alpha_beta": 10, "k_bed_per_day": 0.9, "kickoff_days": 28}, "oars": [{"name": "Late (α/β 3)", "alpha_beta": 3}, {"name": "Spinal cord", "alpha_beta": 2}], "sources": ["RCR19"]}, "cervix_scc": {"name": "Squamous cell carcinoma, cervix (external beam)", "category": 1, "max_overall_time_days": 56, "tumour": {"alpha_beta": 10, "k_bed_per_day": 0.9, "kickoff_days": 28}, "sources": ["RCR19"], "published_time_factors": [{"kickoff_days": 19, "kickoff_ci": [11, 22], "source": "HUANG12", "scope": "cervix_huang"}], "notes": ["RCR: overall treatment time for squamous cervix should not exceed 56 days."]}, "oesophagus_scc": {"name": "Squamous cell carcinoma, oesophagus", "category": 1, "tumour": {"alpha_beta": 10, "k_bed_per_day": 0.9, "kickoff_days": 28}, "sources": ["RCR19"]}, "oesophagus_adeno": {"name": "Adenocarcinoma, oesophagus", "category": 1, "tumour": {"alpha_beta": 10, "k_bed_per_day": 0.9, "kickoff_days": 28}, "sources": ["RCR19"]}, "anus_scc": {"name": "Squamous cell carcinoma, anus", "category": 1, "tumour": {"alpha_beta": 10, "k_bed_per_day": 0.9, "kickoff_days": 28}, "sources": ["RCR19"]}, "skin_scc": {"name": "Squamous cell carcinoma, skin", "category": 1, "tumour": {"alpha_beta": 10, "k_bed_per_day": 0.9, "kickoff_days": 28}, "sources": ["RCR19"]}, "vulva_vagina_scc": {"name": "Squamous cell carcinoma, vulva / vagina", "category": 1, "tumour": {"alpha_beta": 10, "k_bed_per_day": 0.9, "kickoff_days": 28}, "sources": ["RCR19"]}, "medulloblastoma": {"name": "Medulloblastoma / CNS embryonal tumours", "category": 1, "tumour": {"alpha_beta": 10, "k_bed_per_day": 0.9, "kickoff_days": 28}, "oars": [{"name": "Late (α/β 3)", "alpha_beta": 3}, {"name": "Brainstem / cord", "alpha_beta": 2}], "sources": ["RCR19"], "rcr5_draft": {"target_overall_time_days": 44, "rule": "medullo"}}, "glioblastoma": {"name": "Glioblastoma", "category": 1, "tumour": {"alpha_beta": 10, "k_bed_per_day": 0.9, "kickoff_days": 28}, "oars": [{"name": "Late (α/β 3)", "alpha_beta": 3}, {"name": "Brainstem / optic", "alpha_beta": 2}], "sources": ["RCR19", "RCR5d"], "notes": ["2019 edition: described as very fast-growing, not in the category list. Category 1 in the 5th edition draft."]}, "ependymoma_intracranial": {"name": "Intracranial ependymoma", "category": 1, "tumour": {"alpha_beta": 10, "k_bed_per_day": 0.9, "kickoff_days": 28}, "oars": [{"name": "Late (α/β 3)", "alpha_beta": 3}, {"name": "Brainstem / cord", "alpha_beta": 2}], "sources": ["RCR5d"], "notes": ["Not mentioned in the 2019 edition. Category 1 in the 5th edition draft."]}, "bladder": {"name": "Carcinoma of bladder (radical)", "category": 1, "tumour": {"alpha_beta": 10, "k_bed_per_day": 0.9, "kickoff_days": 28}, "sources": ["RCRBL23", "RCR5d"], "published_time_factors": [{"dprolif_eqd2_per_day": 0.36, "kickoff_days": 35, "kickoff_range": [35, 42], "source": "MM91", "scope": "bladder_mm"}], "notes": ["Category 1 in the 5th edition draft and in the RCR bladder consensus statements, to which the RCR page of the 2019 guidance refers. The 2019 text itself lists bladder in category 2 (entry 'Carcinoma of bladder (2019 classification)')."]}, "short_doubling": {"name": "Other tumour with short mass-doubling time", "category": 1, "tumour": {"alpha_beta": 10, "k_bed_per_day": 0.9, "kickoff_days": 28}, "sources": ["RCR19"]}, "cervix_scc_brachy": {"name": "Squamous cervix, EBRT + brachytherapy", "category": 1, "ideal_extension_days": 0, "max_extension_days": 1, "max_overall_time_days": 56, "tumour": {"alpha_beta": 10, "k_bed_per_day": 0.9, "kickoff_days": 28}, "sources": ["RCR19"], "published_time_factors": [{"kickoff_days": 19, "kickoff_ci": [11, 22], "source": "HUANG12", "scope": "cervix_huang"}], "notes": ["RCR: combined brachytherapy + EBRT, maximum prolongation 1–2 days (1 used here; set 2 if local protocol allows).", "Overall time should not exceed 56 days."]}, "vulva_vagina_scc_brachy": {"name": "Squamous vulva / vagina, EBRT + brachytherapy", "category": 1, "ideal_extension_days": 0, "max_extension_days": 1, "tumour": {"alpha_beta": 10, "k_bed_per_day": 0.9, "kickoff_days": 28}, "sources": ["RCR19", "RCR5d"], "notes": ["RCR: combined brachytherapy + EBRT, maximum prolongation 1–2 days."]}, "tongue_scc_brachy": {"name": "Squamous tongue, EBRT + brachytherapy", "category": 1, "ideal_extension_days": 0, "max_extension_days": 1, "tumour": {"alpha_beta": 10, "k_bed_per_day": 0.9, "kickoff_days": 28}, "sources": ["RCR19"], "notes": ["RCR: combined brachytherapy + EBRT, maximum prolongation 1–2 days."]}, "anus_scc_brachy": {"name": "Squamous anus, EBRT + brachytherapy", "category": 1, "ideal_extension_days": 0, "max_extension_days": 1, "tumour": {"alpha_beta": 10, "k_bed_per_day": 0.9, "kickoff_days": 28}, "sources": ["RCR19"], "notes": ["RCR: combined brachytherapy + EBRT, maximum prolongation 1–2 days."]}, "breast": {"name": "Breast adenocarcinoma (radical / adjuvant)", "category": 2, "tumour": {"alpha_beta": 3.5}, "published_time_factors": [{"dprolif_eqd2_per_day": 0.6, "ci": [0.1, 1.18], "kickoff_days": 0, "source": "STARTT", "scope": "breast_start"}], "oars": [{"name": "Late (α/β 3)", "alpha_beta": 3}], "sources": ["RCR19", "START"], "notes": ["Tumour α/β 3.5 Gy (START, 95% CI 1.2–5.7). No time factor by default.", "The 5th edition draft adds rules for hypofractionated breast: 1-week schedules get no extra dose, 3-week schedules finish within 5 weeks (choose the 5th edition in the department settings)."], "rcr5_draft": {"by_fractions": [{"max_fractions": 5, "no_dose_compensation": true, "target_overall_time_days": 20, "rule": "breast_1wk"}, {"min_fractions": 13, "max_fractions": 16, "max_overall_time_days": 34, "rule": "breast_3wk"}]}}, "prostate": {"name": "Prostate carcinoma (radical)", "category": 2, "tumour": {"alpha_beta": 1.6}, "published_time_factors": [{"dprolif_eqd2_per_day": 0.31, "ci": [0.2, 0.42], "kickoff_days": 0, "source": "VB13", "scope": "prostate_vb"}], "oars": [{"name": "Rectum (late, α/β 3)", "alpha_beta": 3}], "sources": ["RCR19", "VB20"], "notes": ["Tumour α/β 1.6 Gy (Vogelius & Bentzen 2020, 95% CI 1.3–2.0). No time factor by default.", "With α/β below the late-tissue value, fewer/larger fractions favour the tumour: check both 'match' variants."]}, "bladder_rcr2019": {"name": "Carcinoma of bladder (2019 classification)", "category": 2, "tumour": {"alpha_beta": 10}, "sources": ["RCR19"], "published_time_factors": [{"dprolif_eqd2_per_day": 0.36, "kickoff_days": 35, "kickoff_range": [35, 42], "source": "MM91", "scope": "bladder_mm"}], "notes": ["Use 'bladder' to follow the 5th edition draft (category 1)."]}, "rectum": {"name": "Rectal adenocarcinoma (radical / neoadjuvant)", "category": 2, "tumour": {"alpha_beta": 10}, "oars": [{"name": "Bowel (late, α/β 4)", "alpha_beta": 4}], "sources": ["RCR19"], "notes": ["Category 2 as a 'remaining radical' tumour."]}, "radical_other": {"name": "Other radical treatment (category 2)", "category": 2, "tumour": {"alpha_beta": 10}, "sources": ["RCR19"]}, "palliative": {"name": "Palliative treatment", "category": 3, "tumour": {"alpha_beta": 10}, "sources": ["RCR19"]}, "sabr": {"name": "SABR / stereotactic", "category": null, "no_acceleration": true, "tumour": {"alpha_beta": 10}, "sources": ["RCR19"], "notes": ["RCR (2019 and 5th edition draft): accelerated scheduling is not appropriate for SABR; after an unintended delay treatment resumes on non-consecutive days. Follow the local SABR protocol."]}, "generic": {"name": "Generic (no site rules)", "category": null, "tumour": {"alpha_beta": 10}, "notes": ["No category rules: set max_extension_days / ideal_extension_days in the case or protocol."]}};</script>
 <script>
 /* rtgap engine (JavaScript port of the Python reference implementation).
  * Pure functions, no DOM. Dates are integer day numbers (days since 1970-01-01, UTC).
@@ -1081,7 +1084,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
  * Cross-validated against the Python package (web/xval.mjs). */
 (function (root) {
   'use strict';
-  const VERSION = '1.18.0';
+  const VERSION = '1.19.0';
 
   // ------------------------------------------------------------------ dates
   const DAY = 86400000;
@@ -1602,7 +1605,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
   // ------------------------------------------------------------------ decision
   const ACUTE_WARN_PCT = 10;
   const FAMILY_RANK = { error: 0, weekend: 1, bid: 2, weekend_bid: 3, accel_dose: 4, same_end: 5, extended: 6, extra: 7, custom: 8 };
-  const SAME_D = ['weekend', 'bid', 'weekend_bid'], DOSE_CHANGE = ['accel_dose', 'same_end', 'extended', 'extra', 'custom'];
+  const SAME_D = ['weekend', 'bid', 'weekend_bid'], DOSE_CHANGE = ['accel_dose', 'same_end', 'extended', 'extra'];
   function rejectionReasons(p, o) {
     const c = p.c, r = p.rules, d = o.maxLevelDose, why = [];
     const R = (code, pp, refs) => why.push({ code, p: pp || {}, refs: refs || [] });
@@ -1690,7 +1693,10 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       o.recommended = false;
     }
     const byKey = (a, b) => cmpKey(sortKey(a), sortKey(b));
-    const feasible = opts.filter((o) => !o.rejected.length).sort(byKey);
+    // Keep comparisons visible, but outside every automatic decision path,
+    // including the fallback candidates for errors and toxicity.
+    const visible = opts.filter((o) => !o.rejected.length).sort(byKey);
+    const feasible = visible.filter(o => o.family !== 'custom');
     const rejected = opts.filter((o) => o.rejected.length).sort(byKey);
     const r = p.rules, c = p.c;
     const ideal = r.ideal != null ? r.ideal : 0, mx = r.max != null ? r.max : 0;
@@ -1704,7 +1710,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     if (r.category == null && r.max == null) TRC('t_nocat');
     TRC('t_rules', { cat: r.category, ideal, max: mx, ott: r.maxOTT }, r.category ? ['RCR19'] : []);
     TRC('t_base', { end: base.end, ext: base.ext, d: base.tumour.delta, pct: base.tumour.deltaPct }, ['BCR']);
-    const done = (status, head, opt, cands) => { if (opt) opt.recommended = true; return { status, head, recommended: opt || null, trace, feasible, rejected, candidates: cands || [] }; };
+    const done = (status, head, opt, cands) => { if (opt) opt.recommended = true; return { status, head, recommended: opt || null, trace, feasible: visible, rejected, candidates: cands || [] }; };
     const autoDose = tolT != null && tolL != null;
     const lateOk = (o) => tolL == null || o.maxLateIncPct <= tolL + 1e-9;
     const meets = (o) => (-o.tumour.deltaPct <= tolT + 1e-9) && (o.maxLateIncPct <= tolL + 1e-9);
@@ -1954,7 +1960,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
   function recoverable(p, dec, lateTolPct) {
     const base = dec.feasible.concat(dec.rejected).find((o) => o.family === 'baseline');
     if (!base || base.tumour.delta > -0.005) return null;
-    const ok = dec.feasible.filter((o) => o.maxLateIncPct <= lateTolPct + 1e-9);
+    const ok = dec.feasible.filter((o) => o.family !== 'custom' && o.maxLateIncPct <= lateTolPct + 1e-9);
     if (!ok.length) return 0;
     const best = Math.min(...ok.map((o) => Math.max(0, -o.tumour.delta)));
     return Math.max(0, Math.min(1, 1 - best / -base.tumour.delta));
@@ -2321,7 +2327,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
         ['How sure is it?', '81-combination parameter sweep, resume-date scenarios, trade-off map, check-by-hand worksheet.'],
         ['Ready for the department', 'Department protocol, PDF report in Greek or English, treatment sheet for radiographers.'],
         ['Private and offline', 'One file, no server: nothing leaves the device. Open source (AGPL-3.0).']],
-      about_valid_t: 'Validation', about_valid: 'Built-in self-test against published worked examples: {a} pass on this device. Python passed 140 tests. Of 928 synthetic inputs, Python and JavaScript both rejected 99. We compared 6033 schedules for the remaining 829 inputs and found 0 differences in the fields tested. RadComp agrees on 9 plain LQ schedules. LQL-Equiv-web agrees on BED for 5 repopulation schedules and on BED and EQD2 for 6 large-fraction schedules.',
+      about_valid_t: 'Validation', about_valid: 'Built-in self-test against published worked examples: {a} pass on this device. Python passed 158 tests. Of 928 synthetic inputs, Python and JavaScript both rejected 99. We compared 6033 schedules for the remaining 829 inputs and found 0 differences in the fields tested. RadComp agrees on 9 plain LQ schedules. LQL-Equiv-web agrees on BED for 5 repopulation schedules and on BED and EQD2 for 6 large-fraction schedules.',
       about_use_t: 'Intended use', about_cite_t: 'How to cite',
       share_title: 'Share this case', share_hint: 'A link that opens this case in RTGap. The case travels inside the link itself, not through a server. The title, case reference and names are left out.', share_btn: 'Copy link to this case', share_ok: 'Link copied.',
       saved_title: 'Cases saved on this device', saved_hint: 'Kept only in this browser. Use a case number, not a patient name.', saved_name: 'Name or case number', saved_save: 'Save', saved_none: 'No saved cases yet.', saved_done: 'Case saved on this device.',
@@ -2382,7 +2388,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       rec_line: 'Recoverable share of the uncompensated tumour loss', rec_fixed: 'without raising any late dose', rec_5: 'accepting up to +5 % late dose',
       actual_dose: 'Delivered dose', given_excluded: 'Department schedule excluded', import_unchanged: 'Import failed. The previous case is still displayed.',
       delivery_history: 'Imported deliveries', history_phase: 'Phase', history_note: 'These records replace the inferred history. To change a delivery date, correct the source file and import it again.',
-      given_mode: 'Dose per fraction', given_enable: 'Enter a known dose', given_auto: 'Calculate from fraction count', given_result: 'Target: planned tumour BED. Reference dose per fraction after rounding:', given_no_solution: 'No matching schedule for these inputs.', given: 'Custom schedule comparison', given_hint: 'Enter a schedule to evaluate it beside the calculated options. Useful for checking past decisions.', given_n: 'Fractions after the gap', given_d: 'Dose per fraction (Gy)', given_sat: 'Uses Saturdays', given_sun: 'Uses Sundays', given_bid: 'BID days', given_title: 'Entered schedule',
+      given_mode: 'Dose per fraction', given_enable: 'Enter a known dose', given_auto: 'Calculate from fraction count', given_result: 'Target: planned tumour BED. Reference dose per fraction after rounding:', given_no_solution: 'No matching schedule for these inputs.', given: 'Custom schedule comparison', given_hint: 'The entered schedule is for comparison only. You can select it for the report if eligible. It cannot change the automatic suggestion.', given_n: 'Fractions after the gap', given_d: 'Dose per fraction (Gy)', given_sat: 'Uses Saturdays', given_sun: 'Uses Sundays', given_bid: 'BID days', given_title: 'Entered schedule',
       ptf_title: 'Published estimates for this site', ptf_apply: 'Apply', ptf_apply_tk: 'Apply T_k', ptf_on: 'Applied', ptf_none: 'The library holds no published site-specific estimate for this site; the RCR generic value is used.',
       ptf_caveat: 'These come from retrospective series and carry a wide uncertainty. Nothing is applied unless you choose it; the default stays the RCR generic value.',
       ptf_scope: { hn_withers: 'Head and neck, review of published series: about 0.6 Gy/day once repopulation has started, 4 ± 1 weeks after the first fraction.', larynx_bir: 'Larynx, two British Institute of Radiology trials. The lag period was not statistically significant.', nsclc_kouk: 'Non-small-cell lung, all cases, for prolongation beyond 20 days. 0.2 Gy/day in cases without mediastinal involvement.', bladder_mm: 'Transitional-cell bladder, published series. Lag of about 5–6 weeks.', cervix_huang: 'Cervix, 80 patients, external beam with LDR brachytherapy. Onset time only; no dose per day was estimated.', breast_start: 'Early breast, START trials, local-regional relapse. Hypothesis-generating; linear over the whole course (T_k = 0), so only differences between schedules are meaningful.', prostate_vb: 'Prostate, two studies with 10 808 patients. Linear over the whole course (T_k = 0), so only differences between schedules are meaningful.' },
@@ -2582,7 +2588,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
         ['Πόσο σίγουρο είναι;', 'Σάρωση 81 συνδυασμών παραμέτρων, σενάρια επανέναρξης, χάρτης επιλογών, έλεγχος με το χέρι.'],
         ['Έτοιμο για το τμήμα', 'Πρωτόκολλο τμήματος, αναφορά PDF σε ελληνικά ή αγγλικά, φύλλο θεραπείας για τεχνολόγους.'],
         ['Ιδιωτικό και εκτός σύνδεσης', 'Ένα αρχείο, χωρίς διακομιστή: τίποτα δεν φεύγει από τη συσκευή. Ανοιχτός κώδικας (AGPL-3.0).']],
-      about_valid_t: 'Επικύρωση', about_valid: 'Ενσωματωμένος αυτοέλεγχος με δημοσιευμένα λυμένα παραδείγματα: {a} επιτυχείς σε αυτή τη συσκευή. Πέρασαν 140 δοκιμές Python. Από 928 συνθετικές εισόδους, οι δύο μηχανές απέρριψαν 99. Για τις υπόλοιπες 829 συγκρίθηκαν 6033 σχήματα με 0 διαφορές στα πεδία που ελέγχθηκαν. Το RadComp συμφωνεί σε 9 σχήματα LQ. Το LQL-Equiv-web συμφωνεί στο BED για 5 σχήματα με επαναπληθυσμό και στα BED και EQD2 για 6 σχήματα μεγάλων κλασμάτων.',
+      about_valid_t: 'Επικύρωση', about_valid: 'Ενσωματωμένος αυτοέλεγχος με δημοσιευμένα λυμένα παραδείγματα: {a} επιτυχείς σε αυτή τη συσκευή. Πέρασαν 158 δοκιμές Python. Από 928 συνθετικές εισόδους, οι δύο μηχανές απέρριψαν 99. Για τις υπόλοιπες 829 συγκρίθηκαν 6033 σχήματα με 0 διαφορές στα πεδία που ελέγχθηκαν. Το RadComp συμφωνεί σε 9 σχήματα LQ. Το LQL-Equiv-web συμφωνεί στο BED για 5 σχήματα με επαναπληθυσμό και στα BED και EQD2 για 6 σχήματα μεγάλων κλασμάτων.',
       about_use_t: 'Προβλεπόμενη χρήση', about_cite_t: 'Πώς να το αναφέρετε',
       share_title: 'Κοινοποίηση περιστατικού', share_hint: 'Σύνδεσμος που ανοίγει αυτό το περιστατικό στο RTGap. Το περιστατικό ταξιδεύει μέσα στον ίδιο τον σύνδεσμο, όχι μέσω διακομιστή. Ο τίτλος, ο κωδικός περιστατικού και τα ονόματα δεν περιλαμβάνονται.', share_btn: 'Αντιγραφή συνδέσμου περιστατικού', share_ok: 'Ο σύνδεσμος αντιγράφηκε.',
       saved_title: 'Περιστατικά αποθηκευμένα στη συσκευή', saved_hint: 'Φυλάσσονται μόνο σε αυτόν τον browser. Χρησιμοποιήστε αριθμό περιστατικού, όχι όνομα ασθενούς.', saved_name: 'Όνομα ή αριθμός περιστατικού', saved_save: 'Αποθήκευση', saved_none: 'Δεν υπάρχουν αποθηκευμένα περιστατικά.', saved_done: 'Το περιστατικό αποθηκεύτηκε στη συσκευή.',
@@ -2643,7 +2649,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       rec_line: 'Ανακτήσιμο μέρος της απώλειας του όγκου', rec_fixed: 'χωρίς αύξηση δόσης στους όψιμους ιστούς', rec_5: 'με αποδοχή έως +5 % στους όψιμους',
       actual_dose: 'Χορηγηθείσα δόση', given_excluded: 'Αποκλεισμός σχήματος τμήματος', import_unchanged: 'Η εισαγωγή απέτυχε. Εμφανίζεται το προηγούμενο περιστατικό.',
       delivery_history: 'Χορηγήσεις από αρχείο', history_phase: 'Φάση', history_note: 'Το ιστορικό προέρχεται από το αρχείο. Για αλλαγή ημερομηνίας χορήγησης, διορθώστε το αρχείο και εισαγάγετέ το ξανά.',
-      given_mode: 'Δόση ανά κλάσμα', given_enable: 'Εισαγωγή γνωστής δόσης', given_auto: 'Υπολογισμός από τα κλάσματα', given_result: 'Στόχος η αρχική BED του όγκου. Δόση αναφοράς ανά κλάσμα μετά τη στρογγυλοποίηση:', given_no_solution: 'Δεν προκύπτει σχήμα για τα επιλεγμένα στοιχεία.', given: 'Σύγκριση σχήματος τμήματος', given_hint: 'Δώστε ένα σχήμα για να αξιολογηθεί δίπλα στις υπολογισμένες επιλογές. Χρήσιμο για έλεγχο παλαιών αποφάσεων.', given_n: 'Κλάσματα μετά τη διακοπή', given_d: 'Δόση ανά κλάσμα (Gy)', given_sat: 'Με Σάββατα', given_sun: 'Με Κυριακές', given_bid: 'Ημέρες BID', given_title: 'Δοθέν σχήμα',
+      given_mode: 'Δόση ανά κλάσμα', given_enable: 'Εισαγωγή γνωστής δόσης', given_auto: 'Υπολογισμός από τα κλάσματα', given_result: 'Στόχος η αρχική BED του όγκου. Δόση αναφοράς ανά κλάσμα μετά τη στρογγυλοποίηση:', given_no_solution: 'Δεν προκύπτει σχήμα για τα επιλεγμένα στοιχεία.', given: 'Σύγκριση σχήματος τμήματος', given_hint: 'Το σχήμα του τμήματος συγκρίνεται χωριστά και δεν αλλάζει την αυτόματη πρόταση. Αν πληροί τους κανόνες, μπορείτε να το επιλέξετε για την αναφορά.', given_n: 'Κλάσματα μετά τη διακοπή', given_d: 'Δόση ανά κλάσμα (Gy)', given_sat: 'Με Σάββατα', given_sun: 'Με Κυριακές', given_bid: 'Ημέρες BID', given_title: 'Δοθέν σχήμα',
       ptf_title: 'Δημοσιευμένες εκτιμήσεις για αυτόν τον εντοπισμό', ptf_apply: 'Εφαρμογή', ptf_apply_tk: 'Εφαρμογή T_k', ptf_on: 'Εφαρμόστηκε', ptf_none: 'Η βιβλιοθήκη δεν έχει δημοσιευμένη εκτίμηση ειδικά για αυτόν τον εντοπισμό· χρησιμοποιείται η γενική τιμή του RCR.',
       ptf_caveat: 'Προέρχονται από αναδρομικές σειρές και έχουν μεγάλη αβεβαιότητα. Τίποτα δεν εφαρμόζεται αν δεν το επιλέξετε· η προεπιλογή μένει η γενική τιμή του RCR.',
       ptf_scope: { hn_withers: 'Κεφαλή-τράχηλος, ανασκόπηση δημοσιευμένων σειρών: περίπου 0.6 Gy/ημέρα αφού ξεκινήσει ο επαναπληθυσμός, 4 ± 1 εβδομάδες μετά το πρώτο κλάσμα.', larynx_bir: 'Λάρυγγας, δύο μελέτες του British Institute of Radiology. Η περίοδος υστέρησης δεν ήταν στατιστικά σημαντική.', nsclc_kouk: 'Μη μικροκυτταρικός πνεύμονα, όλα τα περιστατικά, για παράταση πέρα από τις 20 ημέρες. 0.2 Gy/ημέρα στα περιστατικά χωρίς συμμετοχή μεσοθωρακίου.', bladder_mm: 'Ουροθηλιακό καρκίνωμα κύστης, δημοσιευμένες σειρές. Υστέρηση περίπου 5–6 εβδομάδες.', cervix_huang: 'Τράχηλος μήτρας, 80 ασθενείς, εξωτερική ακτινοβόληση με βραχυθεραπεία LDR. Μόνο χρόνος έναρξης· δεν εκτιμήθηκε δόση ανά ημέρα.', breast_start: 'Πρώιμος καρκίνος μαστού, μελέτες START, τοπικοπεριοχική υποτροπή. Υπόθεση προς επιβεβαίωση· γραμμική σε όλη τη θεραπεία (T_k = 0), άρα νόημα έχουν μόνο οι διαφορές μεταξύ σχημάτων.', prostate_vb: 'Προστάτης, δύο μελέτες με 10 808 ασθενείς. Γραμμική σε όλη τη θεραπεία (T_k = 0), άρα νόημα έχουν μόνο οι διαφορές μεταξύ σχημάτων.' },
@@ -2806,6 +2812,8 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     {id:'CHHIP16',short:'Dearnaley et al. 2016',text:'Dearnaley D et al. CHHiP. Lancet Oncol. 2016;17:1047–1060. Discussion. Prostate fractionation sensitivity.',url:'https://pmc.ncbi.nlm.nih.gov/articles/PMC4961874/',use:{en:'Prostate α/β comparison',el:'Σύγκριση α/β προστάτη'}},
     {id:'HYPORT',short:'Moon et al. · HYPORT',text:'Moon DH et al. HYPORT, phase 1 postoperative head and neck hypofractionation. Methods, RT. PMID 37380084.',url:'https://pmc.ncbi.nlm.nih.gov/articles/PMC12228546/',use:{en:'Derived K and assumed onset, tumour only',el:'Υπολογισμένο K και παραδοχή έναρξης για τον όγκο'}},
     {id:'GLOTTIS',short:'Kouloulias et al.',text:'Kouloulias VE et al. T1–T2 glottic carcinoma, accelerated hypofractionated 3D-CRT. Linear-quadratic modeling and normalized total dose. PMC3691085.',url:'https://pmc.ncbi.nlm.nih.gov/articles/PMC3691085/',use:{en:'Derived K and assumed onset, tumour only',el:'Υπολογισμένο K και παραδοχή έναρξης για τον όγκο'}},
+    {id:'RCRBL23',short:'RCR bladder 2023',text:'Royal College of Radiologists. Bladder cancer. RCR consensus statements. May 2023, p. 21, §3.7.',url:'https://www.rcr.ac.uk/media/00nfoiko/rcr-publications_bladder-cancer-rcr-consensus-statements_may-2023.pdf#page=21',
+      use:{en:'Category 1 for bladder cancer. This statement does not specify K or Tₖ.',el:'Κατηγορία 1 για καρκίνο κύστης. Η δήλωση δεν προσδιορίζει K ή Tₖ.'}},
   ];
   // ------------------------------------------------------------------ field help (?) and input checks
   // Keyed by bind path with indices replaced by * (oars.*.ab). [title, text, refs]
@@ -3161,15 +3169,17 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     const vm = (k, q) => { const M = VMSG[lang], src = M[k] != null ? M[k] : VMSG.en[k]; q = q || {}; return String(src).replace('{a}', q.a != null ? q.a : '').replace('{b}', q.b != null ? q.b : '').replace('{n}', q.n != null ? q.n : '').replace('{u}', M.u[q.u || ''] || ''); };
     function criteria(p,o){
       const messages=[];
-      const prefix=el?'Εκτός κριτηρίου αυτόματης επιλογής':'Outside automatic selection criterion';
+      const prefix=el?'Υπέρβαση ρυθμισμένου ποσοστού':'Above configured percentage';
+      const unchanged=['weekend','bid','weekend_bid'].includes(o.family);
+      const note=el?'Ενημερωτικό για αυτό το σχήμα':'Informational for this schedule';
       const fmt=(v,n)=>v.toFixed(n).replace('.',el?',':'.');
-      function check(label,value,limit){
+      function check(label,value,limit,info=false){
         if(limit==null || !(value>limit+1e-9))return;
         let n=2;
         while(n<10 && fmt(value,n)===fmt(limit,n))n++;
-        messages.push(prefix+' · '+label+' '+fmt(value,n)+'% > '+fmt(limit,n)+'%');
+        messages.push((info || ['baseline','custom','error'].includes(o.family) ? note : prefix)+' · '+label+' '+fmt(value,n)+'% > '+fmt(limit,n)+'%');
       }
-      check(el?'Έλλειμμα όγκου':'Tumour deficit',-o.tumour.deltaPct,p.c.max_tumour_deficit_pct);
+      check(el?'Έλλειμμα όγκου':'Tumour deficit',-o.tumour.deltaPct,p.c.max_tumour_deficit_pct,unchanged);
       for(const row of o.oars)check(row.name+' Δ EQD2',row.deltaPct,p.c.max_late_increase_pct);
       return messages;
     }
@@ -5929,13 +5939,14 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     const r=j.report;
     if(!r)return loadState(s);
     // Reconstruct from the inputs, never trust imported doses or decision flags.
-    const suggested=r.role==='suggested';
+    // An older custom suggestion must be reviewed as the entered course.
+    const suggested=r.role==='suggested' && r.key!=='custom';
     s.sel=suggested?null:(typeof r.key==='string' && r.key || '__review');
     loadState(s);
     if(model.error || !model.report)return;
     const o=model.sel;
     const id=RT.checksum({input:model.checksum,course:selectionId(model,o),role:r.role});
-    if(typeof r.role==='string' && j.rtgap===RT.VERSION && r.input===model.checksum && id===r.id && r.key===o.key &&
+    if(['suggested','selected'].includes(r.role) && j.rtgap===RT.VERSION && r.input===model.checksum && id===r.id && r.key===o.key &&
        r.suggestion===(model.dec.recommended?.key||null)){
       if(r.role==='selected' && selectOption(o.key)){ refresh(true); return; }
       if(suggested && o===model.dec.recommended)return;
@@ -6169,7 +6180,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
   function scope(p) {
     if (!Number.isFinite(minInterval) || minInterval<=0) return 'review';
     if (!p || !p.remaining || p.resume > p.plannedEnd) return 'window';
-    if (p.plannedEnd - p.resume >= 14) return 'long';
+    if (p.plannedEnd - p.resume >= 42) return 'long';
     if (p.rx.multilevel || p.fixed.length || p.planChange || p.hasDoseError ||
         p.rx.weekdays.slice().sort().join() !== '0,1,2,3,4' ||
         p.delivered.some(f => f.slot !== 0 || Math.abs(f.dose - p.dCur) > 1e-9)) return 'complex';
@@ -6180,6 +6191,11 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
         ![p.dCur,c.bid_max_dose,c.bid_interval_h].every(v=>Number.isFinite(v) && v>0) ||
         [c.max_fractions_per_week,c.max_dose_per_fraction,c.max_weekly_increase_pct].some(v=>v!=null && (!Number.isFinite(v)||v<0)) ||
         (c.max_fractions_per_week!=null && !Number.isInteger(c.max_fractions_per_week))) return 'review';
+    if(p.plannedEnd-p.resume>=14){
+      if(!RT.isRegular(p,p.plannedEnd) || p.delivered.some(f=>f.day>=p.resume) ||
+         new Set(p.delivered.map(f=>f.day)).size!==p.delivered.length)return 'complex';
+      if(p.remaining-daysOf(p).filter(d=>RT.isRegular(p,d)).length>6)return 'large';
+    }
     return null;
   }
 
@@ -6297,12 +6313,71 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     return found;
   }
 
+  // On longer windows keep one example per (BID count, rolling peak).
+  // For a fixed, single dose the last six counts determine the next peak
+  // and Monday-based week. Keep the longest BID run as a separate warning.
+  function* grouped(p, days, regular, pool, need) {
+    const allowed=new Set(pool), history=new Set(p.delivered.map(f=>f.day));
+    let tail='', peak=0;
+    for(let d=Math.min(p.delivered[0].day,p.resume-6);d<p.resume;d++){
+      const n=Number(history.has(d));
+      tail+=n;
+      peak=Math.max(peak,[...tail].reduce((s,c)=>s+Number(c),0));
+      tail=tail.slice(-6);
+    }
+    const cap=p.c.max_fractions_per_week ?? Infinity;
+    let states=new Map([[0,{tail,peak,extra:0,bid:0,path:'',ways:1}]]);
+    let visits=0;
+    for(const [j,day] of days.entries()){
+      const next=new Map(), weekday=RT.weekday(day);
+      const base=Number(regular.has(day)), avail=Number(allowed.has(day));
+      for(const row of states.values()){
+        if(++visits>250000)return null;
+        if(visits%2048===0)yield visits;
+        let last=0, week=0;
+        for(let i=1;i<=6;i++){
+          const v=Number(row.tail.at(-i));
+          last+=v;if(i<=weekday)week+=v;
+        }
+        for(let k=0;k<=avail;k++){
+          const n=base+k, extra=row.extra+k;
+          if(extra>need || extra+days.length-j-1<need || week+n>cap)continue;
+          if(n===2 && !p.c.allow_consecutive_bid && row.tail.endsWith('2'))continue;
+          const tail=row.tail.slice(1)+n, peak=Math.max(row.peak,last+n);
+          const bid=row.bid+Number(n===2), key=[tail,peak,extra,bid].join('/'), path=row.path+n;
+          const prior=next.get(key);
+          if(!prior)next.set(key,{tail,peak,extra,bid,path,ways:row.ways});
+          else{
+            prior.ways+=row.ways;
+            if(path<prior.path)prior.path=path;
+          }
+        }
+      }
+      states=next;
+    }
+    const cells=new Map();
+    for(const row of states.values()){
+      if(row.extra!==need)continue;
+      const key=row.bid+'/'+row.peak, prior=cells.get(key);
+      if(!prior)cells.set(key,row);
+      else{
+        prior.ways+=row.ways;
+        if(row.path<prior.path)prior.path=row.path;
+      }
+    }
+    return [...cells.values()].map(({path,ways})=>({
+      slots:days.flatMap((day,i)=>Array.from({length:Number(path[i])},(_,slot)=>({day,slot}))),
+      ways
+    }));
+  }
+
   function* search(p,moved=false) {
     const reason=scope(p);
     if(reason) return {reason};
     const c=p.c, days=daysOf(p);
     const regular=new Set(days.filter(d=>RT.isRegular(p,d)));
-    const need=p.remaining-regular.size;
+    const need=p.remaining-regular.size, compact=days.length>14;
+    if(compact && moved)return {reason:'large'};
     if(need<=0) return {reason:'enough'};
     const pool=days.filter(d=>{
       if(p.unavailable.has(d))return false;
@@ -6319,11 +6394,14 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     const autoKeys=new Set(automatic.map(o=>counts(p,o).join('')));
     const pick=original.recommended;
     const picked=automatic.includes(pick)?counts(p,pick).join(''):null;
-    const result={days, need, moved, positions:pool.length, tested:0, rows:[], rejected:{}, autoKeys, picked};
-    if(!moved && !autoKeys.size) result.excluded=original.rejected.filter(matches);
+    const result={days, need, moved, compact, positions:pool.length, tested:0, rows:[], rejected:{}, autoKeys, picked};
+    if(!compact && !moved && !autoKeys.size) result.excluded=original.rejected.filter(matches);
     if(need>pool.length) return result;
-    const candidates=moved?movedPlacements(p,days,regular,pool):placements(days,regular,pool,need,c);
-    for(const slots of candidates) {
+    const groups=compact ? yield* grouped(p,days,regular,pool,need) : null;
+    if(compact && groups===null)return {reason:'states'};
+    const candidates=compact?groups:moved?movedPlacements(p,days,regular,pool):placements(days,regular,pool,need,c);
+    for(const entry of candidates) {
+      const slots=compact?entry.slots:entry;
       if(slots===null){yield result.tested;continue;}
       // Avoid showing a biased subset as a complete list.
       if(result.tested>=4096)return {reason:'budget'};
@@ -6340,7 +6418,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
           throw Error('Inconsistent comparison');
         // Keep only the values displayed. No personal metadata or copy of the input case.
         const vacant=days.filter((d,i)=>regular.has(d)&&v[i]===0);
-        result.rows.push({v,key,vacant,automatic:autoKeys.has(key),picked:key===picked,run:longest(v),
+        result.rows.push({v,key,vacant,family:'custom',ways:compact?entry.ways:1,automatic:autoKeys.has(key),picked:key===picked,run:longest(v),
           nBid:o.nBid,weekend:o.nSat+o.nSun,weekly:o.weeklyInc,end:o.end,T:o.T,
           tumour:o.tumour,oars:o.oars,warnings:o.warnings});
       }
@@ -6348,7 +6426,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     }
     // Calendar order for browsing. No clinical score or new recommendation.
     result.rows.sort((a,b)=>a.vacant.length-b.vacant.length || (a.key<b.key?-1:a.key>b.key?1:0));
-    if(!moved && !autoKeys.size && c.chemo_dates.length){
+    if(!compact && !moved && !autoKeys.size && c.chemo_dates.length){
       const retries=retryBid(p,original,days,base);
       const byKey=new Map(result.rows.map(row=>[row.key,row]));
       for(const [key,trace] of retries){
@@ -6507,7 +6585,9 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     const L=(el,en)=>language==='el'?el:en;
     return ({
       window:L('Δεν απομένουν κλάσματα ή η επανέναρξη είναι μετά την αρχική λήξη.','No fractions remain or resumption falls after the initial end.'),
-      long:L('Η δοκιμή καλύπτει διάστημα έως 14 ημερολογιακών ημερών από την επανέναρξη έως την αρχική λήξη.','The preview covers up to 14 calendar days from resumption through the original end.'),
+      large:L('Η ομαδοποιημένη σύγκριση 15–42 ημερών καλύπτει έως έξι πρόσθετες θέσεις με διατήρηση των καθημερινών.','The grouped 15–42 day comparison supports up to six extra slots and retains available weekdays.'),
+      states:L('Η ομαδοποίηση ξεπέρασε το όριο αναζήτησης. Δεν εμφανίζονται μερικά αποτελέσματα.','Grouped search exceeded its limit. No partial results shown.'),
+      long:L('Η δοκιμή καλύπτει διάστημα έως 42 ημερολογιακών ημερών από την επανέναρξη έως την αρχική λήξη.','The preview covers up to 42 calendar days from resumption through the original end.'),
       complex:L('Η σύγκριση υποστηρίζει μία φάση, ένα επίπεδο δόσης και σταθερό σχήμα Δευτέρα έως Παρασκευή, χωρίς βραχυθεραπεία, αλλαγή πλάνου, αποκλίσεις δόσης ή προηγούμενα BID.','Use a single phase, one dose level and a constant Monday–Friday schedule without brachytherapy, replanning, dose deviations or historical BID.'),
       policy:L('Εκτός πεδίου της δοκιμής. Απαιτείται πλαίσιο RCR 2019, δυνατότητα επιτάχυνσης και διακοπή που δεν οφείλεται σε τοξικότητα.','Outside the preview scope. Requires RCR 2019 mode, permitted acceleration and an interruption unrelated to toxicity.'),
       review:L('Έλεγξε πρώτα την εισαγωγή, το ιστορικό και τις προειδοποιήσεις στο RTGap. Η σύγκριση δεν εκτελέστηκε.','Check the input, history and warnings in RTGap first. Comparison was not run.'),
@@ -6522,6 +6602,11 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     if(result.reason){message(L('Δεν έγινε αναζήτηση','Search not run'),reason(result.reason));return;}
     data=result;subtitle();
     const rows=data.rows;
+    if(data.compact && !rows.length){
+      message(L('Χωρίς διαθέσιμο παράδειγμα','No example available'),
+        L('Ελέγχθηκαν οι διαθέσιμες θέσεις με διατήρηση των καθημερινών, της δόσης και της λήξης. Δεν δοκιμάστηκε μετακίνηση των τακτικών κλασμάτων.','Available slots were checked with fixed weekdays, dose and end date. No redistribution of regular fractions was tested.'));
+      return;
+    }
     if(data.moved && !rows.length){
       message(L('Χωρίς αντιστοίχιση εντός των ορίων της δοκιμής','No match within the tested scope'),
         L('Ελέγχθηκαν και κατανομές που αφήνουν κενές εργάσιμες. Η δόση, το πλήθος και η προθεσμία έμειναν σταθερά.','The check included patterns leaving regular weekdays vacant. Dose, count and deadline were fixed.'));
@@ -6619,7 +6704,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     function control(r,i){
       const label=L('Ημερολόγιο ','Calendar ')+letter(i);
       if(rows.length===1)return `<strong>${label}</strong>`;
-      const labels=rows.map((row,j)=>[j,`${String(j+1).padStart(2,'0')} · ${row.nBid} BID · ${row.weekend} ${L('ΣΚ','WE')}`]);
+      const labels=rows.map((row,j)=>[j,data.compact?(j+1)+' · '+row.nBid+' BID · '+signed(row.weekly,1)+'%':`${String(j+1).padStart(2,'0')} · ${row.nBid} BID · ${row.weekend} ${L('ΣΚ','WE')}`]);
       const arrow=(direction,icon,text)=>`<button type="button" class="cr-step" data-which="${i}" data-step="${direction}" aria-label="${text} · ${label}">${icon}</button>`;
       return `<div class="cr-picker">${arrow(-1,'‹',L('Προηγούμενο','Previous'))}<select id="cr-row-${i}" aria-label="${label}" data-row="${i}">${options(labels,selection[i])}</select>${arrow(1,'›',L('Επόμενο','Next'))}</div>`;
     }
@@ -6642,6 +6727,10 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     const trial=data.moved?L('Μετακίνηση τακτικών κλασμάτων · Μόνο για έλεγχο','Redistributed weekday slots · Review only'):L('Ίδια δόση ανά κλάσμα','Unchanged fraction dose');
     const warnings=new Map();
     for(const [i,r] of shown.entries()){
+      for(const msg of t.criteria(p,r)){
+        if(!warnings.has(msg))warnings.set(msg,[]);
+        warnings.get(msg).push(letter(i));
+      }
       for(const w of r.warnings){
         let s=t.reason(w);
         if(w.code==='w_bid_consec') s=L('Διαδοχικές ημέρες BID. Απαιτείται έλεγχος της παραδοχής επιδιόρθωσης.','Consecutive BID days. Review the repair assumption.');
@@ -6661,27 +6750,29 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     const trace=movements.size?`<p class="cr-trace">${[...movements].map(([path,ids])=>
         `<b>${ids.join(' · ')} · ${path}</b>`).join('')}
         ${L('Σε σχέση με την αντίστοιχη απορριφθείσα κατανομή, αλλάζει μόνο η ημέρα του δεύτερου κλάσματος που συνέπιπτε με ΧΜΘ.','Compared with each rejected pattern, only the second fraction on the chemotherapy date moves.')}</p>`:'';
+    const groupedNote=L('Διάστημα 15–42 ημερών. Ένα παράδειγμα ανά συνδυασμό ημερών BID και μέγιστου πλήθους κλασμάτων σε επτά συνεχόμενες ημέρες. Διατηρούνται οι διαθέσιμες καθημερινές. Η κατανομή των BID μπορεί να διαφέρει μέσα στην ίδια ομάδα. Τα παραδείγματα δεν αλλάζουν την πρόταση.','Window of 15–42 days. One example per combination of BID days and peak fractions over seven consecutive days. Available weekdays are retained. The spacing of BID days can vary within a group. Examples do not change the suggestion.');
     const details=`<details><summary>${L('Μέθοδος και όρια','Method and scope')}</summary>
-      <p>${L('Αρχικά διατηρείται μία θέση σε κάθε διαθέσιμη εργάσιμη. Ο προαιρετικός δεύτερος έλεγχος επιτρέπει κενές εργάσιμες. Η αναζήτηση δοκιμάζει μία επιπλέον θέση ανά τακτική ημέρα ή μία θέση το Σαββατοκύριακο, έως την αρχική λήξη. Καλύπτει διάστημα έως 14 ημερών. Εφαρμόζονται οι έλεγχοι αποκλεισμού του RTGap. Η συμμετοχή στη σύγκριση δεν σημαίνει ότι πληρούνται οι ανοχές αυτόματης επιλογής.','The first pass keeps a slot on every available weekday. The optional second check permits empty weekdays. The search tries a second weekday slot or one weekend slot up to the original end, over at most 14 days. RTGap exclusion checks apply. Inclusion does not imply that automatic selection tolerances are met.')}</p>
+      <p>${data.compact?groupedNote:L('Αρχικά διατηρείται μία θέση σε κάθε διαθέσιμη εργάσιμη. Ο προαιρετικός δεύτερος έλεγχος επιτρέπει κενές εργάσιμες. Η αναζήτηση δοκιμάζει μία επιπλέον θέση ανά τακτική ημέρα ή μία θέση το Σαββατοκύριακο, έως την αρχική λήξη. Καλύπτει διάστημα έως 14 ημερών. Εφαρμόζονται οι έλεγχοι αποκλεισμού του RTGap. Η συμμετοχή στη σύγκριση δεν σημαίνει ότι πληρούνται οι ανοχές αυτόματης επιλογής.','The first pass keeps a slot on every available weekday. The optional second check permits empty weekdays. The search tries a second weekday slot or one weekend slot up to the original end, over at most 14 days. RTGap exclusion checks apply. Inclusion does not imply that automatic selection tolerances are met.')}</p>
       <p>${L('ΣΚ σημαίνει κλάσματα το Σαββατοκύριακο. BID σημαίνει δύο κλάσματα την ίδια ημέρα. Η λίστα του RTGap περιλαμβάνει εδώ μόνο αυτόματα σχήματα που πληρούν τα κριτήρια της σύγκρισης. Η αρίθμηση αφορά την κατανομή των κλασμάτων στις ημέρες. Δεν δηλώνει προτίμηση. Οι μεταβολές συγκρίνονται με το αρχικό πλάνο. Οι ποσοστιαίες διαφορές EQD2 δεν εκφράζουν πιθανότητα τοξικότητας.','WE counts weekend fractions. BID indicates two fractions on the same day. The RTGap list here includes only automatic schedules matching this comparison. Numbers identify calendar patterns without ranking them. Changes are relative to the original plan. EQD2 differences do not estimate toxicity probabilities.')}</p>
       <p>${L('Το όριο κλασμάτων αφορά Δευτέρα έως Κυριακή. Η επισήμανση πάνω από 10% είναι εσωτερικός κανόνας του RTGap. Η αιχμή είναι το μέγιστο άθροισμα EQD2 του κύριου επιπέδου δόσης σε επτά διαδοχικές ημέρες, μαζί με το ιστορικό. Αυτός ο δείκτης δεν περιλαμβάνει χρονική διόρθωση ή όρο ατελούς επιδιόρθωσης μεταξύ κλασμάτων.','The fraction cap uses Monday to Sunday. The alert above 10% is an internal RTGap rule. Peak EQD2 sums the primary dose level over any seven consecutive days, including the delivered history. This metric omits time and inter-fraction repair corrections.')}</p>
-      ${!auto&&!data.moved?`<p>${L('Η σύγκριση του Α χρησιμοποιεί μία απορριφθείσα δοκιμή με το ίδιο πλήθος, ίδια δόση και λήξη έως την προθεσμία. Επιλέγεται με βάση τις λιγότερες μετακινήσεις κλασμάτων. Σε ισοβαθμία προηγούνται οι λιγότερες αιτίες αποκλεισμού, η μικρότερη διαφορά σε ημέρες BID και η σειρά των ημερήσιων αριθμών. Σε ισόπαλες αιχμές φαίνεται το τελευταίο διάστημα που τελειώνει σε ημέρα θεραπείας.','The rejected example has the same fraction count, dose and deadline. It minimises transfers to A. Ties use fewer exclusions, closer BID counts, then daily counts in sequence. For equal peaks the last window ending on a treatment date is shown.')}</p>`:''}
+      ${!data.compact&&!auto&&!data.moved?`<p>${L('Η σύγκριση του Α χρησιμοποιεί μία απορριφθείσα δοκιμή με το ίδιο πλήθος, ίδια δόση και λήξη έως την προθεσμία. Επιλέγεται με βάση τις λιγότερες μετακινήσεις κλασμάτων. Σε ισοβαθμία προηγούνται οι λιγότερες αιτίες αποκλεισμού, η μικρότερη διαφορά σε ημέρες BID και η σειρά των ημερήσιων αριθμών. Σε ισόπαλες αιχμές φαίνεται το τελευταίο διάστημα που τελειώνει σε ημέρα θεραπείας.','The rejected example has the same fraction count, dose and deadline. It minimises transfers to A. Ties use fewer exclusions, closer BID counts, then daily counts in sequence. For equal peaks the last window ending on a treatment date is shown.')}</p>`:''}
       <p>${esc(L('Διάστημα BID','BID interval'))} ${esc(p.c.bid_interval_h)} h · ${p.tumour.lql?'LQ-L':'LQ'} · α/β ${esc(p.tumour.ab)} Gy
       ${fixtures[demo]?' · '+p.rx.n+' × '+format(p.dCur)+' Gy · '+L('Συνθετικό σενάριο. Η ένδειξη «Κώλυμα» αφορά μη διαθεσιμότητα του περιστατικού. Τα σημεία αναφοράς λαμβάνουν την πλήρη δόση.','Synthetic case. Blocked indicates case unavailability. Reference points receive full dose.'):isCurrent()?'':L(' · 35 × 2 Gy · K = 0,9 Gy BED/ημέρα · Tₖ = 28 ημέρες. Τα δύο σημεία αναφοράς λαμβάνουν την πλήρη δόση. Οι ημερομηνίες, οι χρόνοι επιδιόρθωσης και τα σημεία είναι υποθέσεις της δοκιμής.',' · 35 × 2 Gy · K = 0.9 Gy BED/day · Tₖ = 28 days. Both reference points receive the full dose. Dates, repair times and reference points are test assumptions.')}</p>
       ${(isCurrent()||fixtures[demo])?`<p>${esc(L('Παράμετροι ιστών','Tissue parameters'))} · ${p.oars.map(o=>esc(o.name)+' · α/β '+esc(o.ab)+' Gy · T½ '+(o.repairH?esc(o.repairH)+' h':L('πλήρης','full'))).join(' / ')}</p>`:''}
       </details>`;
     const b2=demo==='rcr'&&shown.some(r=>r.key==='0022222')&&shown.some(r=>r.key==='1121212');
-    const message=data.moved?L('Κάθε κατανομή αφήνει κενή τουλάχιστον μία διαθέσιμη εργάσιμη. Η μετακίνηση τακτικού κλάσματος χρειάζεται ξεχωριστή αξιολόγηση.','Each pattern leaves at least one available weekday vacant. Moving regular fractions requires separate review.'):b2?L('Στο παράδειγμα 2 το RCR προτιμά την κατανομή με Σαββατοκύριακο και τρεις μη διαδοχικές ημέρες BID, εφόσον είναι εφικτή.','For Example 2 the RCR favours the weekend pattern with three non-consecutive BID days when feasible.'):
+    const message=data.compact?groupedNote:data.moved?L('Κάθε κατανομή αφήνει κενή τουλάχιστον μία διαθέσιμη εργάσιμη. Η μετακίνηση τακτικού κλάσματος χρειάζεται ξεχωριστή αξιολόγηση.','Each pattern leaves at least one available weekday vacant. Moving regular fractions requires separate review.'):b2?L('Στο παράδειγμα 2 το RCR προτιμά την κατανομή με Σαββατοκύριακο και τρεις μη διαδοχικές ημέρες BID, εφόσον είναι εφικτή.','For Example 2 the RCR favours the weekend pattern with three non-consecutive BID days when feasible.'):
       (auto===0?L('Η αυτόματη λίστα δεν περιείχε καμία από τις κατανομές που βρέθηκαν εδώ.','The automatic list contained none of the patterns found here.'):
       L('Οι επιπλέον κατανομές εμφανίζονται μόνο σε αυτήν τη σύγκριση.','Additional patterns appear only in this comparison.'));
     const why=whyCalendar(p,shown[0]);
     const sideBySide=why && ['rolling','iso','sunday'].includes(demo);
     const alerts=[...warnings].map(([s,ids])=>`<p class="cr-warning"><b>${ids.join(' · ')}</b> ${esc(s)}</p>`).join('');
     $('output').innerHTML=`<div class="cr-summary"><h3>${trial}</h3>
-      <div class="cr-count"><strong id="cr-count">${rows.length}</strong> ${L('σύνολο','total')} <span>·</span>
+      <div class="cr-count"><strong id="cr-count">${rows.length}</strong> ${data.compact?L('παραδείγματα','examples'):L('σύνολο','total')} <span>·</span>
       <strong>${auto}</strong> ${L('στη λίστα RTGap','in RTGap')} <span>·</span>
       <strong id="cr-added">${add}</strong> ${L('επιπλέον','additional')}</div></div>
-      <div class="cr-wrap"><table class="cr-calendar" aria-label="${L('Κλάσματα ανά ημέρα','Fractions per day')}">
+      ${data.compact?'<p class="cr-limits">'+L('Ομαδοποιημένα παραδείγματα · Κύλιση δεξιά για όλες τις ημέρες','Grouped examples · Scroll right for all dates')+'</p>':''}
+      <div class="cr-wrap" tabindex="0"><table class="cr-calendar" style="min-width:${269+days.length*54}px"  aria-label="${L('Κλάσματα ανά ημέρα','Fractions per day')}">
       <thead><tr><th>${L('Ημερολόγιο','Calendar')} · ${esc(years)}</th>${days.map(dateHeader).join('')}</tr></thead>
       <tbody>${grid}</tbody></table></div>
       <div class="cr-pair ${sideBySide?'cr-inspect':''}"><section><table class="cr-data" id="cr-metrics"><thead><tr><th>${L('Σύγκριση με το αρχικό πλάνο','Comparison with the initial plan')}</th>${shown.map((_,i)=>'<th>'+mark(i)+'</th>').join('')}</tr></thead>
@@ -6719,7 +6810,10 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       const i=+el.dataset.row,other=1-i,n=+el.value;
       if(selection[other]===n)selection[other]=selection[i];
       selection[i]=n;
-      visualize();$('row-'+i).focus({preventScroll:true});
+      const offset=dialog.querySelector('.cr-wrap').scrollLeft;
+      visualize();
+      dialog.querySelector('.cr-wrap').scrollLeft=offset;
+      $('row-'+i).focus({preventScroll:true});
     }
   });
   dialog.addEventListener('click',e=>{
@@ -6819,7 +6913,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     showChanges(impact);
     const link=$('#sec-3 a[href^="#"]');
     if(link)link.href=invalid?'#impact':'#review';
-    impact.querySelectorAll('.review-jump,#different-choice,#scope-detail').forEach(el=>el.remove());
+    impact.querySelectorAll('.review-jump,#different-choice,#scope-detail,#fixed-dose-check').forEach(el=>el.remove());
     const old=$('#week-profile');
     if(old)old.remove();
     const schedule=$('.schedule-impact');
@@ -6858,6 +6952,13 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       }
       const jump=add(impact,'a',lang('Έλεγχος σχημάτων και αναφορά','Review schedules and report'),'btn pri review-jump');
       jump.href='#review';
+      const rec=m.dec.recommended;
+      if(ready && (!rec || rec.ext>0 || rec.nNew!==p.remaining || Math.abs(rec.d-p.dCur)>1e-9)){
+        const fixed=add(impact,'button',lang('Έλεγχος ημερολογίων με ίδια δόση','Check fixed-dose calendars'),'btn sm');
+        fixed.id='fixed-dose-check';fixed.type='button';
+        fixed.setAttribute('aria-haspopup','dialog');
+        fixed.onclick=()=>compare.click();
+      }
       if(reason){
         const detail=add(impact,'details','','model-detail');
         detail.id='scope-detail';
@@ -6937,7 +7038,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
           if(a.ab===2&&a.name==='Spinal cord')return p(t('Σύμβαση για μυελό','Cord convention'),eq,t('Εξαίρεση της RCR για τον νωτιαίο μυελό.','RCR exception for spinal cord.'));
           if(a.ab===3)return p(generic,eq,t('Γενική τιμή όψιμης αντίδρασης για υπολογισμό BED φυσιολογικού ιστού.','Generic late response used for normal tissue BED.'));
           break;
-        case 'BCR': return p(pending,'Basic Clinical Radiobiology · Example 5',t('Παράδειγμα υπολογισμού όψιμης εντερικής βλάβης.','Worked example of late bowel injury.'),t('Ο κατάλογος βιβλίου δεν επαληθεύει την τιμή ή τη σελίδα.','The catalogue cannot verify the value or page.'));
+        case 'BCR': return p(t('Διδακτικό παράδειγμα','Worked example'),'Basic Clinical Radiobiology · 4th ed. · p. 128 · Example 5 · Table 9.1',t('Παραδοχή α/β 4 Gy για το έντερο.','Bowel assumption of α/β 4 Gy.'),t('Η παραπομπή ανοίγει τον κατάλογο του βιβλίου.','The link opens the book catalogue.'));
         case 'EMBRACEII': return p(t('Σύμβαση πρωτοκόλλου','Protocol convention'),'EMBRACE II · PDF p. 10 · §10.6.2',
           t('Τράχηλος μήτρας, εξωτερική ακτινοβόληση και βραχυθεραπεία. Αναφορά D2cm³ σε EQD2.','Cervix EBRT and brachytherapy. D2cm³ reporting in EQD2.'),
           t('Και οι δύο τιμές είναι παραδοχές για την άθροιση δόσεων.','Both values are assumptions for dose summation.'));

@@ -1,0 +1,53 @@
+{
+  "site": "hn_scc",
+  "prescription": {
+    "start": "2026-01-05",
+    "n_fractions": 35,
+    "dose_per_fraction": 2
+  },
+  "gap": {
+    "missed_dates": [
+      "2026-02-06",
+      "2026-02-09",
+      "2026-02-10",
+      "2026-02-11"
+    ]
+  },
+  "oars": [
+    {
+      "name": "Late",
+      "alpha_beta": 3,
+      "dose_ratio": 1,
+      "repair_half_time_h": 4.4
+    },
+    {
+      "name": "Cord",
+      "alpha_beta": 2,
+      "dose_ratio": 0.6,
+      "repair_half_time_h": 4.4
+    }
+  ],
+  "constraints": {
+    "allow_saturday": false,
+    "allow_sunday": false,
+    "allow_bid": false,
+    "max_tumour_deficit_pct": 1,
+    "max_late_increase_pct": 3
+  },
+  "custom_options": [
+    {
+      "name": "given",
+      "strategy": "dose",
+      "dose": 2.91,
+      "dates": [
+        "2026-02-12",
+        "2026-02-13",
+        "2026-02-16",
+        "2026-02-17",
+        "2026-02-18",
+        "2026-02-19",
+        "2026-02-20"
+      ]
+    }
+  ]
+}

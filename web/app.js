@@ -2282,13 +2282,14 @@
     const r=j.report;
     if(!r)return loadState(s);
     // Reconstruct from the inputs, never trust imported doses or decision flags.
-    const suggested=r.role==='suggested';
+    // An older custom suggestion must be reviewed as the entered course.
+    const suggested=r.role==='suggested' && r.key!=='custom';
     s.sel=suggested?null:(typeof r.key==='string' && r.key || '__review');
     loadState(s);
     if(model.error || !model.report)return;
     const o=model.sel;
     const id=RT.checksum({input:model.checksum,course:selectionId(model,o),role:r.role});
-    if(typeof r.role==='string' && j.rtgap===RT.VERSION && r.input===model.checksum && id===r.id && r.key===o.key &&
+    if(['suggested','selected'].includes(r.role) && j.rtgap===RT.VERSION && r.input===model.checksum && id===r.id && r.key===o.key &&
        r.suggestion===(model.dec.recommended?.key||null)){
       if(r.role==='selected' && selectOption(o.key)){ refresh(true); return; }
       if(suggested && o===model.dec.recommended)return;

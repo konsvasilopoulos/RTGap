@@ -191,7 +191,7 @@ def recoverable_fraction(p: GapPlanner, dec: Decision, late_tol_pct: float) -> f
     base = next((o for o in dec.feasible + dec.rejected if o.family == "baseline"), None)
     if base is None or base.tumour.delta > -0.005:
         return None
-    ok = [o for o in dec.feasible if o.max_late_increase_pct <= late_tol_pct + 1e-9]
+    ok = [o for o in dec.feasible if o.family != "custom" and o.max_late_increase_pct <= late_tol_pct + 1e-9]
     if not ok:
         return 0.0
     best = min(max(0.0, -o.tumour.delta) for o in ok)

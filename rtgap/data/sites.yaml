@@ -127,7 +127,7 @@ sites:
     name: "Carcinoma of bladder (radical)"
     category: 1
     tumour: *cat1
-    sources: [RCR5d]
+    sources: [RCRBL23, RCR5d]
     published_time_factors:
       - {dprolif_eqd2_per_day: 0.36, kickoff_days: 35, kickoff_range: [35, 42], source: MM91, scope: bladder_mm}
     notes: ["Category 1 in the 5th edition draft and in the RCR bladder consensus statements, to which the RCR page of the 2019 guidance refers. The 2019 text itself lists bladder in category 2 (entry 'Carcinoma of bladder (2019 classification)')."]

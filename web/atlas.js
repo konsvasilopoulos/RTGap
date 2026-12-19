@@ -58,7 +58,7 @@
           if(a.ab===2&&a.name==='Spinal cord')return p(t('Σύμβαση για μυελό','Cord convention'),eq,t('Εξαίρεση της RCR για τον νωτιαίο μυελό.','RCR exception for spinal cord.'));
           if(a.ab===3)return p(generic,eq,t('Γενική τιμή όψιμης αντίδρασης για υπολογισμό BED φυσιολογικού ιστού.','Generic late response used for normal tissue BED.'));
           break;
-        case 'BCR': return p(pending,'Basic Clinical Radiobiology · Example 5',t('Παράδειγμα υπολογισμού όψιμης εντερικής βλάβης.','Worked example of late bowel injury.'),t('Ο κατάλογος βιβλίου δεν επαληθεύει την τιμή ή τη σελίδα.','The catalogue cannot verify the value or page.'));
+        case 'BCR': return p(t('Διδακτικό παράδειγμα','Worked example'),'Basic Clinical Radiobiology · 4th ed. · p. 128 · Example 5 · Table 9.1',t('Παραδοχή α/β 4 Gy για το έντερο.','Bowel assumption of α/β 4 Gy.'),t('Η παραπομπή ανοίγει τον κατάλογο του βιβλίου.','The link opens the book catalogue.'));
         case 'EMBRACEII': return p(t('Σύμβαση πρωτοκόλλου','Protocol convention'),'EMBRACE II · PDF p. 10 · §10.6.2',
           t('Τράχηλος μήτρας, εξωτερική ακτινοβόληση και βραχυθεραπεία. Αναφορά D2cm³ σε EQD2.','Cervix EBRT and brachytherapy. D2cm³ reporting in EQD2.'),
           t('Και οι δύο τιμές είναι παραδοχές για την άθροιση δόσεων.','Both values are assumptions for dose summation.'));

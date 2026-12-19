@@ -195,7 +195,9 @@ def decide(p: GapPlanner, options: list[Option] | None = None) -> Decision:
         o.rejected = rejection_reasons(p, o)
         o.rank = _rank(p, o)
         o.recommended = False
-    feasible = sorted([o for o in opts if o.feasible], key=_sort_key)
+    # Entered schedules remain available for comparison and manual review.
+    visible = sorted([o for o in opts if o.feasible], key=_sort_key)
+    feasible = [o for o in visible if o.family != "custom"]
     rejected = sorted([o for o in opts if not o.feasible], key=_sort_key)
 
     r, c = p.rules, p.c
@@ -222,7 +224,7 @@ def decide(p: GapPlanner, options: list[Option] | None = None) -> Decision:
     def done(status, headline, opt=None, candidates=()):
         if opt is not None:
             opt.recommended = True
-        return Decision(status, headline, opt, trace, feasible, rejected, list(candidates))
+        return Decision(status, headline, opt, trace, visible, rejected, list(candidates))
 
     auto_dose = tol_t is not None and tol_l is not None
 
@@ -304,7 +306,7 @@ def decide(p: GapPlanner, options: list[Option] | None = None) -> Decision:
             return done("no_action", "Continue at the planned dose per fraction (no dose compensation for this schedule).", base)
         return done("clinical_decision", "The rules exclude every option: clinical decision.", candidates=feasible[:3])
     # 5
-    dose_opts = [o for o in feasible if o.family in DOSE_CHANGE or o.family == "custom"]
+    dose_opts = [o for o in feasible if o.family in DOSE_CHANGE]
     within = [o for o in dose_opts if o.extension_days <= mx]
     beyond = [o for o in dose_opts if o.extension_days > mx]
     if not auto_dose:

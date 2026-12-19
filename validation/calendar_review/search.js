@@ -13,7 +13,7 @@
   function scope(p) {
     if (!Number.isFinite(minInterval) || minInterval<=0) return 'review';
     if (!p || !p.remaining || p.resume > p.plannedEnd) return 'window';
-    if (p.plannedEnd - p.resume >= 14) return 'long';
+    if (p.plannedEnd - p.resume >= 42) return 'long';
     if (p.rx.multilevel || p.fixed.length || p.planChange || p.hasDoseError ||
         p.rx.weekdays.slice().sort().join() !== '0,1,2,3,4' ||
         p.delivered.some(f => f.slot !== 0 || Math.abs(f.dose - p.dCur) > 1e-9)) return 'complex';
@@ -24,6 +24,11 @@
         ![p.dCur,c.bid_max_dose,c.bid_interval_h].every(v=>Number.isFinite(v) && v>0) ||
         [c.max_fractions_per_week,c.max_dose_per_fraction,c.max_weekly_increase_pct].some(v=>v!=null && (!Number.isFinite(v)||v<0)) ||
         (c.max_fractions_per_week!=null && !Number.isInteger(c.max_fractions_per_week))) return 'review';
+    if(p.plannedEnd-p.resume>=14){
+      if(!RT.isRegular(p,p.plannedEnd) || p.delivered.some(f=>f.day>=p.resume) ||
+         new Set(p.delivered.map(f=>f.day)).size!==p.delivered.length)return 'complex';
+      if(p.remaining-daysOf(p).filter(d=>RT.isRegular(p,d)).length>6)return 'large';
+    }
     return null;
   }
 
@@ -141,12 +146,71 @@
     return found;
   }
 
+  // On longer windows keep one example per (BID count, rolling peak).
+  // For a fixed, single dose the last six counts determine the next peak
+  // and Monday-based week. Keep the longest BID run as a separate warning.
+  function* grouped(p, days, regular, pool, need) {
+    const allowed=new Set(pool), history=new Set(p.delivered.map(f=>f.day));
+    let tail='', peak=0;
+    for(let d=Math.min(p.delivered[0].day,p.resume-6);d<p.resume;d++){
+      const n=Number(history.has(d));
+      tail+=n;
+      peak=Math.max(peak,[...tail].reduce((s,c)=>s+Number(c),0));
+      tail=tail.slice(-6);
+    }
+    const cap=p.c.max_fractions_per_week ?? Infinity;
+    let states=new Map([[0,{tail,peak,extra:0,bid:0,path:'',ways:1}]]);
+    let visits=0;
+    for(const [j,day] of days.entries()){
+      const next=new Map(), weekday=RT.weekday(day);
+      const base=Number(regular.has(day)), avail=Number(allowed.has(day));
+      for(const row of states.values()){
+        if(++visits>250000)return null;
+        if(visits%2048===0)yield visits;
+        let last=0, week=0;
+        for(let i=1;i<=6;i++){
+          const v=Number(row.tail.at(-i));
+          last+=v;if(i<=weekday)week+=v;
+        }
+        for(let k=0;k<=avail;k++){
+          const n=base+k, extra=row.extra+k;
+          if(extra>need || extra+days.length-j-1<need || week+n>cap)continue;
+          if(n===2 && !p.c.allow_consecutive_bid && row.tail.endsWith('2'))continue;
+          const tail=row.tail.slice(1)+n, peak=Math.max(row.peak,last+n);
+          const bid=row.bid+Number(n===2), key=[tail,peak,extra,bid].join('/'), path=row.path+n;
+          const prior=next.get(key);
+          if(!prior)next.set(key,{tail,peak,extra,bid,path,ways:row.ways});
+          else{
+            prior.ways+=row.ways;
+            if(path<prior.path)prior.path=path;
+          }
+        }
+      }
+      states=next;
+    }
+    const cells=new Map();
+    for(const row of states.values()){
+      if(row.extra!==need)continue;
+      const key=row.bid+'/'+row.peak, prior=cells.get(key);
+      if(!prior)cells.set(key,row);
+      else{
+        prior.ways+=row.ways;
+        if(row.path<prior.path)prior.path=row.path;
+      }
+    }
+    return [...cells.values()].map(({path,ways})=>({
+      slots:days.flatMap((day,i)=>Array.from({length:Number(path[i])},(_,slot)=>({day,slot}))),
+      ways
+    }));
+  }
+
   function* search(p,moved=false) {
     const reason=scope(p);
     if(reason) return {reason};
     const c=p.c, days=daysOf(p);
     const regular=new Set(days.filter(d=>RT.isRegular(p,d)));
-    const need=p.remaining-regular.size;
+    const need=p.remaining-regular.size, compact=days.length>14;
+    if(compact && moved)return {reason:'large'};
     if(need<=0) return {reason:'enough'};
     const pool=days.filter(d=>{
       if(p.unavailable.has(d))return false;
@@ -163,11 +227,14 @@
     const autoKeys=new Set(automatic.map(o=>counts(p,o).join('')));
     const pick=original.recommended;
     const picked=automatic.includes(pick)?counts(p,pick).join(''):null;
-    const result={days, need, moved, positions:pool.length, tested:0, rows:[], rejected:{}, autoKeys, picked};
-    if(!moved && !autoKeys.size) result.excluded=original.rejected.filter(matches);
+    const result={days, need, moved, compact, positions:pool.length, tested:0, rows:[], rejected:{}, autoKeys, picked};
+    if(!compact && !moved && !autoKeys.size) result.excluded=original.rejected.filter(matches);
     if(need>pool.length) return result;
-    const candidates=moved?movedPlacements(p,days,regular,pool):placements(days,regular,pool,need,c);
-    for(const slots of candidates) {
+    const groups=compact ? yield* grouped(p,days,regular,pool,need) : null;
+    if(compact && groups===null)return {reason:'states'};
+    const candidates=compact?groups:moved?movedPlacements(p,days,regular,pool):placements(days,regular,pool,need,c);
+    for(const entry of candidates) {
+      const slots=compact?entry.slots:entry;
       if(slots===null){yield result.tested;continue;}
       // Avoid showing a biased subset as a complete list.
       if(result.tested>=4096)return {reason:'budget'};
@@ -184,7 +251,7 @@
           throw Error('Inconsistent comparison');
         // Keep only the values displayed. No personal metadata or copy of the input case.
         const vacant=days.filter((d,i)=>regular.has(d)&&v[i]===0);
-        result.rows.push({v,key,vacant,automatic:autoKeys.has(key),picked:key===picked,run:longest(v),
+        result.rows.push({v,key,vacant,family:'custom',ways:compact?entry.ways:1,automatic:autoKeys.has(key),picked:key===picked,run:longest(v),
           nBid:o.nBid,weekend:o.nSat+o.nSun,weekly:o.weeklyInc,end:o.end,T:o.T,
           tumour:o.tumour,oars:o.oars,warnings:o.warnings});
       }
@@ -192,7 +259,7 @@
     }
     // Calendar order for browsing. No clinical score or new recommendation.
     result.rows.sort((a,b)=>a.vacant.length-b.vacant.length || (a.key<b.key?-1:a.key>b.key?1:0));
-    if(!moved && !autoKeys.size && c.chemo_dates.length){
+    if(!compact && !moved && !autoKeys.size && c.chemo_dates.length){
       const retries=retryBid(p,original,days,base);
       const byKey=new Map(result.rows.map(row=>[row.key,row]));
       for(const [key,trace] of retries){

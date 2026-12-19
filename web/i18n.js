@@ -192,7 +192,7 @@
       rec_line: 'Recoverable share of the uncompensated tumour loss', rec_fixed: 'without raising any late dose', rec_5: 'accepting up to +5 % late dose',
       actual_dose: 'Delivered dose', given_excluded: 'Department schedule excluded', import_unchanged: 'Import failed. The previous case is still displayed.',
       delivery_history: 'Imported deliveries', history_phase: 'Phase', history_note: 'These records replace the inferred history. To change a delivery date, correct the source file and import it again.',
-      given_mode: 'Dose per fraction', given_enable: 'Enter a known dose', given_auto: 'Calculate from fraction count', given_result: 'Target: planned tumour BED. Reference dose per fraction after rounding:', given_no_solution: 'No matching schedule for these inputs.', given: 'Custom schedule comparison', given_hint: 'Enter a schedule to evaluate it beside the calculated options. Useful for checking past decisions.', given_n: 'Fractions after the gap', given_d: 'Dose per fraction (Gy)', given_sat: 'Uses Saturdays', given_sun: 'Uses Sundays', given_bid: 'BID days', given_title: 'Entered schedule',
+      given_mode: 'Dose per fraction', given_enable: 'Enter a known dose', given_auto: 'Calculate from fraction count', given_result: 'Target: planned tumour BED. Reference dose per fraction after rounding:', given_no_solution: 'No matching schedule for these inputs.', given: 'Custom schedule comparison', given_hint: 'The entered schedule is for comparison only. You can select it for the report if eligible. It cannot change the automatic suggestion.', given_n: 'Fractions after the gap', given_d: 'Dose per fraction (Gy)', given_sat: 'Uses Saturdays', given_sun: 'Uses Sundays', given_bid: 'BID days', given_title: 'Entered schedule',
       ptf_title: 'Published estimates for this site', ptf_apply: 'Apply', ptf_apply_tk: 'Apply T_k', ptf_on: 'Applied', ptf_none: 'The library holds no published site-specific estimate for this site; the RCR generic value is used.',
       ptf_caveat: 'These come from retrospective series and carry a wide uncertainty. Nothing is applied unless you choose it; the default stays the RCR generic value.',
       ptf_scope: { hn_withers: 'Head and neck, review of published series: about 0.6 Gy/day once repopulation has started, 4 ± 1 weeks after the first fraction.', larynx_bir: 'Larynx, two British Institute of Radiology trials. The lag period was not statistically significant.', nsclc_kouk: 'Non-small-cell lung, all cases, for prolongation beyond 20 days. 0.2 Gy/day in cases without mediastinal involvement.', bladder_mm: 'Transitional-cell bladder, published series. Lag of about 5–6 weeks.', cervix_huang: 'Cervix, 80 patients, external beam with LDR brachytherapy. Onset time only; no dose per day was estimated.', breast_start: 'Early breast, START trials, local-regional relapse. Hypothesis-generating; linear over the whole course (T_k = 0), so only differences between schedules are meaningful.', prostate_vb: 'Prostate, two studies with 10 808 patients. Linear over the whole course (T_k = 0), so only differences between schedules are meaningful.' },
@@ -453,7 +453,7 @@
       rec_line: 'Ανακτήσιμο μέρος της απώλειας του όγκου', rec_fixed: 'χωρίς αύξηση δόσης στους όψιμους ιστούς', rec_5: 'με αποδοχή έως +5 % στους όψιμους',
       actual_dose: 'Χορηγηθείσα δόση', given_excluded: 'Αποκλεισμός σχήματος τμήματος', import_unchanged: 'Η εισαγωγή απέτυχε. Εμφανίζεται το προηγούμενο περιστατικό.',
       delivery_history: 'Χορηγήσεις από αρχείο', history_phase: 'Φάση', history_note: 'Το ιστορικό προέρχεται από το αρχείο. Για αλλαγή ημερομηνίας χορήγησης, διορθώστε το αρχείο και εισαγάγετέ το ξανά.',
-      given_mode: 'Δόση ανά κλάσμα', given_enable: 'Εισαγωγή γνωστής δόσης', given_auto: 'Υπολογισμός από τα κλάσματα', given_result: 'Στόχος η αρχική BED του όγκου. Δόση αναφοράς ανά κλάσμα μετά τη στρογγυλοποίηση:', given_no_solution: 'Δεν προκύπτει σχήμα για τα επιλεγμένα στοιχεία.', given: 'Σύγκριση σχήματος τμήματος', given_hint: 'Δώστε ένα σχήμα για να αξιολογηθεί δίπλα στις υπολογισμένες επιλογές. Χρήσιμο για έλεγχο παλαιών αποφάσεων.', given_n: 'Κλάσματα μετά τη διακοπή', given_d: 'Δόση ανά κλάσμα (Gy)', given_sat: 'Με Σάββατα', given_sun: 'Με Κυριακές', given_bid: 'Ημέρες BID', given_title: 'Δοθέν σχήμα',
+      given_mode: 'Δόση ανά κλάσμα', given_enable: 'Εισαγωγή γνωστής δόσης', given_auto: 'Υπολογισμός από τα κλάσματα', given_result: 'Στόχος η αρχική BED του όγκου. Δόση αναφοράς ανά κλάσμα μετά τη στρογγυλοποίηση:', given_no_solution: 'Δεν προκύπτει σχήμα για τα επιλεγμένα στοιχεία.', given: 'Σύγκριση σχήματος τμήματος', given_hint: 'Το σχήμα του τμήματος συγκρίνεται χωριστά και δεν αλλάζει την αυτόματη πρόταση. Αν πληροί τους κανόνες, μπορείτε να το επιλέξετε για την αναφορά.', given_n: 'Κλάσματα μετά τη διακοπή', given_d: 'Δόση ανά κλάσμα (Gy)', given_sat: 'Με Σάββατα', given_sun: 'Με Κυριακές', given_bid: 'Ημέρες BID', given_title: 'Δοθέν σχήμα',
       ptf_title: 'Δημοσιευμένες εκτιμήσεις για αυτόν τον εντοπισμό', ptf_apply: 'Εφαρμογή', ptf_apply_tk: 'Εφαρμογή T_k', ptf_on: 'Εφαρμόστηκε', ptf_none: 'Η βιβλιοθήκη δεν έχει δημοσιευμένη εκτίμηση ειδικά για αυτόν τον εντοπισμό· χρησιμοποιείται η γενική τιμή του RCR.',
       ptf_caveat: 'Προέρχονται από αναδρομικές σειρές και έχουν μεγάλη αβεβαιότητα. Τίποτα δεν εφαρμόζεται αν δεν το επιλέξετε· η προεπιλογή μένει η γενική τιμή του RCR.',
       ptf_scope: { hn_withers: 'Κεφαλή-τράχηλος, ανασκόπηση δημοσιευμένων σειρών: περίπου 0.6 Gy/ημέρα αφού ξεκινήσει ο επαναπληθυσμός, 4 ± 1 εβδομάδες μετά το πρώτο κλάσμα.', larynx_bir: 'Λάρυγγας, δύο μελέτες του British Institute of Radiology. Η περίοδος υστέρησης δεν ήταν στατιστικά σημαντική.', nsclc_kouk: 'Μη μικροκυτταρικός πνεύμονα, όλα τα περιστατικά, για παράταση πέρα από τις 20 ημέρες. 0.2 Gy/ημέρα στα περιστατικά χωρίς συμμετοχή μεσοθωρακίου.', bladder_mm: 'Ουροθηλιακό καρκίνωμα κύστης, δημοσιευμένες σειρές. Υστέρηση περίπου 5–6 εβδομάδες.', cervix_huang: 'Τράχηλος μήτρας, 80 ασθενείς, εξωτερική ακτινοβόληση με βραχυθεραπεία LDR. Μόνο χρόνος έναρξης· δεν εκτιμήθηκε δόση ανά ημέρα.', breast_start: 'Πρώιμος καρκίνος μαστού, μελέτες START, τοπικοπεριοχική υποτροπή. Υπόθεση προς επιβεβαίωση· γραμμική σε όλη τη θεραπεία (T_k = 0), άρα νόημα έχουν μόνο οι διαφορές μεταξύ σχημάτων.', prostate_vb: 'Προστάτης, δύο μελέτες με 10 808 ασθενείς. Γραμμική σε όλη τη θεραπεία (T_k = 0), άρα νόημα έχουν μόνο οι διαφορές μεταξύ σχημάτων.' },
@@ -616,6 +616,8 @@
     {id:'CHHIP16',short:'Dearnaley et al. 2016',text:'Dearnaley D et al. CHHiP. Lancet Oncol. 2016;17:1047–1060. Discussion. Prostate fractionation sensitivity.',url:'https://pmc.ncbi.nlm.nih.gov/articles/PMC4961874/',use:{en:'Prostate α/β comparison',el:'Σύγκριση α/β προστάτη'}},
     {id:'HYPORT',short:'Moon et al. · HYPORT',text:'Moon DH et al. HYPORT, phase 1 postoperative head and neck hypofractionation. Methods, RT. PMID 37380084.',url:'https://pmc.ncbi.nlm.nih.gov/articles/PMC12228546/',use:{en:'Derived K and assumed onset, tumour only',el:'Υπολογισμένο K και παραδοχή έναρξης για τον όγκο'}},
     {id:'GLOTTIS',short:'Kouloulias et al.',text:'Kouloulias VE et al. T1–T2 glottic carcinoma, accelerated hypofractionated 3D-CRT. Linear-quadratic modeling and normalized total dose. PMC3691085.',url:'https://pmc.ncbi.nlm.nih.gov/articles/PMC3691085/',use:{en:'Derived K and assumed onset, tumour only',el:'Υπολογισμένο K και παραδοχή έναρξης για τον όγκο'}},
+    {id:'RCRBL23',short:'RCR bladder 2023',text:'Royal College of Radiologists. Bladder cancer. RCR consensus statements. May 2023, p. 21, §3.7.',url:'https://www.rcr.ac.uk/media/00nfoiko/rcr-publications_bladder-cancer-rcr-consensus-statements_may-2023.pdf#page=21',
+      use:{en:'Category 1 for bladder cancer. This statement does not specify K or Tₖ.',el:'Κατηγορία 1 για καρκίνο κύστης. Η δήλωση δεν προσδιορίζει K ή Tₖ.'}},
   ];
   // ------------------------------------------------------------------ field help (?) and input checks
   // Keyed by bind path with indices replaced by * (oars.*.ab). [title, text, refs]
@@ -971,15 +973,17 @@
     const vm = (k, q) => { const M = VMSG[lang], src = M[k] != null ? M[k] : VMSG.en[k]; q = q || {}; return String(src).replace('{a}', q.a != null ? q.a : '').replace('{b}', q.b != null ? q.b : '').replace('{n}', q.n != null ? q.n : '').replace('{u}', M.u[q.u || ''] || ''); };
     function criteria(p,o){
       const messages=[];
-      const prefix=el?'Εκτός κριτηρίου αυτόματης επιλογής':'Outside automatic selection criterion';
+      const prefix=el?'Υπέρβαση ρυθμισμένου ποσοστού':'Above configured percentage';
+      const unchanged=['weekend','bid','weekend_bid'].includes(o.family);
+      const note=el?'Ενημερωτικό για αυτό το σχήμα':'Informational for this schedule';
       const fmt=(v,n)=>v.toFixed(n).replace('.',el?',':'.');
-      function check(label,value,limit){
+      function check(label,value,limit,info=false){
         if(limit==null || !(value>limit+1e-9))return;
         let n=2;
         while(n<10 && fmt(value,n)===fmt(limit,n))n++;
-        messages.push(prefix+' · '+label+' '+fmt(value,n)+'% > '+fmt(limit,n)+'%');
+        messages.push((info || ['baseline','custom','error'].includes(o.family) ? note : prefix)+' · '+label+' '+fmt(value,n)+'% > '+fmt(limit,n)+'%');
       }
-      check(el?'Έλλειμμα όγκου':'Tumour deficit',-o.tumour.deltaPct,p.c.max_tumour_deficit_pct);
+      check(el?'Έλλειμμα όγκου':'Tumour deficit',-o.tumour.deltaPct,p.c.max_tumour_deficit_pct,unchanged);
       for(const row of o.oars)check(row.name+' Δ EQD2',row.deltaPct,p.c.max_late_increase_pct);
       return messages;
     }

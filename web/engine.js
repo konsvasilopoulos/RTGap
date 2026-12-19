@@ -4,7 +4,7 @@
  * Cross-validated against the Python package (web/xval.mjs). */
 (function (root) {
   'use strict';
-  const VERSION = '1.18.0';
+  const VERSION = '1.19.0';
 
   // ------------------------------------------------------------------ dates
   const DAY = 86400000;
@@ -525,7 +525,7 @@
   // ------------------------------------------------------------------ decision
   const ACUTE_WARN_PCT = 10;
   const FAMILY_RANK = { error: 0, weekend: 1, bid: 2, weekend_bid: 3, accel_dose: 4, same_end: 5, extended: 6, extra: 7, custom: 8 };
-  const SAME_D = ['weekend', 'bid', 'weekend_bid'], DOSE_CHANGE = ['accel_dose', 'same_end', 'extended', 'extra', 'custom'];
+  const SAME_D = ['weekend', 'bid', 'weekend_bid'], DOSE_CHANGE = ['accel_dose', 'same_end', 'extended', 'extra'];
   function rejectionReasons(p, o) {
     const c = p.c, r = p.rules, d = o.maxLevelDose, why = [];
     const R = (code, pp, refs) => why.push({ code, p: pp || {}, refs: refs || [] });
@@ -613,7 +613,10 @@
       o.recommended = false;
     }
     const byKey = (a, b) => cmpKey(sortKey(a), sortKey(b));
-    const feasible = opts.filter((o) => !o.rejected.length).sort(byKey);
+    // Keep comparisons visible, but outside every automatic decision path,
+    // including the fallback candidates for errors and toxicity.
+    const visible = opts.filter((o) => !o.rejected.length).sort(byKey);
+    const feasible = visible.filter(o => o.family !== 'custom');
     const rejected = opts.filter((o) => o.rejected.length).sort(byKey);
     const r = p.rules, c = p.c;
     const ideal = r.ideal != null ? r.ideal : 0, mx = r.max != null ? r.max : 0;
@@ -627,7 +630,7 @@
     if (r.category == null && r.max == null) TRC('t_nocat');
     TRC('t_rules', { cat: r.category, ideal, max: mx, ott: r.maxOTT }, r.category ? ['RCR19'] : []);
     TRC('t_base', { end: base.end, ext: base.ext, d: base.tumour.delta, pct: base.tumour.deltaPct }, ['BCR']);
-    const done = (status, head, opt, cands) => { if (opt) opt.recommended = true; return { status, head, recommended: opt || null, trace, feasible, rejected, candidates: cands || [] }; };
+    const done = (status, head, opt, cands) => { if (opt) opt.recommended = true; return { status, head, recommended: opt || null, trace, feasible: visible, rejected, candidates: cands || [] }; };
     const autoDose = tolT != null && tolL != null;
     const lateOk = (o) => tolL == null || o.maxLateIncPct <= tolL + 1e-9;
     const meets = (o) => (-o.tumour.deltaPct <= tolT + 1e-9) && (o.maxLateIncPct <= tolL + 1e-9);
@@ -877,7 +880,7 @@
   function recoverable(p, dec, lateTolPct) {
     const base = dec.feasible.concat(dec.rejected).find((o) => o.family === 'baseline');
     if (!base || base.tumour.delta > -0.005) return null;
-    const ok = dec.feasible.filter((o) => o.maxLateIncPct <= lateTolPct + 1e-9);
+    const ok = dec.feasible.filter((o) => o.family !== 'custom' && o.maxLateIncPct <= lateTolPct + 1e-9);
     if (!ok.length) return 0;
     const best = Math.min(...ok.map((o) => Math.max(0, -o.tumour.delta)));
     return Math.max(0, Math.min(1, 1 - best / -base.tumour.delta));

@@ -39,7 +39,7 @@ footer { padding: 24px 0 40px; color: var(--mut); font-size: .88rem; border-top:
 <div class="nums">
   <div><b id="n-self">–</b><span data-el="τιμές αυτοελέγχου σωστές σε αυτή τη συσκευή" data-en="self-test values correct on this device"></span></div>
   <div><b>928</b><span data-el="συνθετικές είσοδοι · 829 συγκρίθηκαν, 99 απορρίφθηκαν και από τις δύο μηχανές" data-en="synthetic inputs · 829 compared, 99 rejected by both engines"></span></div>
-  <div><b>140</b><span data-el="αυτόματα tests σε Python" data-en="automated Python tests"></span></div>
+  <div><b>158</b><span data-el="αυτόματα tests σε Python" data-en="automated Python tests"></span></div>
   <div><b id="n-rad">–</b><span data-el="σχήματα σε συμφωνία με το RadComp" data-en="schedules in agreement with RadComp"></span></div>
   <div><b id="n-lql">–</b><span data-el="σχήματα εντός ανοχής στο συγκρίσιμο μέγεθος" data-en="schedules within tolerance vs LQL-Equiv"></span></div>
 </div>
@@ -59,9 +59,9 @@ footer { padding: 24px 0 40px; color: var(--mut); font-size: .88rem; border-top:
     <tr><td data-el="Απορρίψεις και από τις δύο μηχανές" data-en="Rejected by both engines"></td><td class="n">99</td></tr>
     <tr><td data-el="Σχήματα που συγκρίθηκαν (δόση ανά κλάσμα, EQD2 όγκου και οργάνων, λήξη, απόφαση)" data-en="Schedules compared (dose per fraction, tumour and organ EQD2, end date, decision)"></td><td class="n">6033</td></tr>
     <tr><td data-el="Διαφορές" data-en="Mismatches"></td><td class="n ok">0</td></tr>
-    <tr><td data-el="Αυτόματα tests Python (μοντέλο LQ, ημερολόγιο, κανόνες RCR, ιστορικό, LQ-L)" data-en="Automated Python tests (LQ model, calendar, RCR rules, history, LQ-L)"></td><td class="n">140</td></tr>
+    <tr><td data-el="Αυτόματα tests Python (μοντέλο LQ, ημερολόγιο, κανόνες RCR, ιστορικό, LQ-L)" data-en="Automated Python tests (LQ model, calendar, RCR rules, history, LQ-L)"></td><td class="n">158</td></tr>
   </tbody></table></div>
-  <p class="small" data-el="Τα περιστατικά καλύπτουν όλους τους εντοπισμούς, SIB και διαδοχικές φάσεις, βραχυθεραπεία, λάθη δόσης, πολλαπλές διακοπές, τις δύο εκδόσεις της οδηγίας και το LQ-L. Τελευταία εκτέλεση: 2026-12-17." data-en="The cases cover every site, SIB and sequential phases, brachytherapy, dose errors, several interruptions, both editions of the guidance and LQ-L. Last run: 2026-12-17."></p>
+  <p class="small" data-el="Τα περιστατικά καλύπτουν όλους τους εντοπισμούς, SIB και διαδοχικές φάσεις, βραχυθεραπεία, λάθη δόσης, πολλαπλές διακοπές, τις δύο εκδόσεις της οδηγίας και το LQ-L. Τελευταία εκτέλεση: 2026-12-19." data-en="The cases cover every site, SIB and sequential phases, brachytherapy, dose errors, several interruptions, both editions of the guidance and LQ-L. Last run: 2026-12-19."></p>
 </section>
 
 <section>
@@ -95,7 +95,7 @@ footer { padding: 24px 0 40px; color: var(--mut); font-size: .88rem; border-top:
 <p data-en="MR-linac outage, July 2024. The replay compares three delivered target schedules with their prescriptions. Two reconstructed calendars show how department availability affects the RTGap decision." data-el="Διακοπή MR-linac, Ιούλιος 2024. Συγκρίναμε τρία χορηγηθέντα σχήματα με το αρχικό BED του όγκου. Σε δύο ανακατασκευασμένα ημερολόγια ελέγξαμε πώς αλλάζει η απόφαση του RTGap με τις δυνατότητες του τμήματος."></p>
 <a href="https://github.com/konsvasilopoulos/RTGap/blob/main/validation/clinical-replay.md" data-el="Περιστατικά, αποτελέσματα και παραδοχές" data-en="Cases, results and assumptions"></a>
 </section>
-<footer>RTGap 1.18.0 · Konstantinos Vasilopoulos, PhD Candidate · <a href="mailto:kostasvasilopoulosgr@yahoo.com">kostasvasilopoulosgr@yahoo.com</a></footer>
+<footer>RTGap 1.19.0 · Konstantinos Vasilopoulos, PhD Candidate · <a href="mailto:kostasvasilopoulosgr@yahoo.com">kostasvasilopoulosgr@yahoo.com</a></footer>
 </div>
 <script>
 /* rtgap engine (JavaScript port of the Python reference implementation).
@@ -104,7 +104,7 @@ footer { padding: 24px 0 40px; color: var(--mut); font-size: .88rem; border-top:
  * Cross-validated against the Python package (web/xval.mjs). */
 (function (root) {
   'use strict';
-  const VERSION = '1.18.0';
+  const VERSION = '1.19.0';
 
   // ------------------------------------------------------------------ dates
   const DAY = 86400000;
@@ -625,7 +625,7 @@ footer { padding: 24px 0 40px; color: var(--mut); font-size: .88rem; border-top:
   // ------------------------------------------------------------------ decision
   const ACUTE_WARN_PCT = 10;
   const FAMILY_RANK = { error: 0, weekend: 1, bid: 2, weekend_bid: 3, accel_dose: 4, same_end: 5, extended: 6, extra: 7, custom: 8 };
-  const SAME_D = ['weekend', 'bid', 'weekend_bid'], DOSE_CHANGE = ['accel_dose', 'same_end', 'extended', 'extra', 'custom'];
+  const SAME_D = ['weekend', 'bid', 'weekend_bid'], DOSE_CHANGE = ['accel_dose', 'same_end', 'extended', 'extra'];
   function rejectionReasons(p, o) {
     const c = p.c, r = p.rules, d = o.maxLevelDose, why = [];
     const R = (code, pp, refs) => why.push({ code, p: pp || {}, refs: refs || [] });
@@ -713,7 +713,10 @@ footer { padding: 24px 0 40px; color: var(--mut); font-size: .88rem; border-top:
       o.recommended = false;
     }
     const byKey = (a, b) => cmpKey(sortKey(a), sortKey(b));
-    const feasible = opts.filter((o) => !o.rejected.length).sort(byKey);
+    // Keep comparisons visible, but outside every automatic decision path,
+    // including the fallback candidates for errors and toxicity.
+    const visible = opts.filter((o) => !o.rejected.length).sort(byKey);
+    const feasible = visible.filter(o => o.family !== 'custom');
     const rejected = opts.filter((o) => o.rejected.length).sort(byKey);
     const r = p.rules, c = p.c;
     const ideal = r.ideal != null ? r.ideal : 0, mx = r.max != null ? r.max : 0;
@@ -727,7 +730,7 @@ footer { padding: 24px 0 40px; color: var(--mut); font-size: .88rem; border-top:
     if (r.category == null && r.max == null) TRC('t_nocat');
     TRC('t_rules', { cat: r.category, ideal, max: mx, ott: r.maxOTT }, r.category ? ['RCR19'] : []);
     TRC('t_base', { end: base.end, ext: base.ext, d: base.tumour.delta, pct: base.tumour.deltaPct }, ['BCR']);
-    const done = (status, head, opt, cands) => { if (opt) opt.recommended = true; return { status, head, recommended: opt || null, trace, feasible, rejected, candidates: cands || [] }; };
+    const done = (status, head, opt, cands) => { if (opt) opt.recommended = true; return { status, head, recommended: opt || null, trace, feasible: visible, rejected, candidates: cands || [] }; };
     const autoDose = tolT != null && tolL != null;
     const lateOk = (o) => tolL == null || o.maxLateIncPct <= tolL + 1e-9;
     const meets = (o) => (-o.tumour.deltaPct <= tolT + 1e-9) && (o.maxLateIncPct <= tolL + 1e-9);
@@ -977,7 +980,7 @@ footer { padding: 24px 0 40px; color: var(--mut); font-size: .88rem; border-top:
   function recoverable(p, dec, lateTolPct) {
     const base = dec.feasible.concat(dec.rejected).find((o) => o.family === 'baseline');
     if (!base || base.tumour.delta > -0.005) return null;
-    const ok = dec.feasible.filter((o) => o.maxLateIncPct <= lateTolPct + 1e-9);
+    const ok = dec.feasible.filter((o) => o.family !== 'custom' && o.maxLateIncPct <= lateTolPct + 1e-9);
     if (!ok.length) return 0;
     const best = Math.min(...ok.map((o) => Math.max(0, -o.tumour.delta)));
     return Math.max(0, Math.min(1, 1 - best / -base.tumour.delta));

@@ -29,7 +29,7 @@ def check(browser, lang, width, height, theme, reduced):
     assert page.evaluate("document.activeElement.id") == "atlas-query"
     assert page.locator(".atlas-list article").count() == 13
     page.click(".atlas-form button")
-    assert page.locator(".atlas-list article").count() == 88
+    assert page.locator(".atlas-list article").count() == 89
     page.keyboard.press("Escape")
     page.select_option("#ex", "desk_gap")
     assert page.evaluate("__rtgapModel.sel.end === RT.parseDate('2026-02-20') && __rtgapModel.base.end === RT.parseDate('2026-02-23')")
@@ -49,7 +49,7 @@ def check(browser, lang, width, height, theme, reduced):
     assert page.evaluate("document.querySelector('#atlas').scrollHeight <= document.querySelector('#atlas').clientHeight+1")
     assert page.locator(".atlas-list article").count() == 13
     page.click(".atlas-form button")
-    assert page.locator(".atlas-list article").count() == 88
+    assert page.locator(".atlas-list article").count() == 89
     # Review changes to identities, scopes, numerical inputs and source mappings
     # alongside the prose, even when counts and link structure are unchanged.
     evidence = page.evaluate("""() => ({
@@ -68,13 +68,13 @@ def check(browser, lang, width, height, theme, reduced):
       a.href.startsWith("https://") && a.rel.includes("noreferrer") &&
       [...p.parentNode.querySelectorAll("details:not(.atlas-proof) a")].some(b=>b.href===a.href)))""")
     assert proofs.filter(has_text="Μεταφορά από" if lang=="el" else "Extrapolated from").count() == 17
-    assert proofs.filter(has_text="Εκκρεμεί επαλήθευση" if lang=="el" else "Verification pending").count() == 1
+    assert proofs.filter(has_text="p. 128 · Example 5").count() == 1
     assert proofs.filter(has_text="Tₖ = 0").count() == 2
     assert proofs.filter(has_text="T½").count() == 4
     assert "undefined" not in page.inner_text(".atlas-list")
     page.click(".atlas-tabs button:last-child")
-    assert page.locator(".atlas-list article").count() == 33
-    assert page.locator(".atlas-list article a").count() == 33
+    assert page.locator(".atlas-list article").count() == 34
+    assert page.locator(".atlas-list article a").count() == 34
     assert page.locator(".atlas-list article a").evaluate_all("aa=>aa.every(a=>a.href.startsWith('https://') && a.rel.includes('noreferrer'))")
     page.click(".atlas-tabs button:first-child")
     query = page.locator("#atlas-query")

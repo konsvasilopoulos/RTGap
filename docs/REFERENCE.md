@@ -126,7 +126,7 @@ The planner compares a limited set of candidate calendars. The absence of an aut
 ## Orbit parameter and source search
 [1.17.0 · Time plot, sensitivity, compact results and source guide](insights.md)
 
-[1.16.0 · Time comparison and late toxicity](time-comparison.md) adds two head and neck model records, three CHHiP outcomes and two sources. The catalogue contains 88 entries.
+[1.16.0 · Time comparison and late toxicity](time-comparison.md) adds two head and neck model records, three CHHiP outcomes and two sources. Orbit 1.19 includes 89 entries after adding the RCR bladder consensus.
 
 [New in 1.15.0 · Compare tumour α/β estimates](alpha-beta-comparison.md). Four additional sources bring the catalogue to 81 entries. The counts below describe the original 1.13.0 release.
 
@@ -161,7 +161,7 @@ Each row represents one target or OAR in planner order. In both views the signed
 
 The synthetic example starts on 5 January 2026 with 35 fractions of 2 Gy and misses 13 February. With its supplied settings, the uncompensated course ends on 23 February instead of 20 February. The expected target change for these inputs is −3 × 0.9 / (1 + 2/10) = −2.25 Gy EQD2. This arithmetic check is specific to the example. It does not calibrate parameters for another case.
 
-The separate [experimental calendar search](../validation/calendar_review/search.js) covers a restricted fixed-dose weekday course with at most 14 calendar days from resumption through planned completion. It does not change the suggestion, selection or exports. A search exceeding 4,096 final checks returns no partial list. Outside its scope, open the explanation in the results column. Do not infer infeasibility from the absence of a match.
+The separate [experimental calendar search](../validation/calendar_review/search.js) uses direct enumeration for up to 14 calendar days. With 15–42 days and up to six extra slots it keeps available weekdays and shows one example per BID count and maximum rolling seven-day fraction count. It requires the last planned day to be available. The six-day suffix, delivered history, day of week, number of extra fractions, BID count and running peak are sufficient for this restricted search. The representative is deterministic and has no clinical priority. A group can contain different spacing of BID days. Grouped search stops above 250,000 visited states and returns no partial list. It does not change the suggestion, selection or exports. A search exceeding 4,096 final checks returns no partial list. Outside its scope, open the explanation in the results column. Do not infer infeasibility from the absence of a match.
 
 The PDF retains the model suggestion alongside the selected schedule. The treatment sheet follows the selection. Input JSON records inputs, not an approved schedule. If the selected key becomes unavailable and a replacement is displayed, confirm a feasible selection before exporting. A change to inputs may also change dates or doses under the same key. Review them again after editing.
 
@@ -238,7 +238,7 @@ and it can override or add sites (see `examples/protocol_example.yaml`).
   when the tumour has a time factor and is not a TCP model.
 * **Entered schedule**: type the schedule that was given (or your own) and it
   is evaluated beside the calculated options. It is saved in the input JSON as
-  `custom_options`.
+  `custom_options`. In 1.19 entered options are eligible for manual review only. The recommendation, automatic candidates and recovery estimates use generated schedules.
 * **Retrospective validation**: `rtgap validate validation/cases --csv out.csv`
   compares past cases with the schedule that was given (see
   `validation/README.md`).
@@ -323,7 +323,10 @@ on a department PC. It is rebuilt with `python web/build.py`.
   The Python planner reads the case independently of web selection metadata.
 * Automatic-selection warnings compare unrounded tumour deficit and individual
   late EQD2 increases to the configured percentages, using the decision code's
-  tolerance of 1e-9 percentage points. They do not veto manual review.
+  tolerance of 1e-9 percentage points. The tumour percentage is informational
+  in unchanged-dose weekend and BID steps. They still check the late tolerance.
+  Both percentages are used in the automatic dose-change step. These percentages
+  are separate from hard constraints. They do not veto manual review.
   See `web/engine.js` (decide), `web/i18n.js` (criteria) and `web/app.js`
   (compute, importReport).
 * Calculators for dose-per-fraction errors (Joiner) and BED/EQD2.

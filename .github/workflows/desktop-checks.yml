@@ -1,7 +1,7 @@
 name: Desktop safeguards
 on:
   push:
-    branches: [release/clarity-122, release/orbit-1.13, release/orbit-1.14, release/orbit-1.15, release/orbit-1.16, release/orbit-1.17]
+    branches: [release/clarity-122, release/orbit-1.13, release/orbit-1.14, release/orbit-1.15, release/orbit-1.16, release/orbit-1.17, v1.20]
 permissions:
   contents: read
 jobs:
@@ -28,3 +28,5 @@ jobs:
         run: CHROMIUM="$(which google-chrome)" python -m validation.calendar_entry
       - if: always()
         run: CHROMIUM="$(which google-chrome)" python validation/review_20261215/desktop.py
+      - if: always()
+        run: CHROMIUM="$(which google-chrome)" python validation/orbit120/desktop.py

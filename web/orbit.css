@@ -24,12 +24,12 @@
   #impact .schedule-head{align-items:center;flex-wrap:wrap;gap:8px}
   #impact .schedule-head h2{margin:0;font:650 16px/1.3 var(--f-body)}
   #impact .schedule-impact dl{margin:14px 0 4px}
-  #impact .schedule-impact.condensed dl{grid-template-columns:1fr;gap:2px}
-  #impact .schedule-impact.condensed dl>div{display:grid;grid-template-columns:1fr auto;align-items:center;padding:7px 10px;gap:1px 8px;border-radius:8px;background:var(--panel-2)}
+  #impact .schedule-impact.condensed dl{grid-template-columns:1fr 1fr;gap:4px}
+  #impact .schedule-impact.condensed dl>div{display:grid;grid-template-columns:1fr;align-content:start;padding:7px 10px;gap:1px 8px;border-radius:8px;background:var(--panel-2)}
   #impact .schedule-impact.condensed:not(:has(.preview-note)) dl>div.chosen{background:var(--surf)}
   #impact .schedule-impact.condensed:not(:has(.preview-note)) dl>div.chosen dd{color:var(--ocean)}
   #impact .schedule-impact.condensed dt{font:550 14px/1.3 var(--f-body);color:var(--ink)}
-  #impact .schedule-impact.condensed dd{font:650 16px/1.25 var(--f-body);grid-row:1;grid-column:2;margin:0;font-variant-numeric:tabular-nums}
+  #impact .schedule-impact.condensed dd{font:650 16px/1.25 var(--f-body);margin:0;font-variant-numeric:tabular-nums}
   #impact .schedule-impact.condensed small{font-size:13px}
   #impact .schedule-impact.condensed dl small{grid-column:1/-1;color:var(--muted);line-height:1.35}
   #impact .schedule-impact.condensed dl small:empty{display:none}

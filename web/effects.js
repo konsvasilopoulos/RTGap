@@ -30,7 +30,7 @@
     return { rows, limit };
   }
 
-  function render(m, a, b, pair, { lang, tr, esc, hasTime }) {
+  function render(m, a, b, pair, { lang, tr, esc, hasTime, title: named = true }) {
     if (!m.p.remaining || !a || !b) return '';
     const data = chartData(m.p, a, b);
     const el = lang === 'el', L = (gr, en) => el ? gr : en;
@@ -43,9 +43,10 @@
     const tiny = new Intl.NumberFormat(el ? 'el-GR' : 'en-GB', {maximumSignificantDigits:2});
     const signed = n => n === 0 ? fmt(0) : (n < 0 ? '−' : '+') +
       (Math.abs(n) < 0.01 ? tiny.format(Math.abs(n)) : fmt(Math.abs(n)));
+    const label = n => tr.tissue ? tr.tissue(n) : n;
     const tissue = (r, i) => {
-      const tag = r.target ? L('Στόχος','Target') : 'OAR';
-      const name = i === 0 && !m.p.rx.multilevel ? tr.t('col_t') : r.name;
+      const tag = r.target ? L('Στόχος','Target') : L('Όργανο','OAR');
+      const name = i === 0 && !m.p.rx.multilevel ? tr.t('col_t') : label(r.name);
       return '<th scope="row"><small>'+tag+'</small>'+esc(name)+'</th>';
     };
     const marker = i => '<i aria-hidden="true" class="ef-dot ef-'+i+'"></i>';
@@ -62,17 +63,17 @@
     const axisLabel = new Intl.NumberFormat(el?'el-GR':'en-GB',{maximumFractionDigits:3}).format(limit);
     const time = rows.filter(r=>hasTime(r.tissue));
     const timeNote = time.length ? L('Διόρθωση χρόνου · ','Time correction · ')+
-      time.map(r=>esc(r===rows[0]&&!m.p.rx.multilevel?tr.t('col_t'):r.name)).join(', ')+'. ' : '';
+      time.map(r=>esc(r===rows[0]&&!m.p.rx.multilevel?tr.t('col_t'):label(r.name))).join(', ')+'. ' : '';
     const title = L('Μεταβολή EQD2 από το αρχικό πλάνο','EQD2 change from the original plan');
     const detail = L('Απόλυτες τιμές EQD2','Absolute EQD2 values');
     const notes = timeNote + L('Οι τιμές αφορούν ολόκληρη την αγωγή.',
       'Values cover the entire course.');
     const caution = !m.p.oars.length ? L('Δεν έχουν οριστεί όργανα σε κίνδυνο.','No OARs specified.') :
-      L('Οι τιμές OAR εξαρτώνται από τις παραδοχές δόσης για κάθε ιστό. Η σύγκριση δεν ελέγχει κλινική ασφάλεια.',
+      L('Οι τιμές των οργάνων εξαρτώνται από τις παραδοχές δόσης για κάθε ιστό. Η σύγκριση δεν ελέγχει κλινική ασφάλεια.',
         'OAR values depend on the assumed tissue doses. This comparison does not establish clinical safety.');
     return '<section id="'+id+'" class="effects '+(pair?'ef-pair':'card')+'" aria-labelledby="'+id+'-title">'+
       '<header><h2 id="'+id+'-title">'+title+' <span>Gy</span></h2>'+
-      '<span class="ef-key">'+(pair ? L('0 = αρχικό πλάνο','0 = original plan') : esc(tr.optTitle(b)))+'</span></header>'+
+      '<span class="ef-key">'+(pair ? L('0 = αρχικό πλάνο','0 = original plan') : named ? esc(tr.optTitle(b)) : L('0 = αρχικό πλάνο','0 = original plan'))+'</span></header>'+
       '<table aria-labelledby="'+id+'-title"><thead><tr><th scope="col">'+L('Ιστός','Tissue')+'</th>'+
       '<th aria-hidden="true"><div class="ef-axis"><span>−'+axisLabel+'</span><span>0</span><span>+'+axisLabel+'</span></div></th>'+
       head+'</tr></thead><tbody>'+rows.map(line).join('')+'</tbody></table>'+

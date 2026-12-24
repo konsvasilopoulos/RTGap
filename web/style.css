@@ -457,9 +457,6 @@ body.touring .dock { display: none !important; }
 .schedule-impact.condensed .kpi .v {text-align:right;font-size:.85rem}
 .schedule-impact.condensed .kpi .v b {font-size:1.1rem}
 .schedule-impact.condensed .kpi .v s {text-decoration:none;font-size:.9rem}
-.condensed ~ #decision .headline {font-size:1.35rem}
-.condensed ~ #decision details {font-size:13px;margin-top:6px}
-.condensed ~ #decision .distinct {color:var(--warn);display:block;margin-bottom:8px}
 }
 @media screen and (max-width:1160px) {
   .schedule-impact.condensed .kpis {grid-template-columns:1fr}

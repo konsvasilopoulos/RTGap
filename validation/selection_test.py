@@ -99,9 +99,12 @@ def exercise(browser, lang):
         page.click("#choice [data-review=compare]")
         page.wait_for_selector("#compare")
         if key == "hn_sib":
-            assert not page.is_visible("#cr-open")
-            page.click("#scope-detail summary")
-            assert ("δοκιμή" if lang=="el" else "preview") in page.inner_text("#scope-detail p") or ("φάση" if lang=="el" else "phase") in page.inner_text("#scope-detail p")
+            # The fixed-dose browser sits in the Research tab and states why it does not apply here.
+            page.click('[data-tab="an"]')
+            assert not page.locator("#fixed-dose-check").count() and not page.is_visible("#cr-open")
+            scope = page.inner_text("#scope-detail")
+            assert ("δοκιμή" if lang=="el" else "preview") in scope or ("φάση" if lang=="el" else "phase") in scope
+            page.click("#choice [data-review=compare]")
         assert page.locator("#tissue-pair > table tbody tr").count() == page.evaluate(
             "__rtgapModel.p.tumours.length + __rtgapModel.p.oars.length")
         assert "NaN" not in page.inner_text("#tissue-pair")

@@ -69,6 +69,7 @@ def test_browser(browser, lang):
         case(name)
         before=page.evaluate('__rtgapModel.report')
         if name=='alternative_653':
+            page.click('[data-tab=an]')
             page.click('#fixed-dose-check')
         else:
             page.locator('#cr-open').evaluate('e=>e.click()')

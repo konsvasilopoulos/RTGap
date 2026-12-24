@@ -472,9 +472,6 @@ body.touring .dock { display: none !important; }
 .schedule-impact.condensed .kpi .v {text-align:right;font-size:.85rem}
 .schedule-impact.condensed .kpi .v b {font-size:1.1rem}
 .schedule-impact.condensed .kpi .v s {text-decoration:none;font-size:.9rem}
-.condensed ~ #decision .headline {font-size:1.35rem}
-.condensed ~ #decision details {font-size:13px;margin-top:6px}
-.condensed ~ #decision .distinct {color:var(--warn);display:block;margin-bottom:8px}
 }
 @media screen and (max-width:1160px) {
   .schedule-impact.condensed .kpis {grid-template-columns:1fr}
@@ -499,9 +496,6 @@ body.touring .dock { display: none !important; }
   #deskbar .steps{position:static;background:none;box-shadow:none;border:0;padding:0;gap:16px}
   #deskbar .steps button{font:550 14px var(--f-body);min-height:34px;gap:7px;padding:3px}
   #deskbar .steps b{background:var(--accent-soft);color:var(--accent);padding:5px 7px;border-radius:20px}
-  #deskbar #cr-open{order:3;cursor:pointer;border:1px solid var(--line);border-radius:8px;font:600 14px var(--f-body);color:var(--accent);padding:8px 12px;background:var(--panel)}
-  #deskbar #cr-open:disabled{color:var(--muted);cursor:default}
-  #deskbar #cr-open:hover:enabled{background:var(--accent-soft)}
   .grid{padding-top:0;grid-template-columns:minmax(0,29fr) minmax(0,39fr) minmax(0,32fr);align-items:start;gap:16px}
   #inputs,#results{display:contents}
   .setup,#impact,#review{display:grid;min-width:0;gap:12px;align-content:start}
@@ -583,7 +577,6 @@ body.touring .dock { display: none !important; }
   #gapcal .cal .c.missed{font-weight:750}
   #gapcal .cal .c.out{opacity:.68}
   #gapcal .cal .c.closed{color:var(--ink)}
-  #deskbar:has(#cr-open:disabled) #cr-open{display:none}
   #deskbar .steps button:hover{color:var(--accent)}
   .topctl #ex{max-width:185px}
 }
@@ -641,9 +634,6 @@ body.touring .dock { display: none !important; }
   .cmppick{margin-block:16px}
   .schedule-table td,.schedule-table th,.schedule-table button{font-size:14px}
   #impact .review-jump{display:block}
-  #different-choice{display:block;font-size:14px;color:var(--ink);background:var(--warn-soft);padding:10px 12px;border-left:3px solid var(--warn);text-underline-offset:3px}
-  #impact #scope-detail{margin:0;font-size:14px;color:var(--muted)}
-  #impact #scope-detail p{line-height:1.55}
   #review .return-link{text-decoration:underline;text-underline-offset:3px}
 }
 
@@ -688,6 +678,54 @@ body.touring .dock { display: none !important; }
   .gap-rules button[aria-pressed=true]{color:var(--ink);background:var(--accent-soft)}
   .gap-rules button:hover,.gap-rules button:focus-visible{border-color:var(--accent)}
 }
+
+/* The suggestion card: read first, in three lines, then the list of what has to be done. */
+.decision.tone-ok{--tone:var(--good);--tone-soft:var(--good-soft)}
+.decision.tone-warn{--tone:var(--warn);--tone-soft:var(--warn-soft)}
+.decision.tone-bad{--tone:var(--bad);--tone-soft:var(--bad-soft)}
+.decision[class*=tone-]{border-left-color:var(--tone);background:linear-gradient(180deg,var(--tone-soft),var(--panel) 92px)}
+.decision[class*=tone-] .status{color:var(--tone);display:flex;align-items:center;gap:8px;font:650 14px/1.3 var(--f-body);letter-spacing:0;text-transform:none}
+.decision .status i{display:grid;place-items:center;width:22px;height:22px;flex:none;border-radius:50%;background:var(--tone);color:var(--panel);font:700 13px/1 var(--f-body)}
+.verdict{margin:12px 0 0;display:grid;gap:11px}
+.verdict>div{display:grid;gap:2px}
+.verdict dt{font:600 13px/1.3 var(--f-body);color:var(--muted)}
+.verdict dd{margin:0;font:500 15px/1.45 var(--f-body)}
+.verdict .headline,.verdict .subline,.verdict .tone,.verdict .small{display:block;margin:0}
+.verdict .subline{color:var(--ink);font-weight:550;font-size:15px}
+.verdict .tone{color:var(--tone);font-size:14px}
+.verdict .small{margin-top:4px;font-size:14px}
+.verdict .weigh a{display:block;margin-top:4px}
+.verdict .cost{display:inline-block;margin-right:14px}
+.verdict .cost b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.verdict small{color:var(--muted);font-size:13px}
+.verdict .unit{display:block}
+.todo{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.todo h3{font:650 15px/1.3 var(--f-body);margin:0 0 8px}
+.todo h3 small{font-weight:500;color:var(--muted)}
+.todo :is(ol,ul){list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:14px;line-height:1.45}
+.todo li{position:relative;padding-left:24px}
+.todo ol{counter-reset:todo}
+.todo ol li::before{counter-increment:todo;content:counter(todo);position:absolute;left:0;top:2px;width:17px;height:17px;border-radius:5px;background:var(--panel-2);border:1px solid var(--line);font:650 11px/16px var(--f-body);text-align:center;color:var(--ink)}
+.todo .warn{margin-top:10px;padding:9px 10px;border-radius:8px;background:var(--warn-soft);color:var(--ink)}
+.todo .warn li::before{content:"!";position:absolute;left:5px;color:var(--warn);font-weight:700}
+.todo .linkbtn{font:550 14px/1.4 var(--f-body)}
+.decision details{margin-top:8px}
+.decision details>p{margin:8px 0 0}
+.decision .dec-note{margin:10px 0 0;color:var(--muted)}
+.decision .distinct{display:block;font-size:14px;color:var(--ink);background:var(--warn-soft);padding:9px 11px;margin-bottom:10px;border-left:3px solid var(--warn);text-underline-offset:3px}
+.date-words{display:block;margin-top:4px;color:var(--muted);font:500 13px/1.35 var(--f-body)}
+.date-words:empty{display:none}
+#cr-open[hidden]{display:none!important}
+@media screen{
+  #impact .decision .headline{font:650 19px/1.35 var(--f-body)}
+  #impact .decision details>summary{font-size:14px}
+  #choice.plain{border:0;background:none;padding:0 2px;color:var(--muted);font-size:14px}
+  #review .tabs .research-tab{margin-left:auto}
+  #review .tabs .research-tab:not([aria-selected=true]){color:var(--muted)}
+  .research-note{background:var(--panel-2)}
+  .research-note p{margin:0;font-size:14px;color:var(--muted)}
+}
+@media print{.date-words,.todo{display:none}}
 
 /* Experimental desktop comparison. Keep every rule scoped to the preview. */
 #cr-open {color:#b4d7ff;border-color:#76aef8}
@@ -884,12 +922,12 @@ html:has(#cr[open]) {overflow:hidden}
   #impact .schedule-head{align-items:center;flex-wrap:wrap;gap:8px}
   #impact .schedule-head h2{margin:0;font:650 16px/1.3 var(--f-body)}
   #impact .schedule-impact dl{margin:14px 0 4px}
-  #impact .schedule-impact.condensed dl{grid-template-columns:1fr;gap:2px}
-  #impact .schedule-impact.condensed dl>div{display:grid;grid-template-columns:1fr auto;align-items:center;padding:7px 10px;gap:1px 8px;border-radius:8px;background:var(--panel-2)}
+  #impact .schedule-impact.condensed dl{grid-template-columns:1fr 1fr;gap:4px}
+  #impact .schedule-impact.condensed dl>div{display:grid;grid-template-columns:1fr;align-content:start;padding:7px 10px;gap:1px 8px;border-radius:8px;background:var(--panel-2)}
   #impact .schedule-impact.condensed:not(:has(.preview-note)) dl>div.chosen{background:var(--surf)}
   #impact .schedule-impact.condensed:not(:has(.preview-note)) dl>div.chosen dd{color:var(--ocean)}
   #impact .schedule-impact.condensed dt{font:550 14px/1.3 var(--f-body);color:var(--ink)}
-  #impact .schedule-impact.condensed dd{font:650 16px/1.25 var(--f-body);grid-row:1;grid-column:2;margin:0;font-variant-numeric:tabular-nums}
+  #impact .schedule-impact.condensed dd{font:650 16px/1.25 var(--f-body);margin:0;font-variant-numeric:tabular-nums}
   #impact .schedule-impact.condensed small{font-size:13px}
   #impact .schedule-impact.condensed dl small{grid-column:1/-1;color:var(--muted);line-height:1.35}
   #impact .schedule-impact.condensed dl small:empty{display:none}
@@ -1084,7 +1122,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
  * Cross-validated against the Python package (web/xval.mjs). */
 (function (root) {
   'use strict';
-  const VERSION = '1.19.0';
+  const VERSION = '1.20.0';
 
   // ------------------------------------------------------------------ dates
   const DAY = 86400000;
@@ -2271,9 +2309,9 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       guide: [
         { t: 'A machine fault in a head and neck course', ex: 'hn_70', s: ['Section 1: choose the tumour site. It sets the RCR category and the allowed prolongation.', 'Section 2: enter the first fraction, the number of fractions and the dose per fraction.', 'Section 3: tap the missed days on the calendar. The tiles at the top right now show what was lost.', 'Read the suggestion. "How the decision was reached" lists every step with its source.', 'Options tab: compare the alternatives; tap one to see its calendar. Excluded options are listed with the reason.', 'Report tab: download the PDF report and the treatment sheet for the radiographers.'] },
         { t: 'The department cannot treat on weekends or twice a day', ex: 'prostate', s: ['Open the Department section and untick what is not available.', 'The options that need it move to the excluded list, each with its reason.', 'Save the settings as the department protocol so that every new case starts from them.', 'Changing the dose per fraction is suggested only if you set tolerances; otherwise it is left as a clinical decision.'] },
-        { t: 'The linac is down and nobody knows for how long', ex: 'hn_sib', s: ['Mark the days missed so far and choose "Machine".', 'Analysis tab: the resume-date scenarios show the decision for each possible day of return.', 'The same tab shows how sure the result is when the radiobiological parameters change.', 'For all patients of the machine at once, use the outage card at the bottom of the page.'] },
+        { t: 'The linac is down and nobody knows for how long', ex: 'hn_sib', s: ['Mark the days missed so far and choose "Machine".', 'Options tab: the resume-date scenarios show the decision for each possible day of return.', 'The same tab shows how sure the result is when the radiobiological parameters change.', 'For all patients of the machine at once, use the outage card at the bottom of the page.'] },
         { t: 'A second interruption and a dose error', ex: 'hn_hist', s: ['Mark every interruption of the course, earlier ones too: the prolongation counts over the whole course.', 'Calendar mode "Extra fraction given": mark a Saturday or second fraction already given as a catch-up.', 'Calendar mode "Dose error": tap the day and enter the dose actually given.', 'The suggestion corrects the error with the Joiner method and compensates the gap together.'] },
-        { t: 'Before the start, and for the whole department', ex: '', s: ['With no missed days, the Analysis tab shows which holidays fall inside the course and compares start days.', 'Save each patient (Report tab) or import a list as CSV: name, site, start, fractions, dose, missed dates.', 'Outage card: enter the outage days to get the patients in order of priority, as PDF or CSV.', 'Audit card: the share of courses within the RCR allowance per category, with a CSV for the department audit.'] }],
+        { t: 'Before the start, and for the whole department', ex: '', s: ['With no missed days, the Schedule tab shows which holidays fall inside the course and compares start days.', 'Save each patient (Report tab) or import a list as CSV: name, site, start, fractions, dose, missed dates.', 'Outage card: enter the outage days to get the patients in order of priority, as PDF or CSV.', 'Audit card: the share of courses within the RCR allowance per category, with a CSV for the department audit.'] }],
       csv_import: 'Import patients (CSV)', csv_template: 'CSV template', csv_ok: 'patients imported', csv_bad: 'rows skipped:', csv_fail: 'The file could not be read. Use the template: name, site, start, n_fractions, dose_per_fraction, missed_dates.',
       aud_title: 'Department audit of the saved cases', aud_hint: 'RCR asks departments to audit treatment interruptions regularly. For every case saved on this device: the interruptions, the prolongation without compensation and with the schedule that was selected, and whether the course stays within the allowance of its category.',
       aud_nocat: 'No category', aud_within: 'within the allowance', aud_int: 'interrupted', aud_list: 'All cases', aud_ext0: 'Prolongation, no compensation (d)', aud_ext: 'Prolongation, selected schedule (d)', aud_ok: 'Within allowance', aud_csv: 'Audit table (CSV)',
@@ -2288,7 +2326,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       tri_title: 'Machine outage: all saved cases in order of priority', tri_hint: 'When a linac is down, every patient on it is affected at once. Enter the outage days: RTGap applies them to each case saved on this device and lists the patients by priority, category 1 first and then by the tumour dose at stake. RCR advises moving the highest-priority patients to a matched machine first. Tap a row to open that case with the outage applied.',
       tri_none: 'Save some cases first (Report tab → Cases saved on this device).', tri_from: 'First day of the outage', tri_to: 'Last day of the outage', tri_n: 'saved cases', tri_unaff: 'not affected by these days', tri_err: 'could not be calculated',
       tri_load: 'Extra sessions the suggestions would need', tri_note: 'Each row is the suggestion for that patient alone, from the case as saved. Capacity on the weekend or for second fractions is not checked: use the list of extra sessions to judge it.',
-      tab_plan: 'Schedule', tab_opts: 'Options', tab_an: 'Analysis', tab_rep: 'Report',
+      tab_plan: 'Schedule', tab_opts: 'Options', tab_an: 'Research', tab_rep: 'Report',
       planned_thresholds: 'Thresholds in the prescribed course',
       bid_timing_note: 'Enter the planned interval between sessions. The tissue repair half-time is set separately under organs at risk.',
       thresholds: 'LQ-L thresholds by tissue · displayed course',
@@ -2309,8 +2347,8 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
         ['1 · Tumour site', 'The site sets the RCR category, the prolongation that is allowed and the default radiobiological values. Here: squamous head and neck, category 1, at most 2 days.'],
         ['2 · Prescription', 'First fraction, number of fractions and dose per fraction. Sequential boost, SIB and brachytherapy are entered here too.'],
         ['3 · The interruption', 'Tap the days that were missed. In this example a whole week was lost to a machine fault. The same calendar takes chemotherapy days, closed days and dose errors.'],
-        ['What the interruption costs', 'Fractions missed, prolongation without and with compensation, change of the tumour EQD2 and of the most affected late tissue.'],
-        ['Suggestion for discussion', 'The first schedule that passes the RCR order: weekend at the same dose, then BID, then a change of dose per fraction only inside the department tolerances. "How the decision was reached" lists every step with its reference.'],
+        ['The suggestion, first','Three lines: what happened, what is suggested, what it costs. Below them, what has to be done before the next session. The suggestion is the first schedule that passes the RCR order; "How the decision was reached" lists every step with its reference.'],
+        ['Dates and doses','Planned end, end without compensation and end with the schedule shown, then the change of BED and EQD2 for the tumour and the most affected late tissue.'],
         ['The schedule day by day', 'The calendar of the selected schedule and each tissue against the plan. The Schedule tab also has the tumour-dose timeline.'],
         ['Every option, and why some are excluded', 'All calculated schedules in one table. Tap a row to select it; the excluded ones show the rule they break. Two schedules can be compared side by side below.'],
         ['How sure is the result?', 'The same schedules for 1000 random draws of α/β, repopulation and T_k. The bars show the range of each result; the table gives the share of draws inside your tolerances.'],
@@ -2361,7 +2399,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       c_chemo_daily: 'Chemotherapy is given daily', c_round: 'Dose rounding (Gy)', c_tolT: 'Accepted tumour shortfall (%)', c_tolL: 'Accepted late-tissue increase (%)',
       tol_hint: 'Local choices, not RCR values. Left empty, the tool never suggests a change of fraction size by itself and lists the options for a clinical decision. With both set, it suggests the first dose-modified schedule inside them.',
       none_opt: 'no limit',
-      st_recommended: 'Suggested for discussion', dec_note: 'This is the tool\'s reading of the RCR order of consideration, not an RCR algorithm. The treating clinician decides.',
+      st_recommended: 'Suggested for discussion', dec_note: 'A suggestion from the tool, following the RCR order of consideration. The treating clinician decides.',
       cause: 'Cause of the interruption', cause_: 'not stated', cause_machine: 'Machine fault or service', cause_holiday: 'Holiday or closure', cause_toxicity: 'Acute toxicity', cause_patient: 'Other patient reason (illness, transport)', cause_other: 'Other',
       c_weekly: 'Max rise of the peak 7-day dose (%)', not_set: 'not set', acute_row: 'Peak 7-day dose', col_wk: '7-day dose', acute_hint: 'Peak 7-day dose: the largest EQD2 given in any 7 consecutive days, as a simple indicator of acute-reaction intensity. It is this tool\'s indicator, not an RCR quantity.',
       chips: ['Linear-quadratic model', 'RCR 2019 decision order', 'Runs offline'],
@@ -2519,7 +2557,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       err_title: 'Λάθη δόσης', err_none: 'Κανένα. Πατήστε μια ημέρα που δόθηκε θεραπεία με επιλογή «Λάθος δόση», ή προσθέστε εδώ.', err_add: 'Προσθήκη λάθους δόσης', err_date: 'Ημερομηνία', err_dose: 'Δόση που δόθηκε (Gy)',
       err_need_delivered: 'Εκείνη την ημέρα δεν δόθηκε κλάσμα. Κλάσμα που δεν δόθηκε σημειώνεται ως χαμένη ημέρα.', extra_missed: 'Η ημέρα είναι σημειωμένη ως χαμένη. Αφαιρέστε πρώτα τη σήμανση.',
       pc_title: 'Προηγούμενη αντιστάθμιση', pc_on: 'Μια προηγούμενη αντιστάθμιση άλλαξε το υπόλοιπο της θεραπείας', pc_from: 'Από (πρώτο κλάσμα με αλλαγή)', pc_n: 'Κλάσματα από εκείνη την ημέρα', pc_d: 'Δόση ανά κλάσμα (Gy)',
-      pc_hint: 'Για παράδειγμα «από 9/11, 11 × 2.45 Gy αντί 14 × 2 Gy». Τα κλάσματα από εκείνη την ημέρα μετρούν με τη νέα δόση. Οι στόχοι μένουν αυτοί της αρχικής συνταγογράφησης.',
+      pc_hint: 'Για παράδειγμα «από 9/11, 11 × 2,45 Gy αντί 14 × 2 Gy». Τα κλάσματα από εκείνη την ημέρα μετρούν με τη νέα δόση. Οι στόχοι μένουν αυτοί της αρχικής συνταγογράφησης.',
       intr_n: 'Διακοπές', intr_total: 'συνολική παράταση χωρίς αντιστάθμιση',
       model_label: 'Μοντέλο δόσης-απόκρισης', model_lq: 'LQ (καθιερωμένο)', model_lql: 'LQ-L (μεγάλα κλάσματα)', model_f: 'Δόση μετάβασης d_T ως πολλαπλάσιο του α/β',
       model_note: 'Πάνω από τη d_T η καμπύλη επιβίωσης συνεχίζει ως ευθεία, οπότε τα μεγάλα κλάσματα μετρούν λιγότερο απ’ όσο προβλέπει το απλό LQ. Κάτω από τη d_T δεν αλλάζει τίποτα. Τα δημοσιευμένα παραδείγματα και η οδηγία του RCR χρησιμοποιούν το απλό LQ.',
@@ -2532,9 +2570,9 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       guide: [
         { t: 'Βλάβη μηχανήματος σε θεραπεία κεφαλής-τραχήλου', ex: 'hn_70', s: ['Ενότητα 1: διαλέξτε τον εντοπισμό. Ορίζει την κατηγορία RCR και την επιτρεπτή παράταση.', 'Ενότητα 2: δώστε το πρώτο κλάσμα, τον αριθμό κλασμάτων και τη δόση ανά κλάσμα.', 'Ενότητα 3: πατήστε στο ημερολόγιο τις ημέρες που χάθηκαν. Τα πλακίδια πάνω δεξιά δείχνουν τι χάθηκε.', 'Διαβάστε την πρόταση. Το «Πώς προέκυψε η απόφαση» δείχνει κάθε βήμα με την πηγή του.', 'Καρτέλα Επιλογές: συγκρίνετε τις εναλλακτικές· πατήστε μία για να δείτε το ημερολόγιό της. Όσες αποκλείονται εμφανίζονται με τον λόγο.', 'Καρτέλα Αναφορά: κατεβάστε την αναφορά PDF και το φύλλο για τους τεχνολόγους.'] },
         { t: 'Το τμήμα δεν δουλεύει Σαββατοκύριακα ή δύο φορές την ημέρα', ex: 'prostate', s: ['Ανοίξτε την ενότητα «Τμήμα» και αφαιρέστε ό,τι δεν είναι διαθέσιμο.', 'Οι επιλογές που το χρειάζονται περνούν στις αποκλεισμένες, η καθεμία με τον λόγο της.', 'Αποθηκεύστε τις ρυθμίσεις ως πρωτόκολλο τμήματος, ώστε κάθε νέο περιστατικό να ξεκινά από αυτές.', 'Αλλαγή της δόσης ανά κλάσμα προτείνεται μόνο αν ορίσετε ανοχές· αλλιώς μένει ως κλινική απόφαση.'] },
-        { t: 'Ο γραμμικός είναι εκτός και δεν ξέρουμε για πόσο', ex: 'hn_sib', s: ['Σημειώστε τις ημέρες που έχουν χαθεί ως τώρα και διαλέξτε «Μηχάνημα».', 'Καρτέλα Ανάλυση: τα σενάρια επανέναρξης δείχνουν την απόφαση για κάθε πιθανή ημέρα επιστροφής.', 'Η ίδια καρτέλα δείχνει πόσο σταθερό είναι το αποτέλεσμα όταν αλλάζουν οι ραδιοβιολογικές παράμετροι.', 'Για όλους τους ασθενείς του μηχανήματος μαζί, χρησιμοποιήστε την κάρτα βλάβης στο κάτω μέρος της σελίδας.'] },
+        { t: 'Ο γραμμικός είναι εκτός και δεν ξέρουμε για πόσο', ex: 'hn_sib', s: ['Σημειώστε τις ημέρες που έχουν χαθεί ως τώρα και διαλέξτε «Μηχάνημα».', 'Καρτέλα Επιλογές: τα σενάρια επανέναρξης δείχνουν την απόφαση για κάθε πιθανή ημέρα επιστροφής.', 'Η ίδια καρτέλα δείχνει πόσο σταθερό είναι το αποτέλεσμα όταν αλλάζουν οι ραδιοβιολογικές παράμετροι.', 'Για όλους τους ασθενείς του μηχανήματος μαζί, χρησιμοποιήστε την κάρτα βλάβης στο κάτω μέρος της σελίδας.'] },
         { t: 'Δεύτερη διακοπή και ένα λάθος δόσης', ex: 'hn_hist', s: ['Σημειώστε κάθε διακοπή της θεραπείας, και τις προηγούμενες: η παράταση μετρά σε όλη τη θεραπεία.', 'Επιλογή ημερολογίου «Έξτρα κλάσμα που δόθηκε»: σημειώστε Σάββατο ή δεύτερο κλάσμα που ήδη δόθηκε ως αναπλήρωση.', 'Επιλογή ημερολογίου «Λάθος δόση»: πατήστε την ημέρα και δώστε τη δόση που πράγματι δόθηκε.', 'Η πρόταση διορθώνει το λάθος με τη μέθοδο Joiner και αντισταθμίζει μαζί και τη διακοπή.'] },
-        { t: 'Πριν από την έναρξη, και για όλο το τμήμα', ex: '', s: ['Χωρίς χαμένες ημέρες, η καρτέλα Ανάλυση δείχνει ποιες αργίες πέφτουν μέσα στη θεραπεία και συγκρίνει ημέρες έναρξης.', 'Αποθηκεύστε κάθε ασθενή (καρτέλα Αναφορά) ή εισαγάγετε λίστα CSV: όνομα, εντοπισμός, έναρξη, κλάσματα, δόση, χαμένες ημέρες.', 'Κάρτα βλάβης: δώστε τις ημέρες της βλάβης για να πάρετε τους ασθενείς κατά προτεραιότητα, σε PDF ή CSV.', 'Κάρτα ελέγχου: το ποσοστό θεραπειών εντός του επιτρεπτού του RCR ανά κατηγορία, με CSV για το audit του τμήματος.'] }],
+        { t: 'Πριν από την έναρξη, και για όλο το τμήμα', ex: '', s: ['Χωρίς χαμένες ημέρες, η καρτέλα Σχήμα δείχνει ποιες αργίες πέφτουν μέσα στη θεραπεία και συγκρίνει ημέρες έναρξης.', 'Αποθηκεύστε κάθε ασθενή (καρτέλα Αναφορά) ή εισαγάγετε λίστα CSV: όνομα, εντοπισμός, έναρξη, κλάσματα, δόση, χαμένες ημέρες.', 'Κάρτα βλάβης: δώστε τις ημέρες της βλάβης για να πάρετε τους ασθενείς κατά προτεραιότητα, σε PDF ή CSV.', 'Κάρτα ελέγχου: το ποσοστό θεραπειών εντός του επιτρεπτού του RCR ανά κατηγορία, με CSV για το audit του τμήματος.'] }],
       csv_import: 'Εισαγωγή ασθενών (CSV)', csv_template: 'Πρότυπο CSV', csv_ok: 'ασθενείς εισήχθησαν', csv_bad: 'γραμμές που παραλείφθηκαν:', csv_fail: 'Το αρχείο δεν διαβάστηκε. Χρησιμοποιήστε το πρότυπο: name, site, start, n_fractions, dose_per_fraction, missed_dates.',
       aud_title: 'Έλεγχος (audit) τμήματος από τα αποθηκευμένα περιστατικά', aud_hint: 'Το RCR ζητά από τα τμήματα να ελέγχουν τακτικά τις διακοπές. Για κάθε περιστατικό που είναι αποθηκευμένο στη συσκευή: οι διακοπές, η παράταση χωρίς αντιστάθμιση και με το σχήμα που επιλέχθηκε, και αν η θεραπεία μένει εντός του επιτρεπτού της κατηγορίας της.',
       aud_nocat: 'Χωρίς κατηγορία', aud_within: 'εντός επιτρεπτού', aud_int: 'με διακοπή', aud_list: 'Όλα τα περιστατικά', aud_ext0: 'Παράταση χωρίς αντιστάθμιση (ημ.)', aud_ext: 'Παράταση με το επιλεγμένο σχήμα (ημ.)', aud_ok: 'Εντός επιτρεπτού', aud_csv: 'Πίνακας ελέγχου (CSV)',
@@ -2549,7 +2587,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       tri_title: 'Βλάβη μηχανήματος: όλα τα αποθηκευμένα περιστατικά κατά προτεραιότητα', tri_hint: 'Όταν ένας γραμμικός μένει εκτός, επηρεάζονται ταυτόχρονα όλοι οι ασθενείς του. Δώστε τις ημέρες της βλάβης: το RTGap τις εφαρμόζει σε κάθε περιστατικό που είναι αποθηκευμένο στη συσκευή και κατατάσσει τους ασθενείς κατά προτεραιότητα, πρώτα η κατηγορία 1 και μετά η δόση όγκου που διακυβεύεται. Το RCR συνιστά να μεταφέρονται πρώτοι σε αντίστοιχο μηχάνημα οι ασθενείς με τη μεγαλύτερη προτεραιότητα. Πατήστε μια γραμμή για να ανοίξει το περιστατικό με τη βλάβη εφαρμοσμένη.',
       tri_none: 'Αποθηκεύστε πρώτα μερικά περιστατικά (καρτέλα Αναφορά → Περιστατικά αποθηκευμένα στη συσκευή).', tri_from: 'Πρώτη ημέρα βλάβης', tri_to: 'Τελευταία ημέρα βλάβης', tri_n: 'αποθηκευμένα περιστατικά', tri_unaff: 'δεν επηρεάζεται από αυτές τις ημέρες', tri_err: 'δεν υπολογίστηκε',
       tri_load: 'Επιπλέον συνεδρίες που θα χρειάζονταν οι προτάσεις', tri_note: 'Κάθε γραμμή είναι η πρόταση για τον ασθενή μόνο του, από το περιστατικό όπως αποθηκεύτηκε. Δεν ελέγχεται η διαθεσιμότητα το Σαββατοκύριακο ή για δεύτερα κλάσματα: κρίνετέ τη από τη λίστα των επιπλέον συνεδριών.',
-      tab_plan: 'Σχήμα', tab_opts: 'Επιλογές', tab_an: 'Ανάλυση', tab_rep: 'Αναφορά',
+      tab_plan: 'Σχήμα', tab_opts: 'Επιλογές', tab_an: 'Έρευνα', tab_rep: 'Αναφορά',
       planned_thresholds: 'Κατώφλια στο αρχικό πλάνο',
       bid_timing_note: 'Δηλώστε πόσες ώρες θα μεσολαβήσουν μεταξύ συνεδριών. Ο χρόνος ημιεπιδιόρθωσης ορίζεται χωριστά για κάθε όργανο σε κίνδυνο.',
       thresholds: 'Κατώφλια LQ-L ανά ιστό · προβαλλόμενο σχήμα',
@@ -2570,13 +2608,13 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
         ['1 · Εντοπισμός όγκου', 'Ο εντοπισμός ορίζει την κατηγορία RCR, την επιτρεπόμενη παράταση και τις προεπιλεγμένες ραδιοβιολογικές τιμές. Εδώ: πλακώδες κεφαλής-τραχήλου, κατηγορία 1, το πολύ 2 ημέρες.'],
         ['2 · Συνταγογράφηση', 'Πρώτο κλάσμα, αριθμός κλασμάτων και δόση ανά κλάσμα. Εδώ δίνονται επίσης το διαδοχικό boost, το SIB και η βραχυθεραπεία.'],
         ['3 · Η διακοπή', 'Πατήστε τις ημέρες που χάθηκαν. Στο παράδειγμα χάθηκε μία ολόκληρη εβδομάδα από βλάβη μηχανήματος. Στο ίδιο ημερολόγιο σημειώνονται ημέρες χημειοθεραπείας, κλειστές ημέρες και λάθη δόσης.'],
-        ['Τι κοστίζει η διακοπή', 'Χαμένα κλάσματα, παράταση χωρίς και με αντιστάθμιση, μεταβολή της EQD2 του όγκου και του πιο επιβαρυμένου όψιμου ιστού.'],
-        ['Πρόταση προς συζήτηση', 'Το πρώτο σχήμα που περνά τη σειρά του RCR: Σαββατοκύριακο με ίδια δόση, μετά BID, μετά αλλαγή δόσης ανά κλάσμα μόνο μέσα στις ανοχές του τμήματος. Το «Πώς προέκυψε η απόφαση» δείχνει κάθε βήμα με την παραπομπή του.'],
+        ['Πρώτα η πρόταση','Τρεις γραμμές: τι έγινε, τι προτείνεται, τι κοστίζει. Από κάτω, τι πρέπει να γίνει πριν από την επόμενη συνεδρία. Προτείνεται το πρώτο σχήμα που περνά τη σειρά του RCR· το «Πώς προέκυψε η απόφαση» δείχνει κάθε βήμα με την πηγή του.'],
+        ['Ημερομηνίες και δόσεις','Αρχική λήξη, λήξη χωρίς αντιστάθμιση και λήξη με το σχήμα που φαίνεται. Από κάτω η μεταβολή BED και EQD2 για τον όγκο και τον πιο επιβαρυμένο όψιμο ιστό.'],
         ['Το σχήμα ημέρα προς ημέρα', 'Το ημερολόγιο του επιλεγμένου σχήματος και κάθε ιστός σε σύγκριση με το πλάνο. Στην καρτέλα Σχήμα υπάρχει και η πορεία της δόσης του όγκου στον χρόνο.'],
         ['Όλες οι επιλογές, και γιατί κάποιες αποκλείονται', 'Όλα τα υπολογισμένα σχήματα σε έναν πίνακα. Πατήστε μια γραμμή για να την επιλέξετε· τα αποκλεισμένα δείχνουν τον κανόνα που παραβιάζουν. Πιο κάτω συγκρίνονται δύο σχήματα δίπλα-δίπλα.'],
         ['Πόσο σίγουρο είναι το αποτέλεσμα;', 'Τα ίδια σχήματα για 1000 τυχαίες δειγματοληψίες των α/β, του επαναπληθυσμού και του T_k. Οι μπάρες δείχνουν το εύρος κάθε αποτελέσματος· ο πίνακας δίνει το μερίδιο των δειγματοληψιών μέσα στις ανοχές σας.'],
         ['Το δικό σας σχήμα', 'Δώστε αυτό που προτείνει το τμήμα, ή διαλέξτε τις ημέρες σε ημερολόγιο, και αξιολογείται δίπλα στις υπολογισμένες επιλογές με τους ίδιους κανόνες.'],
-        ['Αναφορά', 'Αναφορά PDF στα ελληνικά ή στα αγγλικά, φύλλο θεραπείας για τους χειριστές, φύλλο ελέγχου με το χέρι και σύνδεσμος που μεταφέρει το περιστατικό.'],
+        ['Αναφορά', 'Αναφορά PDF στα ελληνικά ή στα αγγλικά, φύλλο θεραπείας για τους τεχνολόγους, φύλλο ελέγχου με το χέρι και σύνδεσμος που μεταφέρει το περιστατικό.'],
         ['Βοήθεια και τεκμηρίωση', 'Κάθε πεδίο έχει ένα (?) με το τι ορίζει και ποιος κανόνας ισχύει. Η Τεκμηρίωση έχει τον οδηγό χρήσης, τη μέθοδο, τις παραπομπές και το self-test. Το περιστατικό που είχατε ανοιχτό επανέρχεται τώρα.'],
       ],
       about_lead: 'Υποστήριξη απόφασης για τις απρογραμμάτιστες διακοπές της ακτινοθεραπείας. Τοποθετεί κάθε μέθοδο αντιστάθμισης της οδηγίας του RCR στο πραγματικό ημερολόγιο, την αξιολογεί με το γραμμικό-τετραγωνικό μοντέλο και δείχνει τι κοστίζει η καθεμία στον όγκο και στους υγιείς ιστούς.',
@@ -2622,37 +2660,37 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       c_chemo_daily: 'Η χημειοθεραπεία χορηγείται καθημερινά', c_round: 'Στρογγυλοποίηση δόσης (Gy)', c_tolT: 'Αποδεκτό έλλειμμα όγκου (%)', c_tolL: 'Αποδεκτή αύξηση όψιμων ιστών (%)',
       tol_hint: 'Τοπικές επιλογές, όχι τιμές του RCR. Αν μείνουν κενές, το εργαλείο δεν προτείνει ποτέ μόνο του αλλαγή μεγέθους κλάσματος και παραθέτει τις επιλογές για κλινική απόφαση. Με συμπληρωμένες και τις δύο, προτείνει το πρώτο σχήμα με αλλαγή δόσης που είναι εντός τους.',
       none_opt: 'χωρίς όριο',
-      st_recommended: 'Πρόταση προς συζήτηση', dec_note: 'Πρόκειται για την ανάγνωση της σειράς εξέτασης του RCR από το εργαλείο, όχι για αλγόριθμο του RCR. Αποφασίζει ο θεράπων ιατρός.',
+      st_recommended: 'Πρόταση προς συζήτηση', dec_note: 'Πρόταση του εργαλείου με βάση τη σειρά εξέτασης του RCR. Αποφασίζει ο θεράπων ιατρός.',
       cause: 'Αιτία της διακοπής', cause_: 'δεν δηλώθηκε', cause_machine: 'Βλάβη ή συντήρηση μηχανήματος', cause_holiday: 'Αργία ή κλειστό τμήμα', cause_toxicity: 'Οξεία τοξικότητα', cause_patient: 'Άλλος λόγος ασθενούς (νόσος, μετακίνηση)', cause_other: 'Άλλο',
       c_weekly: 'Μέγιστη αύξηση της δόσης αιχμής 7 ημερών (%)', not_set: 'χωρίς τιμή', acute_row: 'Δόση αιχμής 7 ημερών', col_wk: 'Δόση 7 ημ.', acute_hint: 'Δόση αιχμής 7 ημερών: η μεγαλύτερη EQD2 που δίνεται σε 7 συνεχόμενες ημέρες, ως απλός δείκτης της έντασης των οξειών αντιδράσεων. Είναι δείκτης του εργαλείου, όχι μέγεθος του RCR.',
       chips: ['Γραμμικό-τετραγωνικό μοντέλο', 'Σειρά αποφάσεων RCR 2019', 'Λειτουργεί χωρίς σύνδεση'],
       sum_notime: 'χωρίς παράγοντα χρόνου', sum_oars: 'όργανα', sum_dose: 'αλλαγή d', sum_tol: 'ανοχές', sum_notol: 'χωρίς αυτόματη αλλαγή δόσης', sum_none: 'δεν δόθηκε',
       gl_what: 'Τι σημαίνουν;', copy_sum: 'Αντιγραφή σύνοψης',
-      gloss: { ab: ['Λόγος α/β', 'Πόσο ευαίσθητος είναι ένας ιστός στο μέγεθος του κάθε κλάσματος. Χαμηλές τιμές (περίπου 1.5–4 Gy) για τους όψιμα αντιδρώντες ιστούς και για όγκους όπως ο προστάτης και ο μαστός· περίπου 10 Gy για τους περισσότερους ταχέως αναπτυσσόμενους όγκους και για τις οξείες αντιδράσεις. Τα μεγαλύτερα κλάσματα βλάπτουν περισσότερο τους ιστούς με χαμηλό α/β.'],
-        k: ['Επαναπληθυσμός: K ή D_prolif', 'Η δόση που χάνεται ανά ημέρα όταν τα καρκινικά κύτταρα αρχίζουν να πολλαπλασιάζονται ταχύτερα κατά τη θεραπεία. Το RCR τη δίνει ως K σε BED ανά ημέρα (0.9 Gy/ημέρα για κεφαλή-τράχηλο)· τα συγγράμματα συχνά ως D_prolif σε EQD2 ανά ημέρα. K = D_prolif · BED(1 × 2 Gy)/2.'],
+      gloss: { ab: ['Λόγος α/β', 'Πόσο ευαίσθητος είναι ένας ιστός στο μέγεθος του κάθε κλάσματος. Χαμηλές τιμές (περίπου 1,5–4 Gy) για τους όψιμα αντιδρώντες ιστούς και για όγκους όπως ο προστάτης και ο μαστός· περίπου 10 Gy για τους περισσότερους ταχέως αναπτυσσόμενους όγκους και για τις οξείες αντιδράσεις. Τα μεγαλύτερα κλάσματα βλάπτουν περισσότερο τους ιστούς με χαμηλό α/β.'],
+        k: ['Επαναπληθυσμός: K ή D_prolif', 'Η δόση που χάνεται ανά ημέρα όταν τα καρκινικά κύτταρα αρχίζουν να πολλαπλασιάζονται ταχύτερα κατά τη θεραπεία. Το RCR τη δίνει ως K σε BED ανά ημέρα (0,9 Gy/ημέρα για κεφαλή-τράχηλο)· τα συγγράμματα συχνά ως D_prolif σε EQD2 ανά ημέρα. K = D_prolif · BED(1 × 2 Gy)/2.'],
         tk: ['Χρόνος έναρξης T_k', 'Η ημέρα, μετρώντας από την αρχή της θεραπείας, μετά την οποία θεωρείται ότι ξεκινά ο επιταχυνόμενος επαναπληθυσμός (28 ημέρες στις γενικές τιμές του RCR). Πριν από το T_k η παράταση δεν κοστίζει στον όγκο σε αυτό το μοντέλο.'],
         repair: ['Χρόνος ημιζωής επιδιόρθωσης T½', 'Πόσο γρήγορα ένας ιστός επιδιορθώνει την υποθανατηφόρο βλάβη μεταξύ δύο κλασμάτων της ίδιας ημέρας. Με μεγάλους χρόνους (περίπου 4 ώρες για τις όψιμες επιδράσεις) οι 6 ώρες δεν αρκούν για πλήρη επιδιόρθωση, οπότε το BID αυξάνει τη δόση στους όψιμους ιστούς.'],
         eqd2: ['EQD2', 'Η ολική δόση σε κλάσματα των 2 Gy που θα είχε το ίδιο βιολογικό αποτέλεσμα. Για τον όγκο διορθώνεται και για τον επαναπληθυσμό (EQD2_T). Οι πίνακες δείχνουν τη μεταβολή έναντι του αρχικού πλάνου.'],
         peak7: ['Δόση αιχμής 7 ημερών', 'Η μεγαλύτερη EQD2 που δίνεται σε 7 συνεχόμενες ημέρες: απλός δείκτης της έντασης της θεραπείας για τις οξείες αντιδράσεις, όπως η βλεννογονίτιδα. Είναι δείκτης του εργαλείου, όχι μέγεθος του RCR.'],
         lql: ['LQ και LQ-L', 'Στις μεγάλες δόσεις ανά κλάσμα η πρόβλεψη εξαρτάται από το μοντέλο. Το LQ-L (Astrahan 2008) ακολουθεί το LQ μέχρι μια δόση μετάβασης d_T και από εκεί συνεχίζει κατά την εφαπτομένη: BED = d_T(1 + d_T/(α/β)) + (1 + 2d_T/(α/β))(d − d_T). Η d_T ορίζεται ως πολλαπλάσιο του α/β κάθε ιστού (προεπιλογή 2, δηλαδή 20 Gy για α/β 10 και 6 Gy για α/β 3). Χρησιμεύει για να φανεί πόσο εξαρτάται από το μοντέλο ένα αποτέλεσμα με μεγάλα κλάσματα· δεν έχει επικυρωθεί κλινικά.'],
-        guidance: ['Οδηγία RCR: 2019 ή σχέδιο 5ης έκδοσης', 'Και οι δύο εκδόσεις κρατούν την ίδια σειρά αποφάσεων και τις ίδιες κατηγορίες. Με το σχέδιο της 5ης έκδοσης: (1) στα σχήματα μαστού 1 εβδομάδας δεν δίνεται επιπλέον δόση για διακοπή και η θεραπεία ολοκληρώνεται, όπου γίνεται, εντός 3 εβδομάδων· (2) στα σχήματα μαστού 3 εβδομάδων ο συνολικός χρόνος δεν ξεπερνά τις 5 εβδομάδες· (3) για το μυελοβλάστωμα ο στόχος είναι συνολικός χρόνος κάτω από 45 ημέρες· (4) το BID σε ημέρα χημειοθεραπείας αποκλείεται μόνο όταν η χημειοθεραπεία δεν είναι καθημερινή ή d > 1.5 Gy, ενώ το κείμενο του 2019 συστήνει να μη γίνεται επιταχυνόμενη θεραπεία σε καμία ημέρα συγχορηγούμενης χημειοθεραπείας. Και στις δύο εκδόσεις το SABR συνεχίζεται σε μη διαδοχικές ημέρες.'],
+        guidance: ['Οδηγία RCR: 2019 ή σχέδιο 5ης έκδοσης', 'Και οι δύο εκδόσεις κρατούν την ίδια σειρά αποφάσεων και τις ίδιες κατηγορίες. Με το σχέδιο της 5ης έκδοσης: (1) στα σχήματα μαστού 1 εβδομάδας δεν δίνεται επιπλέον δόση για διακοπή και η θεραπεία ολοκληρώνεται, όπου γίνεται, εντός 3 εβδομάδων· (2) στα σχήματα μαστού 3 εβδομάδων ο συνολικός χρόνος δεν ξεπερνά τις 5 εβδομάδες· (3) για το μυελοβλάστωμα ο στόχος είναι συνολικός χρόνος κάτω από 45 ημέρες· (4) το BID σε ημέρα χημειοθεραπείας αποκλείεται μόνο όταν η χημειοθεραπεία δεν είναι καθημερινή ή d > 1,5 Gy, ενώ το κείμενο του 2019 συστήνει να μη γίνεται επιταχυνόμενη θεραπεία σε καμία ημέρα συγχορηγούμενης χημειοθεραπείας. Και στις δύο εκδόσεις το SABR συνεχίζεται σε μη διαδοχικές ημέρες.'],
         proto: ['Πρωτόκολλο τμήματος', 'Οι μόνιμες ρυθμίσεις του τμήματος: ποιες ημέρες και μέθοδοι είναι διαθέσιμες, η στρογγυλοποίηση δόσης, τυχόν ανοχές, και δικές του ραδιοβιολογικές τιμές ανά εντοπισμό. Φυλάσσεται σε αυτή τη συσκευή και αποτελεί την αφετηρία κάθε νέου περιστατικού. Το αρχείο περιστατικού περιέχει πάντα τις τιμές που χρησιμοποιήθηκαν, ώστε να ξαναϋπολογίζεται και χωρίς το πρωτόκολλο.'],
         hist: ['Πολλές διακοπές και λάθη δόσης', 'Το RCR μετρά την παράταση σε όλη τη θεραπεία, από την αρχική ημερομηνία λήξης, γι’ αυτό σημειώνονται και οι προηγούμενες διακοπές. Ένα λάθος δόσης διορθώνεται με τη μέθοδο Joiner: η υπόλοιπη δόση και το μέγεθος κλάσματος επιλέγονται ώστε η ολική δόση και το άθροισμα των τετραγώνων των δόσεων ανά κλάσμα να είναι όσα σχεδιάστηκαν, κάτι που επαναφέρει μαζί όλους τους ιστούς για οποιοδήποτε α/β (ακριβώς χωρίς παράγοντα χρόνου και ατελή επιδιόρθωση· ο αριθμός κλασμάτων στρογγυλοποιείται).'] }, dev: 'Ανάπτυξη', lic: 'Ανοιχτό λογισμικό με άδεια GNU AGPL-3.0. Εμπορικές άδειες διατίθενται από τον δημιουργό.', src: 'Πηγαίος κώδικας',
       repair: 'T½ επιδιόρθωσης (ώρες)', bt_ratio: 'Λόγος δόσης βραχυθ.', brachy: 'Το σχήμα περιλαμβάνει βραχυθεραπεία (HDR)', brachy_hint: 'Σταθερές ημερομηνίες και δόσεις. Το κύριο επίπεδο παίρνει ολόκληρη τη δόση, τα άλλα επίπεδα καμία, κάθε όργανο τον δικό του λόγο δόσης βραχυθεραπείας. Τις ημέρες αυτές δεν προγραμματίζεται εξωτερική ακτινοθεραπεία, και μετρούν στον συνολικό χρόνο. Αν οι ημερομηνίες αλλάξουν, δώστε τις νέες.', bt_date: 'Ημερομηνία', bt_dose: 'Δόση (Gy)', add_bt: 'Προσθήκη κλάσματος', lg_bt: 'βραχυθεραπεία',
-      ratio_hint: 'Οι 4,4 ώρες προέρχονται από δεδομένα υποδόριας ίνωσης (CHART). Για άλλο όργανο ελέγξτε τον χρόνο επιδιόρθωσης. Με πολλές φάσεις, ο λόγος δόσης δίνεται ανά φάση ως 0.9/0.1. Ο T½ επιδιόρθωσης ισχύει μεταξύ δύο κλασμάτων της ίδιας ημέρας· αφήστε τον κενό για πλήρη επιδιόρθωση.',
+      ratio_hint: 'Οι 4,4 ώρες προέρχονται από δεδομένα υποδόριας ίνωσης (CHART). Για άλλο όργανο ελέγξτε τον χρόνο επιδιόρθωσης. Με πολλές φάσεις, ο λόγος δόσης δίνεται ανά φάση ως 0,9/0.1. Ο T½ επιδιόρθωσης ισχύει μεταξύ δύο κλασμάτων της ίδιας ημέρας· αφήστε τον κενό για πλήρη επιδιόρθωση.',
       generic_note: 'Το ζεύγος K = 0,9 και Tₖ = 28 ημέρες προέρχεται από δεδομένα κεφαλής–τραχήλου. Η χρήση του εδώ αποτελεί παραδοχή.',
       unc: 'Με μεταβολή των παραμέτρων', unc_same: 'ίδια πρόταση στο', robust_yes: 'σταθερή', robust_no: 'ευαίσθητη στις παραμέτρους',
       hand: 'Έλεγχος με το χέρι', hand_hint: 'Το ίδιο αποτέλεσμα ως σύντομο άθροισμα, για ανεξάρτητη επαλήθευση με αριθμομηχανή.', hand_rep: 'επαναπληθυσμός', hand_bid: 'δύο την ημέρα',
       selftest: 'Αυτοέλεγχος με δημοσιευμένα λυμένα παραδείγματα', st_exp: 'Δημοσιευμένο', st_got: 'Η μηχανή', st_pass: 'επιτυχείς',
       map_title: 'Χάρτης επιλογών', map_sub: 'Κάθε επιλογή ως σημείο: μεταβολή της δόσης του όγκου έναντι της μεταβολής στον όψιμο ιστό αναφοράς. Η αρχή των αξόνων είναι το αρχικό πλάνο. Πατήστε ένα σημείο για να το επιλέξετε.', map_x: 'Δ όψιμου ιστού (%)', map_y: 'Δ όγκου (%)', map_feas: 'εφικτή', map_excl: 'αποκλεισμένη', map_given: 'δοθέν σχήμα',
-      lc: 'Τοπικός έλεγχος (εμπειρικός κανόνας)', lc_txt: 'περίπου −{a} έως −{b} %', lc_none: 'δεν αναμένεται απώλεια', lc_hint: 'Το έλλειμμα του όγκου εκφρασμένο σε ημέρες επαναπληθυσμού × 1.0–1.4 % ανά ημέρα. Αδρή εκτίμηση για ταχέως αναπτυσσόμενους όγκους, όχι μοντέλο TCP.',
+      lc: 'Τοπικός έλεγχος (εμπειρικός κανόνας)', lc_txt: 'περίπου −{a} έως −{b} %', lc_none: 'δεν αναμένεται απώλεια', lc_hint: 'Το έλλειμμα του όγκου εκφρασμένο σε ημέρες επαναπληθυσμού × 1,0–1,4 % ανά ημέρα. Αδρή εκτίμηση για ταχέως αναπτυσσόμενους όγκους, όχι μοντέλο TCP.',
       rec_line: 'Ανακτήσιμο μέρος της απώλειας του όγκου', rec_fixed: 'χωρίς αύξηση δόσης στους όψιμους ιστούς', rec_5: 'με αποδοχή έως +5 % στους όψιμους',
       actual_dose: 'Χορηγηθείσα δόση', given_excluded: 'Αποκλεισμός σχήματος τμήματος', import_unchanged: 'Η εισαγωγή απέτυχε. Εμφανίζεται το προηγούμενο περιστατικό.',
       delivery_history: 'Χορηγήσεις από αρχείο', history_phase: 'Φάση', history_note: 'Το ιστορικό προέρχεται από το αρχείο. Για αλλαγή ημερομηνίας χορήγησης, διορθώστε το αρχείο και εισαγάγετέ το ξανά.',
       given_mode: 'Δόση ανά κλάσμα', given_enable: 'Εισαγωγή γνωστής δόσης', given_auto: 'Υπολογισμός από τα κλάσματα', given_result: 'Στόχος η αρχική BED του όγκου. Δόση αναφοράς ανά κλάσμα μετά τη στρογγυλοποίηση:', given_no_solution: 'Δεν προκύπτει σχήμα για τα επιλεγμένα στοιχεία.', given: 'Σύγκριση σχήματος τμήματος', given_hint: 'Το σχήμα του τμήματος συγκρίνεται χωριστά και δεν αλλάζει την αυτόματη πρόταση. Αν πληροί τους κανόνες, μπορείτε να το επιλέξετε για την αναφορά.', given_n: 'Κλάσματα μετά τη διακοπή', given_d: 'Δόση ανά κλάσμα (Gy)', given_sat: 'Με Σάββατα', given_sun: 'Με Κυριακές', given_bid: 'Ημέρες BID', given_title: 'Δοθέν σχήμα',
       ptf_title: 'Δημοσιευμένες εκτιμήσεις για αυτόν τον εντοπισμό', ptf_apply: 'Εφαρμογή', ptf_apply_tk: 'Εφαρμογή T_k', ptf_on: 'Εφαρμόστηκε', ptf_none: 'Η βιβλιοθήκη δεν έχει δημοσιευμένη εκτίμηση ειδικά για αυτόν τον εντοπισμό· χρησιμοποιείται η γενική τιμή του RCR.',
       ptf_caveat: 'Προέρχονται από αναδρομικές σειρές και έχουν μεγάλη αβεβαιότητα. Τίποτα δεν εφαρμόζεται αν δεν το επιλέξετε· η προεπιλογή μένει η γενική τιμή του RCR.',
-      ptf_scope: { hn_withers: 'Κεφαλή-τράχηλος, ανασκόπηση δημοσιευμένων σειρών: περίπου 0.6 Gy/ημέρα αφού ξεκινήσει ο επαναπληθυσμός, 4 ± 1 εβδομάδες μετά το πρώτο κλάσμα.', larynx_bir: 'Λάρυγγας, δύο μελέτες του British Institute of Radiology. Η περίοδος υστέρησης δεν ήταν στατιστικά σημαντική.', nsclc_kouk: 'Μη μικροκυτταρικός πνεύμονα, όλα τα περιστατικά, για παράταση πέρα από τις 20 ημέρες. 0.2 Gy/ημέρα στα περιστατικά χωρίς συμμετοχή μεσοθωρακίου.', bladder_mm: 'Ουροθηλιακό καρκίνωμα κύστης, δημοσιευμένες σειρές. Υστέρηση περίπου 5–6 εβδομάδες.', cervix_huang: 'Τράχηλος μήτρας, 80 ασθενείς, εξωτερική ακτινοβόληση με βραχυθεραπεία LDR. Μόνο χρόνος έναρξης· δεν εκτιμήθηκε δόση ανά ημέρα.', breast_start: 'Πρώιμος καρκίνος μαστού, μελέτες START, τοπικοπεριοχική υποτροπή. Υπόθεση προς επιβεβαίωση· γραμμική σε όλη τη θεραπεία (T_k = 0), άρα νόημα έχουν μόνο οι διαφορές μεταξύ σχημάτων.', prostate_vb: 'Προστάτης, δύο μελέτες με 10 808 ασθενείς. Γραμμική σε όλη τη θεραπεία (T_k = 0), άρα νόημα έχουν μόνο οι διαφορές μεταξύ σχημάτων.' },
+      ptf_scope: { hn_withers: 'Κεφαλή-τράχηλος, ανασκόπηση δημοσιευμένων σειρών: περίπου 0,6 Gy/ημέρα αφού ξεκινήσει ο επαναπληθυσμός, 4 ± 1 εβδομάδες μετά το πρώτο κλάσμα.', larynx_bir: 'Λάρυγγας, δύο μελέτες του British Institute of Radiology. Η περίοδος υστέρησης δεν ήταν στατιστικά σημαντική.', nsclc_kouk: 'Μη μικροκυτταρικός πνεύμονα, όλα τα περιστατικά, για παράταση πέρα από τις 20 ημέρες. 0,2 Gy/ημέρα στα περιστατικά χωρίς συμμετοχή μεσοθωρακίου.', bladder_mm: 'Ουροθηλιακό καρκίνωμα κύστης, δημοσιευμένες σειρές. Υστέρηση περίπου 5–6 εβδομάδες.', cervix_huang: 'Τράχηλος μήτρας, 80 ασθενείς, εξωτερική ακτινοβόληση με βραχυθεραπεία LDR. Μόνο χρόνος έναρξης· δεν εκτιμήθηκε δόση ανά ημέρα.', breast_start: 'Πρώιμος καρκίνος μαστού, μελέτες START, τοπικοπεριοχική υποτροπή. Υπόθεση προς επιβεβαίωση· γραμμική σε όλη τη θεραπεία (T_k = 0), άρα νόημα έχουν μόνο οι διαφορές μεταξύ σχημάτων.', prostate_vb: 'Προστάτης, δύο μελέτες με 10 808 ασθενείς. Γραμμική σε όλη τη θεραπεία (T_k = 0), άρα νόημα έχουν μόνο οι διαφορές μεταξύ σχημάτων.' },
       mc_pub: 'από το δημοσιευμένο 95 % CI', mc_asm: 'παραδοχή', mc_90n: 'Κάθε εύρος περιέχει το 90 % των δειγματοληψιών.', mc_why: 'Οι δημοσιευμένες τιμές α/β διαφέρουν πολύ μεταξύ μελετών του ίδιου εντοπισμού και συνιστάται η διερεύνηση ενός εύρους τιμών.', mc_prec: 'Με {n} δειγματοληψίες ένα μερίδιο έχει ακρίβεια περίπου ± {x} εκατοστιαίες μονάδες.',
       mc_title: 'Πιθανοτική ανάλυση', mc_sub: 'Τα ίδια σχήματα, υπολογισμένα ξανά για {n} τυχαίες δειγματοληψίες των ραδιοβιολογικών παραμέτρων γύρω από τις τιμές που δώσατε. Δείχνει πόσο εξαρτάται κάθε αποτέλεσμα από παραμέτρους που κανείς δεν γνωρίζει ακριβώς.',
       mc_wait: 'Υπολογισμός…', mc_rep: 'ρυθμός επαναπληθυσμού', mc_spread: 'Αβεβαιότητα των παραμέτρων', mc_s1: 'μικρή', mc_s2: 'τυπική', mc_s3: 'μεγάλη', mc_median: 'διάμεσος', mc_late: 'Δ πιο επιβαρυμένου όψιμου ιστού', mc_late_s: 'όψιμων ιστών',
@@ -2712,11 +2750,11 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       compact: 'Συνοπτική',
       expanded: 'Αναλυτική',
       orig_end: 'Αρχική λήξη',
-      no_comp: 'Χωρίς αναπλήρωση',
+      no_comp: 'Χωρίς αντιστάθμιση',
       sel_end: 'Επιλεγμένο σχήμα',
       cat_target: 'Στόχος κατηγορίας',
       plan_left: 'κλ. απομένουν στο αρχικό πλάνο',
-      compare_sel: 'Χωρίς αναπλήρωση → επιλογή',
+      compare_sel: 'Χωρίς αντιστάθμιση → επιλογή',
       proposal_detail: 'Ανάλυση της πρότασης',
       method_same: 'ίδια μέθοδος στο',
       other_sel: 'Η πρόταση διαφέρει από το επιλεγμένο σχήμα.',
@@ -2738,6 +2776,18 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     prostate: 'Καρκίνος προστάτη (ριζική)', bladder_rcr2019: 'Ουροδόχος κύστη (ταξινόμηση 2019)', rectum: 'Αδενοκαρκίνωμα ορθού (ριζική / προεγχειρητική)',
     radical_other: 'Άλλη ριζική θεραπεία (κατηγορία 2)', palliative: 'Παρηγορική θεραπεία', sabr: 'SABR / στερεοτακτική', generic: 'Γενικό (χωρίς κανόνες εντοπισμού)',
   };
+  // Library names stay in English inside cases, exports and checksums. Only the display is translated.
+  const TISSUE_EL = {
+    'Late (α/β 3)': 'Όψιμος ιστός (α/β 3)', 'Spinal cord': 'Νωτιαίος μυελός', 'Brainstem / cord': 'Στέλεχος / νωτιαίος μυελός', 'Brainstem / optic': 'Στέλεχος / οπτική οδός',
+    'Rectum (late, α/β 3)': 'Ορθό (όψιμη, α/β 3)', 'Bowel (late, α/β 4)': 'Έντερο (όψιμη, α/β 4)', 'Breast · palpable induration': 'Μαστός · ψηλαφητή σκλήρυνση',
+    'Rectum · late bleeding G1+': 'Ορθό · όψιμη αιμορραγία G1+', 'Bladder · late haematuria G1+': 'Κύστη · όψιμη αιματουρία G1+',
+    'Parotid · generic late effect': 'Παρωτίδα', 'Bladder · generic late effect': 'Ουροδόχος κύστη', 'Small bowel · generic late effect': 'Λεπτό έντερο', 'Rectum · generic late effect': 'Ορθό',
+    'Bladder · D2cm³': 'Κύστη · D2cm³', 'Rectum · D2cm³': 'Ορθό · D2cm³', 'Sigmoid · D2cm³': 'Σιγμοειδές · D2cm³', 'Bowel · D2cm³': 'Έντερο · D2cm³',
+    Rectum: 'Ορθό', Bladder: 'Ουροδόχος κύστη', 'Bowel (late)': 'Έντερο (όψιμη)', Fibrosis: 'Ίνωση', Parotid: 'Παρωτίδα', Brainstem: 'Στέλεχος', Bowel: 'Έντερο',
+    OAR: 'Όργανο σε κίνδυνο', tumour: 'Όγκος', Tumour: 'Όγκος',
+  };
+  let siteNames = null;
+  const SITE_BY_NAME = () => siteNames || (siteNames = Object.fromEntries(Object.keys(RT.SITES).filter((k) => SITE_EL[k]).map((k) => [RT.SITES[k].name, SITE_EL[k]])));
   const NOTES_EL = {
     cervix_scc: ['RCR: ο συνολικός χρόνος θεραπείας στο ακανθοκυτταρικό τραχήλου δεν πρέπει να ξεπερνά τις 56 ημέρες.'],
     glioblastoma: ['Έκδοση 2019: περιγράφεται ως ταχέως αναπτυσσόμενος όγκος, χωρίς θέση στη λίστα κατηγοριών. Κατηγορία 1 στο σχέδιο της 5ης έκδοσης.'],
@@ -2747,8 +2797,8 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     vulva_vagina_scc_brachy: ['RCR: συνδυασμός βραχυθεραπείας + εξωτερικής, μέγιστη παράταση 1–2 ημέρες.'],
     tongue_scc_brachy: ['RCR: συνδυασμός βραχυθεραπείας + εξωτερικής, μέγιστη παράταση 1–2 ημέρες.'],
     anus_scc_brachy: ['RCR: συνδυασμός βραχυθεραπείας + εξωτερικής, μέγιστη παράταση 1–2 ημέρες.'],
-    breast: ['α/β όγκου 3.5 Gy (START, 95% CI 1.2–5.7). Χωρίς παράγοντα χρόνου ως προεπιλογή.', 'Το σχέδιο της 5ης έκδοσης προσθέτει κανόνες για τον υποκλασματοποιημένο μαστό: στα σχήματα 1 εβδομάδας δεν δίνεται επιπλέον δόση, τα σχήματα 3 εβδομάδων ολοκληρώνονται εντός 5 εβδομάδων (επιλέξτε την 5η έκδοση στις ρυθμίσεις τμήματος).'],
-    prostate: ['α/β όγκου 1.6 Gy (Vogelius & Bentzen 2020, 95% CI 1.3–2.0). Χωρίς παράγοντα χρόνου ως προεπιλογή.', 'Με α/β μικρότερο από των όψιμων ιστών, λιγότερα και μεγαλύτερα κλάσματα ευνοούν τον όγκο: ελέγξτε και τις δύο παραλλαγές.'],
+    breast: ['α/β όγκου 3,5 Gy (START, 95% CI 1,2–5,7). Χωρίς παράγοντα χρόνου ως προεπιλογή.', 'Το σχέδιο της 5ης έκδοσης προσθέτει κανόνες για τον υποκλασματοποιημένο μαστό: στα σχήματα 1 εβδομάδας δεν δίνεται επιπλέον δόση, τα σχήματα 3 εβδομάδων ολοκληρώνονται εντός 5 εβδομάδων (επιλέξτε την 5η έκδοση στις ρυθμίσεις τμήματος).'],
+    prostate: ['α/β όγκου 1,6 Gy (Vogelius & Bentzen 2020, 95% CI 1,3–2,0). Χωρίς παράγοντα χρόνου ως προεπιλογή.', 'Με α/β μικρότερο από των όψιμων ιστών, λιγότερα και μεγαλύτερα κλάσματα ευνοούν τον όγκο: ελέγξτε και τις δύο παραλλαγές.'],
     bladder_rcr2019: ['Επιλέξτε «Καρκίνος ουροδόχου κύστης (ριζική)» για την ταξινόμηση του σχεδίου της 5ης έκδοσης (κατηγορία 1).'],
     rectum: ['Κατηγορία 2 ως «λοιπή ριζική» θεραπεία.'],
     sabr: ['RCR (2019 και σχέδιο 5ης έκδοσης): το επιταχυνόμενο σχήμα δεν ενδείκνυται στο SABR· μετά από ακούσια καθυστέρηση η θεραπεία συνεχίζεται σε μη διαδοχικές ημέρες. Ακολουθήστε το τοπικό πρωτόκολλο SABR.'],
@@ -2757,9 +2807,9 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
 
   const REFS = [
     { id: 'RCR19', short: 'RCR 2019', text: 'The Royal College of Radiologists. The timely delivery of radical radiotherapy: guidelines for the management of unscheduled treatment interruptions. 4th ed. London: RCR; 2019.', url: 'https://www.rcr.ac.uk/media/z5jgmrhd/rcr-publications_the-timely-delivery-of-radical-radiotherapy-guidelines-for-the-management-of-unscheduled-treatment-interruptions-4th-edition_january-2019.pdf',
-      use: { en: 'Categories 1–3 and prolongation allowances, order of compensation methods, BID ≥ 6 h and not above about 2.2 Gy, 56-day limit for cervix, generic α/β and K = 0.9 Gy/day after 28 days, worked examples (Appendix B).', el: 'Κατηγορίες 1–3 και επιτρεπτή παράταση, σειρά μεθόδων αντιστάθμισης, BID ≥ 6 ώρες και όχι πάνω από περίπου 2.2 Gy, όριο 56 ημερών στον τράχηλο, γενικά α/β και K = 0.9 Gy/ημέρα μετά τις 28 ημέρες, λυμένα παραδείγματα (Παράρτημα B).' } },
+      use: { en: 'Categories 1–3 and prolongation allowances, order of compensation methods, BID ≥ 6 h and not above about 2.2 Gy, 56-day limit for cervix, generic α/β and K = 0.9 Gy/day after 28 days, worked examples (Appendix B).', el: 'Κατηγορίες 1–3 και επιτρεπτή παράταση, σειρά μεθόδων αντιστάθμισης, BID ≥ 6 ώρες και όχι πάνω από περίπου 2,2 Gy, όριο 56 ημερών στον τράχηλο, γενικά α/β και K = 0,9 Gy/ημέρα μετά τις 28 ημέρες, λυμένα παραδείγματα (Παράρτημα B).' } },
     { id: 'RCR5d', short: 'RCR 5th ed. (draft)', text: 'The Royal College of Radiologists. Management of unscheduled radiotherapy treatment interruptions: RCR guidance. 5th ed., draft for consultation.', url: 'https://www.rcr.ac.uk/media/wm4f0vg2/rt_interruptions_draft_for_consultation.pdf',
-      use: { en: 'Bladder, glioblastoma and intracranial ependymoma in category 1; BID not on a chemotherapy day when chemotherapy is not daily or d > 1.5 Gy; incomplete repair possible even at 6 h. Draft: to be re-checked when the final edition is published.', el: 'Ουροδόχος κύστη, γλοιοβλάστωμα και ενδοκρανιακό επενδύμωμα στην κατηγορία 1· όχι BID σε ημέρα χημειοθεραπείας όταν αυτή δεν είναι καθημερινή ή d > 1.5 Gy· πιθανή ατελής επιδιόρθωση ακόμη και στις 6 ώρες. Σχέδιο: θα επανελεγχθεί με την τελική έκδοση.' } },
+      use: { en: 'Bladder, glioblastoma and intracranial ependymoma in category 1; BID not on a chemotherapy day when chemotherapy is not daily or d > 1.5 Gy; incomplete repair possible even at 6 h. Draft: to be re-checked when the final edition is published.', el: 'Ουροδόχος κύστη, γλοιοβλάστωμα και ενδοκρανιακό επενδύμωμα στην κατηγορία 1· όχι BID σε ημέρα χημειοθεραπείας όταν αυτή δεν είναι καθημερινή ή d > 1,5 Gy· πιθανή ατελής επιδιόρθωση ακόμη και στις 6 ώρες. Σχέδιο: θα επανελεγχθεί με την τελική έκδοση.' } },
     { id: 'BCR', short: 'Bentzen & Joiner', text: 'Bentzen SM, Joiner MC. The linear-quadratic approach in clinical practice. In: Joiner MC, van der Kogel AJ, editors. Basic Clinical Radiobiology. 4th ed. London: Hodder Arnold; 2009. Chapter 9.', url: 'https://search.worldcat.org/title/Basic-clinical-radiobiology/oclc/390491852',
       use: { en: 'EQD2 and the time correction with D_prolif (eq. 9.2), gap correction by change of fraction size (Example 5), limits of the LQ model at large doses per fraction, dose-error correction (eq. 9.3–9.4, Example 6).', el: 'EQD2 και διόρθωση χρόνου με D_prolif (εξ. 9.2), διόρθωση διακοπής με αλλαγή μεγέθους κλάσματος (Παράδειγμα 5), όρια του μοντέλου LQ σε μεγάλες δόσεις ανά κλάσμα, διόρθωση λάθους δόσης (εξ. 9.3–9.4, Παράδειγμα 6).' } },
     { id: 'JOINER', short: 'Joiner 2004', text: 'Joiner MC. A simple α/β-independent method to derive fully isoeffective schedules following changes in dose per fraction. Int J Radiat Oncol Biol Phys. 2004;58(3):871–875.', url: 'https://pubmed.ncbi.nlm.nih.gov/14967444/',
@@ -2773,29 +2823,29 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     { id: 'FOWLER', short: 'Fowler 1989', text: 'Fowler JF. The linear-quadratic formula and progress in fractionated radiotherapy. Br J Radiol. 1989;62(740):679–694.', url: 'https://doi.org/10.1259/0007-1285-62-740-679',
       use: { en: 'Biologically effective dose (BED).', el: 'Βιολογικά ενεργός δόση (BED).' } },
     { id: 'START', short: 'Haviland et al. 2013', text: 'Haviland JS, Owen JR, Dewar JA, et al. The UK Standardisation of Breast Radiotherapy (START) trials of radiotherapy hypofractionation for treatment of early breast cancer: 10-year follow-up results of two randomised controlled trials. Lancet Oncol. 2013;14(11):1086–1094.', url: 'https://pubmed.ncbi.nlm.nih.gov/24055415/',
-      use: { en: 'Breast tumour α/β = 3.5 Gy.', el: 'α/β όγκου μαστού = 3.5 Gy.' } },
+      use: { en: 'Breast tumour α/β = 3.5 Gy.', el: 'α/β όγκου μαστού = 3,5 Gy.' } },
     { id: 'VB20', short: 'Vogelius & Bentzen 2020', text: 'Vogelius IR, Bentzen SM. Diminishing returns from ultrahypofractionated radiation therapy for prostate cancer. Int J Radiat Oncol Biol Phys. 2020;107(2):299–304.', url: 'https://doi.org/10.1016/j.ijrobp.2020.01.010',
-      use: { en: 'Prostate tumour α/β = 1.6 Gy.', el: 'α/β όγκου προστάτη = 1.6 Gy.' } },
+      use: { en: 'Prostate tumour α/β = 1.6 Gy.', el: 'α/β όγκου προστάτη = 1,6 Gy.' } },
     { id: 'STARTT', short: 'Haviland et al. 2016', text: 'Haviland JS, Bentzen SM, Bliss JM, Yarnold JR; START Trial Management Group. Prolongation of overall treatment time as a cause of treatment failure in early breast cancer: an analysis of the UK START (Standardisation of Breast Radiotherapy) trials of radiotherapy fractionation. Radiother Oncol. 2016. doi:10.1016/j.radonc.2016.08.027', url: 'https://doi.org/10.1016/j.radonc.2016.08.027',
-      use: { en: 'Optional breast time factor of about 0.6 Gy/day. The authors present it as hypothesis-generating.', el: 'Προαιρετικός παράγοντας χρόνου μαστού, περίπου 0.6 Gy/ημέρα. Οι συγγραφείς τον παρουσιάζουν ως υπόθεση προς έλεγχο.' } },
+      use: { en: 'Optional breast time factor of about 0.6 Gy/day. The authors present it as hypothesis-generating.', el: 'Προαιρετικός παράγοντας χρόνου μαστού, περίπου 0,6 Gy/ημέρα. Οι συγγραφείς τον παρουσιάζουν ως υπόθεση προς έλεγχο.' } },
     { id: 'VB13', short: 'Vogelius & Bentzen 2013', text: 'Vogelius IR, Bentzen SM. Meta-analysis of the alpha/beta ratio for prostate cancer in the presence of an overall time factor: bad news, good news, or no news? Int J Radiat Oncol Biol Phys. 2013;85(1):89–94.', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3556929',
-      use: { en: 'Optional prostate time factor of 0.31 Gy/day (95% CI 0.20–0.42).', el: 'Προαιρετικός παράγοντας χρόνου προστάτη 0.31 Gy/ημέρα (95% CI 0.20–0.42).' } },
+      use: { en: 'Optional prostate time factor of 0.31 Gy/day (95% CI 0.20–0.42).', el: 'Προαιρετικός παράγοντας χρόνου προστάτη 0,31 Gy/ημέρα (95% CI 0,20–0,42).' } },
     { id: 'BENTZEN99', short: 'Bentzen et al. 1999', text: 'Bentzen SM, Saunders MI, Dische S. Repair halftimes estimated from observations of treatment-related morbidity after CHART or conventional radiotherapy in head and neck cancer. Radiother Oncol. 1999;53(3):219–226.', url: 'https://doi.org/10.1016/S0167-8140(99)00151-6',
-      use: { en: 'Default repair half-time of 4.4 h for late-responding organs between two fractions on one day (fibrosis; 3.8 h telangiectasia, 4.9 h laryngeal oedema).', el: 'Προεπιλεγμένος χρόνος ημιζωής επιδιόρθωσης 4.4 ώρες για όψιμα όργανα μεταξύ δύο κλασμάτων της ίδιας ημέρας (ίνωση· 3.8 ώρες τηλαγγειεκτασία, 4.9 ώρες οίδημα λάρυγγα).' } },
+      use: { en: 'Default repair half-time of 4.4 h for late-responding organs between two fractions on one day (fibrosis; 3.8 h telangiectasia, 4.9 h laryngeal oedema).', el: 'Προεπιλεγμένος χρόνος ημιζωής επιδιόρθωσης 4,4 ώρες για όψιμα όργανα μεταξύ δύο κλασμάτων της ίδιας ημέρας (ίνωση· 3,8 ώρες τηλαγγειεκτασία, 4,9 ώρες οίδημα λάρυγγα).' } },
     { id: 'PUTORA', short: 'Putora et al. 2012', text: 'Putora PM, Schmuecking M, Aebersold D, Plasswilm L. Compensability index for compensation radiotherapy after treatment interruptions. Radiat Oncol. 2012;7:208.', url: 'https://doi.org/10.1186/1748-717X-7-208',
       use: { en: 'The idea of rating how far an interruption can be compensated, and of searching across schedule intensity and days used. The "recoverable share" shown here is this tool\'s own, simpler measure.', el: 'Η ιδέα της βαθμολόγησης του πόσο αντισταθμίζεται μια διακοπή και της αναζήτησης ως προς την ένταση του σχήματος και τις ημέρες. Το «ανακτήσιμο μέρος» εδώ είναι απλούστερο, δικό μας μέτρο.' } },
     { id: 'ASTRAHAN', short: 'Astrahan 2008', text: 'Astrahan M. Some implications of linear-quadratic-linear radiation dose-response with regard to hypofractionation. Med Phys. 2008;35(9):4161–4172.', url: 'https://doi.org/10.1118/1.2969065',
       use: { en: 'The LQ-L model: LQ up to a transition dose, linear above it. Optional, for large doses per fraction.', el: 'Το μοντέλο LQ-L: LQ μέχρι μια δόση μετάβασης και γραμμικό από εκεί και πάνω. Προαιρετικό, για μεγάλες δόσεις ανά κλάσμα.' } },
     { id: 'WITHERS88', short: 'Withers et al. 1988', text: 'Withers HR, Taylor JMG, Maciejewski B. The hazard of accelerated tumor clonogen repopulation during radiotherapy. Acta Oncol. 1988;27:131–146.', url: 'https://medicaljournalssweden.se/actaoncologica/article/download/33350/38276/87679',
-      use: { en: 'Head and neck: about 0.6 Gy per day is needed to compensate for repopulation once it has started, about 4 ± 1 weeks after the start of radiotherapy.', el: 'Κεφαλή-τράχηλος: χρειάζονται περίπου 0.6 Gy ανά ημέρα για να αντισταθμιστεί ο επαναπληθυσμός αφού ξεκινήσει, περίπου 4 ± 1 εβδομάδες μετά την έναρξη της ακτινοθεραπείας.' } },
+      use: { en: 'Head and neck: about 0.6 Gy per day is needed to compensate for repopulation once it has started, about 4 ± 1 weeks after the start of radiotherapy.', el: 'Κεφαλή-τράχηλος: χρειάζονται περίπου 0,6 Gy ανά ημέρα για να αντισταθμιστεί ο επαναπληθυσμός αφού ξεκινήσει, περίπου 4 ± 1 εβδομάδες μετά την έναρξη της ακτινοθεραπείας.' } },
     { id: 'ROBERTS94', short: 'Roberts et al. 1994', text: 'Roberts SA, Hendry JH, Brewster AE. The influence of radiotherapy treatment time on the control of laryngeal cancer: a direct analysis of data from two British Institute of Radiology trials to calculate the lag period and the time factor. Br J Radiol. 1994;67(800):790–794.', url: 'https://pubmed.ncbi.nlm.nih.gov/8087485/',
-      use: { en: 'Larynx: time factor 0.8 Gy/day (95 % CI 0.5–1.1); lag period 21 days (95 % CI 0–27), not statistically significant.', el: 'Λάρυγγας: παράγοντας χρόνου 0.8 Gy/ημέρα (95 % CI 0.5–1.1)· περίοδος υστέρησης 21 ημέρες (95 % CI 0–27), όχι στατιστικά σημαντική.' } },
+      use: { en: 'Larynx: time factor 0.8 Gy/day (95 % CI 0.5–1.1); lag period 21 days (95 % CI 0–27), not statistically significant.', el: 'Λάρυγγας: παράγοντας χρόνου 0,8 Gy/ημέρα (95 % CI 0,5–1,1)· περίοδος υστέρησης 21 ημέρες (95 % CI 0–27), όχι στατιστικά σημαντική.' } },
     { id: 'GF15', short: 'González Ferreira et al. 2015', text: 'González Ferreira JA, Jaén Olasolo J, Azinovic I, Jeremic B. Effect of radiotherapy delay in overall treatment time on local control and survival in head and neck cancer: review of the literature. Rep Pract Oncol Radiother. 2015;20(5):328–339.', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4597087',
-      use: { en: 'Review of the head and neck time factor: most estimates lie between 0.6 and 0.8 Gy/day, with a lag of about 3–4 weeks and a loss of local control of about 1–1.2 % per day.', el: 'Ανασκόπηση του παράγοντα χρόνου στην κεφαλή-τράχηλο: οι περισσότερες εκτιμήσεις είναι μεταξύ 0.6 και 0.8 Gy/ημέρα, με υστέρηση περίπου 3–4 εβδομάδων και απώλεια τοπικού ελέγχου περίπου 1–1.2 % ανά ημέρα.' } },
+      use: { en: 'Review of the head and neck time factor: most estimates lie between 0.6 and 0.8 Gy/day, with a lag of about 3–4 weeks and a loss of local control of about 1–1.2 % per day.', el: 'Ανασκόπηση του παράγοντα χρόνου στην κεφαλή-τράχηλο: οι περισσότερες εκτιμήσεις είναι μεταξύ 0,6 και 0,8 Gy/ημέρα, με υστέρηση περίπου 3–4 εβδομάδων και απώλεια τοπικού ελέγχου περίπου 1–1,2 % ανά ημέρα.' } },
     { id: 'KOUK96', short: 'Koukourakis et al. 1996', text: 'Koukourakis M, Hlouverakis G, Kosma L, Skarlatos J, Damilakis J, Giatromanolaki A, Yannakakis D. The impact of overall treatment time on the results of radiotherapy for nonsmall cell lung carcinoma. Int J Radiat Oncol Biol Phys. 1996;34(2):315–322.', url: 'https://pubmed.ncbi.nlm.nih.gov/8567332/',
-      use: { en: 'Non-small-cell lung: 0.45 Gy/day lost for prolongation beyond 20 days when all cases are taken together; 0.2 Gy/day without mediastinal involvement.', el: 'Μη μικροκυτταρικός καρκίνος πνεύμονα: χάνονται 0.45 Gy/ημέρα για παράταση πέρα από τις 20 ημέρες σε όλα τα περιστατικά μαζί· 0.2 Gy/ημέρα χωρίς συμμετοχή μεσοθωρακίου.' } },
+      use: { en: 'Non-small-cell lung: 0.45 Gy/day lost for prolongation beyond 20 days when all cases are taken together; 0.2 Gy/day without mediastinal involvement.', el: 'Μη μικροκυτταρικός καρκίνος πνεύμονα: χάνονται 0,45 Gy/ημέρα για παράταση πέρα από τις 20 ημέρες σε όλα τα περιστατικά μαζί· 0,2 Gy/ημέρα χωρίς συμμετοχή μεσοθωρακίου.' } },
     { id: 'MM91', short: 'Maciejewski & Majewski 1991', text: 'Maciejewski B, Majewski S. Dose fractionation and tumour repopulation in radiotherapy for bladder cancer. Radiother Oncol. 1991;21(3):163–170.', url: 'https://doi.org/10.1016/0167-8140(91)90033-D',
-      use: { en: 'Bladder: repopulation accelerates after a lag of about 5–6 weeks and about 0.36 Gy per day is needed to compensate for it.', el: 'Κύστη: ο επαναπληθυσμός επιταχύνεται μετά από υστέρηση περίπου 5–6 εβδομάδων και χρειάζονται περίπου 0.36 Gy ανά ημέρα για να αντισταθμιστεί.' } },
+      use: { en: 'Bladder: repopulation accelerates after a lag of about 5–6 weeks and about 0.36 Gy per day is needed to compensate for it.', el: 'Κύστη: ο επαναπληθυσμός επιταχύνεται μετά από υστέρηση περίπου 5–6 εβδομάδων και χρειάζονται περίπου 0,36 Gy ανά ημέρα για να αντισταθμιστεί.' } },
     { id: 'HUANG12', short: 'Huang et al. 2012', text: 'Huang Z, Mayr NA, Gao M, Lo SS, Wang JZ, Jia G, Yuh WTC. Onset time of tumor repopulation for cervical cancer: first evidence from clinical data. Int J Radiat Oncol Biol Phys. 2012;84(2):478–484.', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3369115/',
       use: { en: 'Cervix: onset of accelerated repopulation at 19 days (uncertainty range 11–22), from 80 patients.', el: 'Τράχηλος μήτρας: έναρξη του επιταχυνόμενου επαναπληθυσμού στις 19 ημέρες (εύρος αβεβαιότητας 11–22), από 80 ασθενείς.' } },
     { id: 'HUNTER20', short: 'Hunter & Hendrikse 2020', text: 'Hunter AJ, Hendrikse AS. Estimation of the effects of radiotherapy treatment delays on tumour responses: a review. S Afr J Oncol. 2020;4:a91.', url: 'https://doi.org/10.4102/sajo.v4i0.91',
@@ -2903,15 +2953,15 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       'pc.n': ['Κλάσματα του νέου πλάνου', 'Ο αριθμός κλασμάτων που απομένουν με το νέο πλάνο, από εκείνη την ημερομηνία.'],
       'pc.d': ['Δόση ανά κλάσμα του νέου πλάνου', 'Η φυσική δόση ανά κλάσμα του νέου πλάνου στο σημείο αναφοράς, σε Gy.'],
       scen: ['Άγνωστη ημερομηνία επανέναρξης', 'Όταν δεν ξέρετε ακόμη πότε θα ξαναρχίσει η θεραπεία (π.χ. βλάβη μηχανήματος), η απόφαση επαναλαμβάνεται για κάθε πιθανή ημέρα επανέναρξης, ώστε να φαίνεται πότε εξαντλείται κάθε επιλογή.'],
-      'tumour.ab': ['α/β του όγκου', 'Πόσο ευαίσθητος είναι ο όγκος στο μέγεθος του κλάσματος. Περίπου 10 Gy για τα πλακώδη καρκινώματα και τους περισσότερους ταχέως αναπτυσσόμενους όγκους· περίπου 1.5–4 Gy για προστάτη και μαστό.', ['RCR19', 'VB13', 'START']],
+      'tumour.ab': ['α/β του όγκου', 'Πόσο ευαίσθητος είναι ο όγκος στο μέγεθος του κλάσματος. Περίπου 10 Gy για τα πλακώδη καρκινώματα και τους περισσότερους ταχέως αναπτυσσόμενους όγκους· περίπου 1,5–4 Gy για προστάτη και μαστό.', ['RCR19', 'VB13', 'START']],
       'tumour.mode': ['Μονάδες του ρυθμού επαναπληθυσμού', 'Το K δίνεται σε Gy BED ανά ημέρα (όπως στο RCR), το D_prolif σε Gy EQD2 ανά ημέρα (όπως στα περισσότερα συγγράμματα). K = D_prolif · BED(1 × 2 Gy)/2. Η σημείωση κάτω από τα πεδία δείχνει και τα δύο.', ['DALE', 'BCR']],
-      'tumour.rate': ['Ρυθμός επαναπληθυσμού', 'Η δόση που χάνεται ανά ημέρα παράτασης μετά το T_k. Η τιμή εργασίας του RCR για κεφαλή–τράχηλο είναι K = 0.9 Gy BED/ημέρα (περίπου 0.75 Gy EQD2/ημέρα για α/β 10). Με 0 δεν υπάρχει παράγοντας χρόνου: η παράταση δεν κοστίζει στον όγκο στο μοντέλο.', ['RCR19', 'DALE']],
+      'tumour.rate': ['Ρυθμός επαναπληθυσμού', 'Η δόση που χάνεται ανά ημέρα παράτασης μετά το T_k. Η τιμή εργασίας του RCR για κεφαλή–τράχηλο είναι K = 0,9 Gy BED/ημέρα (περίπου 0,75 Gy EQD2/ημέρα για α/β 10). Με 0 δεν υπάρχει παράγοντας χρόνου: η παράταση δεν κοστίζει στον όγκο στο μοντέλο.', ['RCR19', 'DALE']],
       'tumour.tk': ['Χρόνος έναρξης T_k', 'Η ημέρα, μετρώντας από το πρώτο κλάσμα, μετά την οποία θεωρείται ότι ξεκινά ο επιταχυνόμενος επαναπληθυσμός (28 ημέρες στις γενικές τιμές του RCR). Παράταση πριν από το T_k δεν κοστίζει στον όγκο σε αυτό το μοντέλο.', ['RCR19']],
       lqlF: ['Συντελεστής δόσης μετάβασης', 'd_T = συντελεστής × α/β κάθε ιστού· πάνω από τη d_T η καμπύλη LQ-L συνεχίζει ευθύγραμμα. Η προεπιλογή 2 δίνει d_T = 20 Gy για α/β 10 και 6 Gy για α/β 3. Αλλάξτε τον για να δείτε πόσο εξαρτάται από το μοντέλο ένα αποτέλεσμα με μεγάλα κλάσματα.', ['ASTRAHAN']],
       'oars.*.ab': ['α/β του οργάνου', 'Το α/β της όψιμης επίδρασης του οργάνου: περίπου 3 Gy είναι η γενική τιμή για όψιμες επιδράσεις· για τον νωτιαίο μυελό χρησιμοποιείται συχνά περίπου 2 Gy και για την ίνωση χαμηλότερες τιμές.', ['BCR']],
-      'oars.*.ratio': ['Λόγος δόσης', 'Η δόση ανά κλάσμα του οργάνου ως κλάσμα της δόσης αναφοράς ανά κλάσμα (1 = ίδια δόση, 0.65 = 65 %). Με πολλές φάσεις δώστε μία τιμή ανά φάση, π.χ. 0.9/0.1. Ορίζει πόσο επηρεάζει το όργανο μια αλλαγή του μεγέθους κλάσματος.'],
-      'oars.*.bt': ['Λόγος δόσης βραχυθεραπείας', 'Η δόση του οργάνου ανά κλάσμα HDR ως κλάσμα της δόσης συνταγογράφησης της βραχυθεραπείας (π.χ. 0.65 για το ορθό).'],
-      'oars.*.repair': ['Χρόνος ημιζωής επιδιόρθωσης T½', 'Πόσο γρήγορα το όργανο επιδιορθώνει την υποθανατηφόρο βλάβη μεταξύ δύο κλασμάτων της ίδιας ημέρας, σε ώρες. Με περίπου 4 ώρες (4.4 για την ίνωση) ένα διάστημα 6 ωρών δεν αρκεί για πλήρη επιδιόρθωση, οπότε το BID προσθέτει όψιμη δόση. Αφήστε κενό για πλήρη επιδιόρθωση.', ['BENTZEN99', 'THAMES']],
+      'oars.*.ratio': ['Λόγος δόσης', 'Η δόση ανά κλάσμα του οργάνου ως κλάσμα της δόσης αναφοράς ανά κλάσμα (1 = ίδια δόση, 0,65 = 65 %). Με πολλές φάσεις δώστε μία τιμή ανά φάση, π.χ. 0,9/0.1. Ορίζει πόσο επηρεάζει το όργανο μια αλλαγή του μεγέθους κλάσματος.'],
+      'oars.*.bt': ['Λόγος δόσης βραχυθεραπείας', 'Η δόση του οργάνου ανά κλάσμα HDR ως κλάσμα της δόσης συνταγογράφησης της βραχυθεραπείας (π.χ. 0,65 για το ορθό).'],
+      'oars.*.repair': ['Χρόνος ημιζωής επιδιόρθωσης T½', 'Πόσο γρήγορα το όργανο επιδιορθώνει την υποθανατηφόρο βλάβη μεταξύ δύο κλασμάτων της ίδιας ημέρας, σε ώρες. Με περίπου 4 ώρες (4,4 για την ίνωση) ένα διάστημα 6 ωρών δεν αρκεί για πλήρη επιδιόρθωση, οπότε το BID προσθέτει όψιμη δόση. Αφήστε κενό για πλήρη επιδιόρθωση.', ['BENTZEN99', 'THAMES']],
       'oars.*.limit': ['Όριο EQD2', 'Προαιρετικό ανώτατο όριο για τη συνολική EQD2 του οργάνου, σε Gy. Οι επιλογές που το ξεπερνούν αποκλείονται και φαίνεται ο λόγος.'],
       'c.allow_saturday': ['Θεραπεία Σάββατο', 'Αν το τμήμα μπορεί να θεραπεύσει τα Σάββατα. Η πρώτη επιλογή του RCR είναι θεραπεία το Σαββατοκύριακο με την ίδια δόση ανά κλάσμα.', ['RCR19']],
       'c.allow_sunday': ['Θεραπεία Κυριακή', 'Αν το τμήμα μπορεί να θεραπεύσει τις Κυριακές. Η πρώτη επιλογή του RCR είναι θεραπεία το Σαββατοκύριακο με την ίδια δόση ανά κλάσμα.', ['RCR19']],
@@ -2919,17 +2969,17 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       'c.allow_consecutive_bid': ['BID σε συνεχόμενες ημέρες', 'Επιλεγμένο: τα σχήματα με BID σε συνεχόμενες ημέρες επιτρέπονται με προειδοποίηση. Χωρίς επιλογή: αποκλείονται. Σε κάθε περίπτωση το εργαλείο αραιώνει τις ημέρες BID όπου μπορεί.'],
       'c.allow_dose_change': ['Αλλαγή δόσης ανά κλάσμα', 'Επιτρέπει σχήματα που αυξάνουν τη δόση ανά κλάσμα για να τελειώσει η θεραπεία έγκαιρα. Το RCR το κρατά ως τελευταία επιλογή, γιατί το μεγαλύτερο κλάσμα αυξάνει τις όψιμες επιδράσεις. Χωρίς τις ανοχές παρακάτω, τέτοια σχήματα παρουσιάζονται για κλινική απόφαση και δεν προτείνονται.', ['RCR19']],
       'c.allow_extra_fractions': ['Επιπλέον κλάσματα', 'Επιτρέπει την προσθήκη κλασμάτων στο τέλος της θεραπείας (με μεγαλύτερο συνολικό χρόνο) για να επανέλθει η δόση του όγκου.'],
-      'c.chemo_daily': ['Καθημερινή χημειοθεραπεία', 'Επιλέξτε το όταν η συγχορηγούμενη χημειοθεραπεία δίνεται κάθε ημέρα θεραπείας (π.χ. καπεσιταβίνη). Με το σχέδιο της 5ης έκδοσης του RCR, το BID σε ημέρα χημειοθεραπείας αποκλείεται τότε μόνο όταν d > 1.5 Gy.', ['RCR5d']],
+      'c.chemo_daily': ['Καθημερινή χημειοθεραπεία', 'Επιλέξτε το όταν η συγχορηγούμενη χημειοθεραπεία δίνεται κάθε ημέρα θεραπείας (π.χ. καπεσιταβίνη). Με το σχέδιο της 5ης έκδοσης του RCR, το BID σε ημέρα χημειοθεραπείας αποκλείεται τότε μόνο όταν d > 1,5 Gy.', ['RCR5d']],
       'c.bid_interval_h': ['Ελάχιστο διάστημα BID', 'Ο ελάχιστος χρόνος μεταξύ δύο κλασμάτων της ίδιας ημέρας, σε ώρες. Το RCR ζητά τουλάχιστον 6 ώρες. Ορίζει και πόση ατελής επιδιόρθωση προστίθεται στις δόσεις των όψιμων ιστών.', ['RCR19', 'THAMES']],
       'c.bid_max_dose': ['Μέγιστη d για BID', 'Το BID προτείνεται μόνο όταν η δόση ανά κλάσμα δεν ξεπερνά αυτή την τιμή, σε Gy.'],
       'c.max_dose_per_fraction': ['Μέγιστη δόση ανά κλάσμα', 'Ανώτατο όριο της d στα σχήματα που αλλάζουν τη δόση ανά κλάσμα, σε Gy. Κενό: χωρίς όριο.'],
       'c.max_fractions_per_week': ['Μέγιστα κλάσματα ανά εβδομάδα', 'Τα περισσότερα κλάσματα που επιτρέπονται σε μία ημερολογιακή εβδομάδα (Δευτέρα έως Κυριακή)· μια ημέρα BID μετρά για δύο. Κενό: χωρίς όριο.'],
-      'c.dose_rounding': ['Στρογγυλοποίηση δόσης', 'Οι νέες δόσεις ανά κλάσμα στρογγυλοποιούνται σε αυτό το βήμα, σε Gy (π.χ. 0.01). Ένα αδρό βήμα (πάνω από 0.1 Gy) δυσκολεύει την ακριβή επαναφορά της δόσης.'],
+      'c.dose_rounding': ['Στρογγυλοποίηση δόσης', 'Οι νέες δόσεις ανά κλάσμα στρογγυλοποιούνται σε αυτό το βήμα, σε Gy (π.χ. 0,01). Ένα αδρό βήμα (πάνω από 0,1 Gy) δυσκολεύει την ακριβή επαναφορά της δόσης.'],
       'c.max_weekly_increase_pct': ['Μέγιστη αύξηση της δόσης αιχμής 7 ημερών', 'Αποκλείει σχήματα των οποίων η μεγαλύτερη EQD2 7 ημερών ξεπερνά το πλάνο περισσότερο από αυτό το ποσοστό: προστασία από τις οξείες αντιδράσεις. Κενό: χωρίς όριο.'],
       'c.max_tumour_deficit_pct': ['Αποδεκτό έλλειμμα όγκου', 'Τοπική ανοχή, όχι τιμή του RCR. Μαζί με την ανοχή των όψιμων ιστών επιτρέπει στο εργαλείο να προτείνει μόνο του αλλαγή μεγέθους κλάσματος. Κενό: τέτοια σχήματα μένουν κλινική απόφαση.'],
       'c.max_late_increase_pct': ['Αποδεκτή αύξηση στους όψιμους ιστούς', 'Τοπική ανοχή, όχι τιμή του RCR. Μαζί με την ανοχή του όγκου επιτρέπει στο εργαλείο να προτείνει μόνο του αλλαγή μεγέθους κλάσματος. Κενό: τέτοια σχήματα μένουν κλινική απόφαση.'],
       'given.on': ['Το δικό σας σχήμα', 'Δώστε το σχήμα που προτείνει ή έχει ήδη αποφασίσει το τμήμα, για να συγκριθεί με τις επιλογές. Αξιολογείται με το ίδιο μοντέλο και τους ίδιους κανόνες.'],
-      ptf: ['Δημοσιευμένες εκτιμήσεις του παράγοντα χρόνου', 'Δόση που χάνεται ανά ημέρα παράτασης (Gy EQD2 ανά ημέρα) και χρόνος έναρξης T_k, όπως διαβάζονται σε κάθε πηγή, με το διάστημα εμπιστοσύνης 95 % όπου έχει δημοσιευτεί. Προεπιλογή μένει η γενική τιμή του RCR (K = 0.9 Gy BED/ημέρα μετά τις 28 ημέρες, περίπου 0.75 Gy EQD2/ημέρα για α/β 10)· μια δημοσιευμένη τιμή χρησιμοποιείται μόνο όταν την εφαρμόσετε. Όταν η τιμή που εφαρμόσατε έχει δημοσιευμένο διάστημα εμπιστοσύνης, η πιθανοτική ανάλυση παίρνει το εύρος της από αυτό.', ['RCR19', 'GF15', 'HUNTER20']],
+      ptf: ['Δημοσιευμένες εκτιμήσεις του παράγοντα χρόνου', 'Δόση που χάνεται ανά ημέρα παράτασης (Gy EQD2 ανά ημέρα) και χρόνος έναρξης T_k, όπως διαβάζονται σε κάθε πηγή, με το διάστημα εμπιστοσύνης 95 % όπου έχει δημοσιευτεί. Προεπιλογή μένει η γενική τιμή του RCR (K = 0,9 Gy BED/ημέρα μετά τις 28 ημέρες, περίπου 0,75 Gy EQD2/ημέρα για α/β 10)· μια δημοσιευμένη τιμή χρησιμοποιείται μόνο όταν την εφαρμόσετε. Όταν η τιμή που εφαρμόσατε έχει δημοσιευμένο διάστημα εμπιστοσύνης, η πιθανοτική ανάλυση παίρνει το εύρος της από αυτό.', ['RCR19', 'GF15', 'HUNTER20']],
       mc: ['Πιθανοτική ανάλυση (Monte Carlo)', 'Το α/β του όγκου, ο ρυθμός επαναπληθυσμού και το α/β των όψιμων ιστών πολλαπλασιάζονται με λογαριθμοκανονικούς συντελεστές και το T_k μετατοπίζεται κατά κανονικά κατανεμημένο αριθμό ημερών. Κάθε σχήμα μένει ακριβώς όπως είναι (ίδιες ημέρες, ίδια δόση ανά κλάσμα) και συγκρίνεται ξανά με το πλάνο σε κάθε δειγματοληψία. Ο πίνακας δίνει τη διάμεσο και το εύρος 5–95 %, καθώς και το μερίδιο των δειγματοληψιών στο οποίο το έλλειμμα του όγκου και η αύξηση στους όψιμους ιστούς μένουν μέσα στις ανοχές του τμήματος (1 % και 3 % όταν δεν έχουν οριστεί). Η δειγματοληψία έχει σταθερό seed, ώστε το ίδιο περιστατικό να δίνει πάντα τους ίδιους αριθμούς. Το εύρος του ρυθμού επαναπληθυσμού και του T_k παίρνεται από το δημοσιευμένο διάστημα εμπιστοσύνης 95 % όταν η τιμή που εφαρμόσατε έχει τέτοιο· τα υπόλοιπα εύρη είναι παραδοχές του εργαλείου.', ['VANL18', 'BCR', 'FOWLER']],
       gbuild: ['Σχήμα στο ημερολόγιο', 'Φτιάξτε οποιοδήποτε σχήμα ημέρα προς ημέρα και δείτε αμέσως τι κάνει στον όγκο και στους όψιμους ιστούς. Αξιολογείται με το ίδιο μοντέλο όπως οι υπολογισμένες επιλογές και εμφανίζεται μαζί τους στην καρτέλα Επιλογές, όπου συγκρίνεται δίπλα-δίπλα. Όλα τα κλάσματα έχουν τη δόση ανά κλάσμα που δίνετε παραπάνω· οι κανόνες (διάστημα BID, ημέρες χημειοθεραπείας, όρια) ελέγχονται και κάθε παραβίαση αναφέρεται.'],
       'given.n': ['Κλάσματα του σχήματός σας', 'Ο αριθμός κλασμάτων που απομένουν στο σχήμα σας από την ημέρα επανέναρξης.'],
@@ -2949,7 +2999,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     el: { req: 'Υποχρεωτικό πεδίο.', nan: 'Δεν είναι αριθμός.', int: 'Δώστε ακέραιο αριθμό.', min: 'Πρέπει να είναι τουλάχιστον {a}{u}.', gt: 'Πρέπει να είναι μεγαλύτερο από {a}{u}.', max: 'Πρέπει να είναι το πολύ {a}{u}.',
       typ: 'Ασυνήθιστη τιμή (συνήθως {a}–{b}{u}). Ελέγξτε για τυπογραφικό λάθος.', hi: 'Ασυνήθιστα υψηλή τιμή (συνήθως έως {b}{u}). Ελέγξτε για τυπογραφικό λάθος.', lo: 'Ασυνήθιστα χαμηλή τιμή (συνήθως τουλάχιστον {a}{u}). Ελέγξτε για τυπογραφικό λάθος.',
       invalidDate: 'Ελέγξτε την ημερομηνία.', year: 'Ελέγξτε το έτος.', before_start: 'Πριν από το πρώτο κλάσμα ({a}).', bid24: 'Το διάστημα πρέπει να είναι μικρότερο από 24 ώρες.', bid6: 'Κάτω από το ελάχιστο των 6 ωρών του RCR μεταξύ δύο κλασμάτων της ίδιας ημέρας.',
-      ratio: 'Δώστε αριθμούς ≥ 0, έναν ανά φάση χωρισμένους με «/» (π.χ. 0.9/0.1).', err_big: 'Πάνω από 2.5 × τη σχεδιασμένη δόση των {a} Gy. Ελέγξτε την τιμή.', bid_n: 'Περισσότερες ημέρες BID από τα κλάσματα.',
+      ratio: 'Δώστε αριθμούς ≥ 0, έναν ανά φάση χωρισμένους με «/» (π.χ. 0,9/0,1).', err_big: 'Πάνω από 2,5 × τη σχεδιασμένη δόση των {a} Gy. Ελέγξτε την τιμή.', bid_n: 'Περισσότερες ημέρες BID από τα κλάσματα.',
       kept: 'Δεν εφαρμόστηκε: ο υπολογισμός κρατά την προηγούμενη τιμή ({a}).', bar1: 'Ένα πεδίο δεν εφαρμόστηκε γιατί η τιμή του δεν είναι έγκυρη:', barN: '{n} πεδία δεν εφαρμόστηκαν γιατί οι τιμές τους δεν είναι έγκυρες:',
       help: 'Βοήθεια', tip_more: 'Κλικ για τις παραπομπές.', u: { gy: ' Gy', h: ' ώρες', d: ' ημέρες', pct: ' %', '': '' } },
   };
@@ -2959,8 +3009,13 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
   function make(lang) {
     const L = S[lang], el = lang === 'el';
     const t = (k) => (k in L ? L[k] : (S.en[k] != null ? S.en[k] : k));
-    const f1 = (x) => (Math.abs(x) < 0.05 ? 0 : x).toFixed(1), f2 = (x) => x.toFixed(2);
-    const sg = (x, nd) => { nd = nd == null ? 1 : nd; const v = Math.abs(x) < 0.5 * Math.pow(10, -nd) ? 0 : x; return (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toFixed(nd); };
+    // Greek text uses a decimal comma everywhere. Section numbers of the references keep their point.
+    const loc = (v) => { const x = String(v == null ? '' : v); return el ? x.replace(/(εξ\. [\d.–]+)|(\d)\.(?=\d)/g, (a, eq, d) => eq || d + ',') : x; };
+    const nf = (x, n) => loc((+x).toFixed(n));
+    const f1 = (x) => nf(Math.abs(x) < 0.05 ? 0 : x, 1), f2 = (x) => nf(x, 2);
+    const tissue = (name) => (el && TISSUE_EL[name]) || (el && SITE_BY_NAME()[name]) || name;
+    const longDate = (iso) => { const q = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return q ? new Intl.DateTimeFormat(el ? 'el-GR' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(Date.UTC(+q[1], q[2] - 1, +q[3])).replace(/,/g, '') : ''; };
+    const sg = (x, nd) => { nd = nd == null ? 1 : nd; const v = Math.abs(x) < 0.5 * Math.pow(10, -nd) ? 0 : x; return (v > 0 ? '+' : v < 0 ? '−' : '±') + nf(Math.abs(v), nd); };
     const sgi = (n) => (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(n);
     const date = (d) => { const p = RT.ymd(d); return WDN[lang][RT.weekday(d)] + ' ' + p.d + '/' + p.m + '/' + p.y; };
     const dshort = (d) => { const p = RT.ymd(d); return WDN[lang][RT.weekday(d)] + ' ' + p.d + '/' + p.m; };
@@ -2981,12 +3036,12 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
         if (b === 'same_end_satsun') s += el ? ' (με Σάβ.+Κυρ.)' : ' (incl. Sat+Sun)';
       } else if (b === 'extended') s = el ? 'Παράταση ' + sgi(x.ext) + ' ημ., ' + x.k + ' κλ., νέα d' : 'Prolongation ' + sgi(x.ext) + ' d, ' + x.k + ' fx, new d';
       else if (b === 'extra') s = el ? 'Παράταση ' + sgi(x.ext) + ' ημ., +' + x.extra + ' κλ. στην προγρ. δόση' : 'Prolongation ' + sgi(x.ext) + ' d, +' + x.extra + ' fx at the planned dose';
-      else if (b === 'custom') s = (el ? 'Δοθέν σχήμα' : 'Entered schedule') + ': ' + o.nNew + ' × ' + o.d.toFixed(2) + ' Gy';
+      else if (b === 'custom') s = (el ? 'Δοθέν σχήμα' : 'Entered schedule') + ': ' + o.nNew + ' × ' + f2(o.d) + ' Gy';
       else if (b === 'error') s = (el ? 'Διόρθωση λάθους δόσης (Joiner' + (x.near ? ', πλησιέστερο n' : '') + '): ' + x.n + ' κλ.' : 'Dose error corrected (Joiner' + (x.near ? ', nearest n' : '') + '): ' + x.n + ' fx') + (acc[x.cal] ? ', ' + acc[x.cal] : '');
       else if (b === 'err_keep') s = el ? 'Λάθος δόσης: ' + x.k + ' κλ., νέα d' : 'Dose error: ' + x.k + ' fx, new d';
       else s = o.key;
       if (x.match === 'tumour') s += el ? ' · ισοδύναμο για τον όγκο' : ' · tumour-matched';
-      if (x.match === 'late') s += el ? ' · ισοδύναμο για ' + x.lateName : ' · matched to ' + x.lateName;
+      if (x.match === 'late') s += el ? ' · ισοδύναμο ως προς: ' + tissue(x.lateName) : ' · matched to ' + x.lateName;
       return s;
     }
     function optShort(o) {
@@ -3019,7 +3074,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
         x_bid: el ? 'Δεν γίνεται BID (τμήμα)' : 'BID not available (department)',
         x_bid_interval: () => el ? 'BID με διάστημα ' + p.h + ' ωρών, κάτω από το ελάχιστο των 6 ωρών του RCR' : 'BID interval of ' + p.h + ' h below the RCR minimum of 6 h',
         x_bid_dose: () => el ? 'BID με d = ' + f2(p.d) + ' Gy > ' + p.max + ' Gy' : 'BID with d = ' + f2(p.d) + ' Gy > ' + p.max + ' Gy',
-        x_bid_chemo: el ? 'BID σε ημέρα χημειοθεραπείας (μη καθημερινή χημειοθεραπεία ή d > 1.5 Gy)' : 'BID on a chemotherapy day (non-daily chemotherapy or d > 1.5 Gy)',
+        x_bid_chemo: el ? 'BID σε ημέρα χημειοθεραπείας (μη καθημερινή χημειοθεραπεία ή d > 1,5 Gy)' : 'BID on a chemotherapy day (non-daily chemotherapy or d > 1.5 Gy)',
         x_bid_consec: el ? 'BID σε συνεχόμενες ημέρες (τμήμα)' : 'BID on consecutive days (department)',
         x_dose_change: el ? 'Δεν επιτρέπεται αλλαγή της δόσης ανά κλάσμα (τμήμα)' : 'Change of dose per fraction not permitted (department)',
         x_slot: () => (el ? 'Διπλή ή μη έγκυρη θέση κλάσματος στις ' : 'Duplicate or invalid fraction slot on ') + date(p.day),
@@ -3036,7 +3091,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
         x_weekly: () => el ? 'Δόση αιχμής 7 ημερών +' + p.inc.toFixed(0) + ' % > όριο τμήματος +' + p.max + ' % (οξείες αντιδράσεις)' : 'Peak 7-day dose +' + p.inc.toFixed(0) + ' % > department maximum +' + p.max + ' % (acute reactions)',
         w_weekly: () => el ? 'Δόση αιχμής 7 ημερών ' + p.peak.toFixed(1) + ' Gy EQD2 (+' + p.inc.toFixed(0) + ' % έναντι πλάνου): ταχύτερη συσσώρευση δόσης, αναμένονται εντονότερες οξείες αντιδράσεις.' : 'Peak 7-day dose ' + p.peak.toFixed(1) + ' Gy EQD2 (+' + p.inc.toFixed(0) + ' % vs plan): faster dose accumulation, expect stronger acute reactions.',
         w_tox: el ? 'Η διακοπή οφείλεται σε οξεία τοξικότητα: η επιτάχυνση ή τα μεγαλύτερα κλάσματα μπορεί να αντενδείκνυνται.' : 'The interruption was caused by acute toxicity: acceleration or larger fractions may be contraindicated.',
-        x_limit: () => el ? p.name + ': EQD2 ' + f1(p.eqd2) + ' Gy > όριο ' + p.limit + ' Gy' : p.name + ': EQD2 ' + f1(p.eqd2) + ' Gy > limit ' + p.limit + ' Gy',
+        x_limit: () => el ? tissue(p.name) + ': EQD2 ' + f1(p.eqd2) + ' Gy > όριο ' + p.limit + ' Gy' : p.name + ': EQD2 ' + f1(p.eqd2) + ' Gy > limit ' + p.limit + ' Gy',
         w_extra_insufficient: el ? 'Τα επιπλέον κλάσματα δεν επαναφέρουν τη δόση του όγκου: ο επαναπληθυσμός ξεπερνά την πρόσθετη δόση.' : 'Extra fractions cannot restore the tumour dose: repopulation outpaces the added dose.',
         w_bid_consec: el ? 'BID σε συνεχόμενες ημέρες: η ατελής επιδιόρθωση μπορεί να συσσωρευτεί, ιδίως σε εγκέφαλο και νωτιαίο μυελό.' : 'BID on consecutive days: incomplete repair may accumulate, especially in brain and spinal cord.',
         w_bid_repair: () => el ? 'Οι δόσεις των όψιμων ιστών θεωρούν πλήρη επιδιόρθωση μεταξύ των κλασμάτων BID (' + p.h + ' ώρες)· μπορεί να είναι ατελής ακόμη και στις 6 ώρες.' : 'Late-tissue doses assume complete repair between BID fractions (' + p.h + ' h); repair may be incomplete even at 6 h.',
@@ -3051,7 +3106,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
         w_joiner_multi: el ? 'Η διόρθωση Joiner είναι ακριβής μόνο για το επίπεδο αναφοράς· τα άλλα επίπεδα κλιμακώνονται μαζί του (δείτε τον πίνακα).' : 'The Joiner correction is exact for the reference level only; the other levels scale with it (see the table).',
         w_over_allowance: () => el ? 'Παράταση ' + p.ext + ' ημ. πάνω από το επιτρεπτό (' + p.max + ' ημ.)' + (p.cat ? ' της κατηγορίας ' + p.cat : '') + '.' : 'Prolongation of ' + p.ext + ' d exceeds the allowance (' + p.max + ' d)' + (p.cat ? ' of category ' + p.cat : '') + '.',
       };
-      const v = m[w.code]; return typeof v === 'function' ? v() : (v || w.code);
+      const v = m[w.code]; return loc(typeof v === 'function' ? v() : (v || w.code));
     }
     function trace(s) {
       const p = s.p || {};
@@ -3065,7 +3120,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
         t_no_dose_comp: el ? 'Το βήμα 5 δεν εφαρμόζεται: χωρίς επιπλέον δόση για αυτό το σχήμα (σχέδιο RCR 5ης έκδ.). Η θεραπεία συνεχίζεται με την προγραμματισμένη δόση ανά κλάσμα.' : 'Step 5 does not apply: no extra dose for this schedule (RCR 5th ed. draft). Treatment continues at the planned dose per fraction.',
         t_multi: () => (el ? p.list.length + ' διακοπές στη θεραπεία (' : p.list.length + ' interruptions in this course (') + p.list.map((x) => dshort(x[0]) + (x[1] !== x[0] ? '–' + dshort(x[1]) : '') + ': ' + x[2] + (el ? ' ημ.' : ' d')).join(', ') + (el ? '). Η παράταση μετρά σε όλη τη θεραπεία, από την αρχική ημερομηνία λήξης.' : '). The prolongation is counted over the whole course, from the original end date.'),
         t_plan_change: () => el ? 'Από ' + dshort(p.from) + ' το πλάνο άλλαξε σε ' + p.n + ' × ' + p.d + ' Gy (προηγούμενη αντιστάθμιση)· οι στόχοι μένουν της αρχικής συνταγογράφησης.' : 'From ' + dshort(p.from) + ' the plan was changed to ' + p.n + ' × ' + p.d + ' Gy (earlier compensation); the targets remain those of the original prescription.',
-        t_err: () => (el ? 'Λάθος δόσης σε ' + p.n + (p.n === 1 ? ' κλάσμα: ' : ' κλάσματα: ') + sg(p.dphys, 2) + ' Gy στο επίπεδο αναφοράς · ΔEQD2 ' : 'Dose error on ' + p.n + (p.n === 1 ? ' delivered fraction: ' : ' delivered fractions: ') + sg(p.dphys, 2) + ' Gy to the reference level · ΔEQD2 ') + (p.tname || (el ? 'όγκου' : 'tumour')) + ' ' + sg(p.t, 2) + ' Gy' + (p.lname ? ', ' + p.lname + ' ' + sg(p.l, 2) + ' Gy' : '') + (el ? ' (χωρίς παράγοντα χρόνου).' : ' (no time factor).'),
+        t_err: () => (el ? 'Λάθος δόσης σε ' + p.n + (p.n === 1 ? ' κλάσμα: ' : ' κλάσματα: ') + sg(p.dphys, 2) + ' Gy στο επίπεδο αναφοράς · ΔEQD2 ' : 'Dose error on ' + p.n + (p.n === 1 ? ' delivered fraction: ' : ' delivered fractions: ') + sg(p.dphys, 2) + ' Gy to the reference level · ΔEQD2 ') + (p.tname ? tissue(p.tname) : (el ? 'όγκου' : 'tumour')) + ' ' + sg(p.t, 2) + ' Gy' + (p.lname ? ', ' + tissue(p.lname) + ' ' + sg(p.l, 2) + ' Gy' : '') + (el ? ' (χωρίς παράγοντα χρόνου).' : ' (no time factor).'),
         t_err_over: el ? 'Η δόση που δόθηκε φτάνει ήδη το συνολικό στόχο: το λάθος δεν διορθώνεται με τα υπόλοιπα κλάσματα. Κλινική απόφαση.' : 'The delivered dose already reaches the intended total: the error cannot be corrected with the remaining fractions. Clinical decision.',
         t_err_small: el ? 'Η διόρθωση Joiner είναι μικρότερη από τη στρογγυλοποίηση της δόσης: τα υπόλοιπα κλάσματα μένουν ως έχουν.' : 'The Joiner correction is smaller than the dose rounding: the remaining fractions stay as planned.',
         t_err_sabr: el ? 'Κανόνας εντοπισμού: χωρίς τροποποιημένο σχήμα (SABR)· το λάθος δόσης χρειάζεται κλινική απόφαση.' : 'Site rule: no modified scheduling (SABR); the dose error needs a clinical decision.',
@@ -3092,7 +3147,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
         t_s5: () => el ? 'Βήμα 5: «' + optTitle(p.o) + '» είναι εντός των τοπικών ανοχών (έλλειμμα όγκου ≤ ' + p.tolT + ' %, αύξηση όψιμων ≤ ' + p.tolL + ' %).' : 'Step 5: "' + optTitle(p.o) + '" is within the local tolerances (tumour shortfall ≤ ' + p.tolT + ' %, late increase ≤ ' + p.tolL + ' %).',
         t_s5_none: () => el ? 'Βήμα 5: καμία επιλογή με αλλαγή δόσης δεν ικανοποιεί και τις δύο ανοχές (έλλειμμα όγκου ≤ ' + p.tolT + ' %, αύξηση όψιμων ≤ ' + p.tolL + ' %). Η στάθμιση είναι κλινική απόφαση.' : 'Step 5: no dose-modified option meets both tolerances (tumour shortfall ≤ ' + p.tolT + ' %, late increase ≤ ' + p.tolL + ' %). The trade-off is a clinical decision.',
       };
-      const v = m[s.code]; return typeof v === 'function' ? v() : (v || s.code);
+      const v = m[s.code]; return loc(typeof v === 'function' ? v() : (v || s.code));
     }
     function head(h) {
       const p = h.p || {};
@@ -3145,8 +3200,8 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
         e_more: el ? 'Δόθηκαν περισσότερα κλάσματα από όσα συνταγογραφήθηκαν.' : 'More fractions were given than prescribed.',
         e_err_none: () => el ? 'Λάθος δόσης στις ' + date(p.d) + ': εκείνη την ημέρα δεν δόθηκε κλάσμα.' : 'Dose error on ' + date(p.d) + ': no fraction was given that day.',
         e_err_zero: () => el ? 'Λάθος δόσης στις ' + date(p.d) + ': η δόση πρέπει να είναι > 0 (κλάσμα που δεν δόθηκε είναι χαμένη ημέρα).' : 'Dose error on ' + date(p.d) + ': the dose must be > 0 (a fraction that was not given is a missed day).',
-        v_err_large: () => el ? 'Λάθος δόσης στις ' + date(p.d) + ': ' + p.a + ' Gy είναι πάνω από 2.5 × τη σχεδιασμένη δόση (' + f2(p.i) + ' Gy). Ελέγξτε την τιμή· το LQ είναι αβέβαιο σε μεγάλες δόσεις.' : 'Dose error on ' + date(p.d) + ': ' + p.a + ' Gy is more than 2.5 × the intended ' + f2(p.i) + ' Gy. Check the value; LQ is uncertain at large doses.',
-        e_ratio_neg: () => el ? p.name + ': ο λόγος δόσης δεν μπορεί να είναι αρνητικός.' : p.name + ': the dose ratio cannot be negative.',
+        v_err_large: () => el ? 'Λάθος δόσης στις ' + date(p.d) + ': ' + p.a + ' Gy είναι πάνω από 2,5 × τη σχεδιασμένη δόση (' + f2(p.i) + ' Gy). Ελέγξτε την τιμή· το LQ είναι αβέβαιο σε μεγάλες δόσεις.' : 'Dose error on ' + date(p.d) + ': ' + p.a + ' Gy is more than 2.5 × the intended ' + f2(p.i) + ' Gy. Check the value; LQ is uncertain at large doses.',
+        e_ratio_neg: () => el ? tissue(p.name) + ': ο λόγος δόσης δεν μπορεί να είναι αρνητικός.' : p.name + ': the dose ratio cannot be negative.',
         v_missed_closed: () => el ? 'Η ' + date(p.d) + ' είναι αργία: δεν ήταν ημέρα θεραπείας.' : date(p.d) + ' is a planned closure: it was never a treatment day.',
         v_missed_noplan: () => el ? 'Η ' + date(p.d) + ' δεν ήταν προγραμματισμένη ημέρα θεραπείας και δεν επηρεάζει τον υπολογισμό.' : date(p.d) + ' was not a planned treatment day and has no effect.',
         v_missed_after: () => el ? 'Η ' + date(p.d) + ' είναι μετά την προγραμματισμένη λήξη (' + date(p.end) + ').' : date(p.d) + ' is after the planned end (' + date(p.end) + ').',
@@ -3154,16 +3209,16 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
         v_all_delivered: el ? 'Χωρίς χαμένες ημέρες η θεραπεία θεωρείται ότι γίνεται όπως σχεδιάστηκε. Σημειώστε τις χαμένες ημέρες στο ημερολόγιο ή δείτε παρακάτω τον έλεγχο πριν από την έναρξη.' : 'With no missed days the course is taken to run as planned. Mark the missed days on the calendar, or see the check before the start below.',
         v_unavail_past: () => el ? 'Η ημέρα «εκτός λειτουργίας» ' + date(p.d) + ' είναι πριν από την επανέναρξη και δεν επηρεάζει.' : 'Unavailable day ' + date(p.d) + ' is before the resume date and has no effect.',
         v_chemo_out: () => el ? 'Η ημέρα χημειοθεραπείας ' + date(p.d) + ' είναι εκτός της περιόδου θεραπείας.' : 'Chemotherapy day ' + date(p.d) + ' is outside the treatment period.',
-        v_ab_tumour: () => el ? p.name + ': ασυνήθιστο α/β όγκου (' + p.ab + ' Gy).' : p.name + ': unusual tumour α/β (' + p.ab + ' Gy).',
-        v_no_tk: () => el ? p.name + ': ρυθμός επαναπληθυσμού χωρίς χρόνο έναρξης· ο παράγοντας χρόνου αγνοείται.' : p.name + ': repopulation rate without a kick-off time; the time factor is ignored.',
-        v_dprolif_high: () => el ? p.name + ': D_prolif = ' + p.v.toFixed(2) + ' Gy/ημέρα είναι ασυνήθιστα υψηλό (ελέγξτε μονάδες K ή D_prolif).' : p.name + ': D_prolif = ' + p.v.toFixed(2) + ' Gy/day is unusually high (check K versus D_prolif units).',
-        v_ratio_high: () => el ? p.name + ': λόγος δόσης > 1.2· ελέγξτε την τιμή.' : p.name + ': dose ratio > 1.2; check the value.',
-        v_ab_oar: () => el ? p.name + ': ασυνήθιστο α/β (' + p.ab + ' Gy) για όψιμη αντίδραση.' : p.name + ': unusual α/β (' + p.ab + ' Gy) for a late endpoint.',
+        v_ab_tumour: () => el ? tissue(p.name) + ': ασυνήθιστο α/β όγκου (' + p.ab + ' Gy).' : p.name + ': unusual tumour α/β (' + p.ab + ' Gy).',
+        v_no_tk: () => el ? tissue(p.name) + ': ρυθμός επαναπληθυσμού χωρίς χρόνο έναρξης· ο παράγοντας χρόνου αγνοείται.' : p.name + ': repopulation rate without a kick-off time; the time factor is ignored.',
+        v_dprolif_high: () => el ? tissue(p.name) + ': D_prolif = ' + p.v.toFixed(2) + ' Gy/ημέρα είναι ασυνήθιστα υψηλό (ελέγξτε μονάδες K ή D_prolif).' : p.name + ': D_prolif = ' + p.v.toFixed(2) + ' Gy/day is unusually high (check K versus D_prolif units).',
+        v_ratio_high: () => el ? tissue(p.name) + ': λόγος δόσης > 1,2· ελέγξτε την τιμή.' : p.name + ': dose ratio > 1.2; check the value.',
+        v_ab_oar: () => el ? tissue(p.name) + ': ασυνήθιστο α/β (' + p.ab + ' Gy) για όψιμη αντίδραση.' : p.name + ': unusual α/β (' + p.ab + ' Gy) for a late endpoint.',
         v_brachy_before: () => el ? 'Το κλάσμα βραχυθεραπείας της ' + date(p.d) + ' είναι πριν από την έναρξη της εξωτερικής ακτινοθεραπείας.' : 'The brachytherapy fraction on ' + date(p.d) + ' is before the start of external beam treatment.',
         v_bid_interval: () => el ? 'Διάστημα BID ' + p.h + ' ώρες: κάτω από το ελάχιστο των 6 ωρών του RCR.' : 'BID interval of ' + p.h + ' h is below the RCR minimum of 6 h.',
         v_rounding: () => el ? 'Η στρογγυλοποίηση δόσης (' + p.v + ' Gy) είναι αδρή.' : 'Dose rounding of ' + p.v + ' Gy is coarse.',
       };
-      const v = m[w.code]; return typeof v === 'function' ? v() : (v || w.code);
+      const v = m[w.code]; return loc(typeof v === 'function' ? v() : (v || w.code));
     }
     const help = (k) => HELP[lang][k] || HELP.en[k] || null;
     const vm = (k, q) => { const M = VMSG[lang], src = M[k] != null ? M[k] : VMSG.en[k]; q = q || {}; return String(src).replace('{a}', q.a != null ? q.a : '').replace('{b}', q.b != null ? q.b : '').replace('{n}', q.n != null ? q.n : '').replace('{u}', M.u[q.u || ''] || ''); };
@@ -3172,7 +3227,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       const prefix=el?'Υπέρβαση ρυθμισμένου ποσοστού':'Above configured percentage';
       const unchanged=['weekend','bid','weekend_bid'].includes(o.family);
       const note=el?'Ενημερωτικό για αυτό το σχήμα':'Informational for this schedule';
-      const fmt=(v,n)=>v.toFixed(n).replace('.',el?',':'.');
+      const fmt=nf;
       function check(label,value,limit,info=false){
         if(limit==null || !(value>limit+1e-9))return;
         let n=2;
@@ -3180,10 +3235,10 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
         messages.push((info || ['baseline','custom','error'].includes(o.family) ? note : prefix)+' · '+label+' '+fmt(value,n)+'% > '+fmt(limit,n)+'%');
       }
       check(el?'Έλλειμμα όγκου':'Tumour deficit',-o.tumour.deltaPct,p.c.max_tumour_deficit_pct,unchanged);
-      for(const row of o.oars)check(row.name+' Δ EQD2',row.deltaPct,p.c.max_late_increase_pct);
+      for(const row of o.oars)check(tissue(row.name)+' Δ EQD2',row.deltaPct,p.c.max_late_increase_pct);
       return messages;
     }
-    return { criteria, lang, el, t, help, vm, f1, f2, sg, sgi, date, dshort, wd2: WD2[lang], wdn: WDN[lang], mon: MON[lang], siteName, siteNotes, optTitle, optShort, optMethod, reason, trace, head, issue, hol: (k) => L.hol[k] || k };
+    return { criteria, loc, nf, tissue, longDate, lang, el, t, help, vm, f1, f2, sg, sgi, date, dshort, wd2: WD2[lang], wdn: WDN[lang], mon: MON[lang], siteName, siteNotes, optTitle, optShort, optMethod, reason, trace, head, issue, hol: (k) => L.hol[k] || k };
   }
   root.I18N = { make, REFS, REF_NUM };
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -3347,8 +3402,8 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     d.y += 6; d.g.fillStyle = stCol; d.g.fillRect(M, boxTop, 4, d.y - boxTop); d.y += 8;
     d.text(L('why'), { size: 10, weight: 600, after: 3 });
     dec.trace.forEach((s, i) => d.text((i + 1) + '. ' + tr.trace(s) + ' ' + refTxt(s.refs), { size: 9.8, indent: 6, after: 2 }));
-    if (m.sens && dec.recommended && dec.recommended.family !== 'baseline') d.text((a.lang==='el'?'Πρόταση RTGap':'RTGap suggestion')+' · '+L('unc') + ' (' + m.sens.n + '): Δ ' + p.tumour.name + ' ' + tr.sg(m.sens.tumourPctRange[0]) + ' … ' + tr.sg(m.sens.tumourPctRange[1]) + ' %' + (p.oars.length ? ', Δ ' + p.oars[0].name + ' ' + tr.sg(m.sens.oarPctRanges[p.oars[0].name][0]) + ' … ' + tr.sg(m.sens.oarPctRanges[p.oars[0].name][1]) + ' %' : '') + '; ' + L('unc_same') + ' ' + Math.round(100 * m.sens.sameFraction) + ' % (' + L(m.sens.sameFraction >= 0.9 ? 'robust_yes' : 'robust_no') + ').', { size: 9.8, color: COL.muted, after: 4 });
-    if (m.rec0 != null) d.text(L('rec_line') + ': ' + Math.round(100 * m.rec0) + ' % ' + L('rec_fixed') + (m.rec5 != null && m.rec5 > m.rec0 + 0.005 ? ', ' + Math.round(100 * m.rec5) + ' % ' + L('rec_5') : '') + '.' + (a.lc && m.base && a.lc(m.base) ? ' ' + L('ch_uncomp') + ': ' + L('lc').toLowerCase() + ' ' + a.lc(m.base) + ' [1].' : ''), { size: 9.8, color: COL.muted, after: 4 });
+    if (m.sens && dec.recommended && dec.recommended.family !== 'baseline') d.text((a.lang==='el'?'Πρόταση RTGap':'RTGap suggestion')+' · '+L('unc') + ' (' + m.sens.n + '): Δ ' + tr.tissue(p.tumour.name) + ' ' + tr.sg(m.sens.tumourPctRange[0]) + ' … ' + tr.sg(m.sens.tumourPctRange[1]) + ' %' + (p.oars.length ? ', Δ ' + tr.tissue(p.oars[0].name) + ' ' + tr.sg(m.sens.oarPctRanges[p.oars[0].name][0]) + ' … ' + tr.sg(m.sens.oarPctRanges[p.oars[0].name][1]) + ' %' : '') + '; ' + L('unc_same') + ' ' + Math.round(100 * m.sens.sameFraction) + ' % (' + L(m.sens.sameFraction >= 0.9 ? 'robust_yes' : 'robust_no') + ').', { size: 9.8, color: COL.muted, after: 4 });
+    if (m.rec0 != null) d.text(L('rec_line') + ': ' + Math.round(100 * m.rec0) + ' % ' + L('rec_fixed') + (m.rec5 != null && m.rec5 > m.rec0 + 0.005 ? ', ' + Math.round(100 * m.rec5) + ' % ' + L('rec_5') : '') + '.' + (a.lc && m.base && a.lc(m.base) ? ' ' + (a.lang==='el'?'Χωρίς αντιστάθμιση':'Without compensation') + ': ' + L('lc').toLowerCase() + ' ' + a.lc(m.base) + ' [1].' : ''), { size: 9.8, color: COL.muted, after: 4 });
     if (dec.candidates.length) d.text(L('weigh') + ': ' + dec.candidates.map((o) => tr.optTitle(o)).join(' · '), { size: 9.8, color: COL.warn, after: 2 });
     if (p.inputWarnings.length) { d.text(L('input_checks'), { size: 10, weight: 600, after: 3 }); d.bullets(p.inputWarnings.map((w) => tr.issue(w)), { color: COL.warn }); }
 
@@ -3361,19 +3416,19 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     const rxLine = rx.multilevel ? rx.phases.map((ph, i) => (ph.name || L('phase') + ' ' + (i + 1)) + ': ' + ph.n + ' × (' + Object.entries(ph.levels).filter(([, v]) => v > 0).map(([k, v]) => k + ' ' + v).join(', ') + ') Gy').join('; ') + ' → ' + rx.levelNames.map((k) => k + ' ' + (+rx.totalLevel(k).toFixed(2)) + ' Gy').join(', ')
       : rx.n + ' × ' + rx.refDose(0) + ' Gy = ' + (+rx.totalDose.toFixed(2)) + ' Gy';
     const T0 = p.plannedEnd - p.planned[0].day, c = p.c, yn = (b) => (b ? L('yes') : L('no')), t = p.tumour;
-    const tum = 'α/β = ' + t.ab + ' Gy' + (RT.hasTime(t) ? '; D_prolif = ' + t.dprolif.toFixed(2) + ' Gy/' + (tr.el ? 'ημ.' : 'd') + ' (K = ' + RT.kFromDprolif(t.dprolif, t.ab, RT.lqlDt(t)).toFixed(2) + '); T_k = ' + t.tk + ' ' + L('days') : '') + '; EQD2_T ' + (p.tumours.length > 1 ? p.tumours.map((x, i) => x.name + ' ' + p.plannedLevels[i].toFixed(1)).join(', ') : p.plannedTumour.toFixed(1)) + ' Gy';
+    const tum = 'α/β = ' + t.ab + ' Gy' + (RT.hasTime(t) ? '; D_prolif = ' + tr.f2(t.dprolif) + ' Gy/' + (tr.el ? 'ημ.' : 'd') + ' (K = ' + tr.f2(RT.kFromDprolif(t.dprolif, t.ab, RT.lqlDt(t))) + '); T_k = ' + t.tk + ' ' + L('days') : '') + '; EQD2_T ' + (p.tumours.length > 1 ? p.tumours.map((x, i) => x.name + ' ' + tr.f1(p.plannedLevels[i])).join(', ') : tr.f1(p.plannedTumour)) + ' Gy';
     d.kv([
-      [L('rx_line'), rxLine + (p.fixed.length ? ' + ' + L('lg_bt') + ' ' + p.fixed.map((f) => f.dose + ' Gy (' + tr.dshort(f.day) + ')').join(', ') : '')], [L('start') + ' → ' + L('ends'), tr.date(p.planned[0].day) + ' → ' + tr.date(p.plannedEnd) + ' (T = ' + T0 + ' ' + L('days') + ')'],
+      [L('rx_line'), tr.loc(rxLine) + (p.fixed.length ? ' + ' + L('lg_bt') + ' ' + p.fixed.map((f) => tr.loc(f.dose) + ' Gy (' + tr.dshort(f.day) + ')').join(', ') : '')], [L('start') + ' → ' + L('ends'), tr.date(p.planned[0].day) + ' → ' + tr.date(p.plannedEnd) + ' (T = ' + T0 + ' ' + L('days') + ')'],
       [L('missed_n'), p.missed.length ? p.missed.map(tr.dshort).join(', ') : '–'], [L('cause'), L('cause_' + (p.rules.gapCause || ''))],
     ].concat(p.interruptions.length > 1 ? [[L('intr_n'), p.interruptions.map((x, i) => (i + 1) + ') ' + tr.dshort(x[0]) + (x[1] !== x[0] ? '–' + tr.dshort(x[1]) : '') + ' (' + x[2] + ' ' + L('fx') + ')').join(' · ')]] : [],
       p.extraDates.length ? [[L('lg_extra'), p.extraDates.map(tr.dshort).join(', ')]] : [],
       p.doseErrors.length ? [[L('err_title'), p.doseErrors.map((e) => tr.dshort(e.day) + (e.slot === 1 ? ' · BID 2' : '') + ': ' + tr.f2(e.actual) + ' Gy (' + L('planned_c').toLowerCase() + ' ' + tr.f2(e.intended) + ')').join(' · ')]] : [],
-      p.planChange ? [[L('pc_title'), tr.dshort(p.planChange.from) + ': ' + p.planChange.n + ' × ' + p.planChange.d + ' Gy']] : [], [
-      [L('status_line'), p.delivered.length + ' ' + L('delivered_n') + ', ' + p.remaining + ' ' + L('remaining_n') + (p.remaining ? ' · ' + L('resume').toLowerCase() + ' ' + tr.date(p.resume) : '')],
+      p.planChange ? [[L('pc_title'), tr.dshort(p.planChange.from) + ': ' + p.planChange.n + ' × ' + tr.loc(p.planChange.d) + ' Gy']] : [], [
+      [L('status_line'), p.delivered.length + ' ' + L('delivered_n') + ', ' + p.remaining + ' ' + L('remaining_n') + (p.remaining ? ' · ' + L('resume').toLowerCase() + ' ' + tr.date(a.firstDay || p.resume) : '')],
       [L('allowance'), p.rules.max != null ? L('ideal') + ' ≤ ' + p.rules.ideal + ', ' + L('max') + ' ≤ ' + p.rules.max + ' ' + L('days') + (p.rules.maxOTT ? '; ' + L('ott_cap') + ' ≤ ' + p.rules.maxOTT + ' ' + L('days') : '') + ' [1]' : '–'],
-      [L('tumour'), tum],
-    ].concat(p.oars.map((o, i) => [o.name, 'α/β = ' + o.ab + ' Gy; ' + L('ratio').toLowerCase() + ' ' + (Array.isArray(o.ratio) ? o.ratio.map((x) => +x.toFixed(3)).join('/') : o.ratio) + (o.repairH ? '; T½ ' + o.repairH + ' h' : '') + (o.maxEqd2 != null ? '; ' + L('limit') + ' ' + o.maxEqd2 : '') + '; EQD2 ' + p.plannedOars[i].toFixed(1) + ' Gy'])).concat([
-      [L('dept_line'), L('guid_' + (p.rules.guidance || 'rcr2019')) + ' · ' + (m.cfg && m.cfg.audit && m.cfg.audit.protocol ? L('proto_title') + ': ' + m.cfg.audit.protocol + ' · ' : '') + L('c_sat') + ': ' + yn(c.allow_saturday) + ' · ' + L('c_sun') + ': ' + yn(c.allow_sunday) + ' · BID: ' + yn(c.allow_bid && c.bid_interval_h >= RT.MIN_BID_HOURS) + ' (' + c.bid_interval_h + ' h, d ≤ ' + c.bid_max_dose + ' Gy) · ' + L('c_dose') + ': ' + yn(c.allow_dose_change) + ' · ' + L('c_extra') + ': ' + yn(c.allow_extra_fractions) + (c.max_dose_per_fraction != null ? ' · d ≤ ' + c.max_dose_per_fraction + ' Gy' : '') + (c.max_fractions_per_week != null ? ' · ≤ ' + c.max_fractions_per_week + ' ' + L('fx') + '/wk' : '') + (c.max_weekly_increase_pct != null ? ' · ' + L('c_weekly') + ' ' + c.max_weekly_increase_pct : '') + ' · ' + L('c_tolT') + ' ' + (c.max_tumour_deficit_pct == null ? L('not_set') : c.max_tumour_deficit_pct) + ' · ' + L('c_tolL') + ' ' + (c.max_late_increase_pct == null ? L('not_set') : c.max_late_increase_pct)],
+      [L('tumour'), tr.loc(tum)],
+    ].concat(p.oars.map((o, i) => [tr.tissue(o.name), 'α/β = ' + tr.loc(o.ab) + ' Gy; ' + L('ratio').toLowerCase() + ' ' + (Array.isArray(o.ratio) ? o.ratio.map((x) => tr.loc(+x.toFixed(3))).join('/') : tr.loc(o.ratio)) + (o.repairH ? '; T½ ' + tr.loc(o.repairH) + ' h' : '') + (o.maxEqd2 != null ? '; ' + L('limit') + ' ' + tr.loc(o.maxEqd2) : '') + '; EQD2 ' + tr.f1(p.plannedOars[i]) + ' Gy'])).concat([
+      [L('dept_line'), L('guid_' + (p.rules.guidance || 'rcr2019')) + ' · ' + (m.cfg && m.cfg.audit && m.cfg.audit.protocol ? L('proto_title') + ': ' + m.cfg.audit.protocol + ' · ' : '') + L('c_sat') + ': ' + yn(c.allow_saturday) + ' · ' + L('c_sun') + ': ' + yn(c.allow_sunday) + ' · BID: ' + yn(c.allow_bid && c.bid_interval_h >= RT.MIN_BID_HOURS) + ' (' + c.bid_interval_h + ' h, d ≤ ' + tr.loc(c.bid_max_dose) + ' Gy) · ' + L('c_dose') + ': ' + yn(c.allow_dose_change) + ' · ' + L('c_extra') + ': ' + yn(c.allow_extra_fractions) + (c.max_dose_per_fraction != null ? ' · d ≤ ' + c.max_dose_per_fraction + ' Gy' : '') + (c.max_fractions_per_week != null ? ' · ≤ ' + c.max_fractions_per_week + ' ' + L('fx') + '/wk' : '') + (c.max_weekly_increase_pct != null ? ' · ' + L('c_weekly') + ' ' + c.max_weekly_increase_pct : '') + ' · ' + L('c_tolT') + ' ' + (c.max_tumour_deficit_pct == null ? L('not_set') : c.max_tumour_deficit_pct) + ' · ' + L('c_tolL') + ' ' + (c.max_late_increase_pct == null ? L('not_set') : c.max_late_increase_pct)],
     ])));
     const notes = tr.siteNotes(p.siteId, p.site); if (notes.length) { d.text(L('site_notes'), { size: 10, weight: 600, after: 3 }); d.bullets(notes); }
 
@@ -3384,14 +3439,14 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       d.text(tr.optTitle(o),{size:11,weight:600,after:4});
       const mm = tr.optMethod(o); d.text(mm.text + ' ' + refTxt(mm.refs), { size: 9.8, color: COL.muted, after: 6 });
       calendar(d, p, o, tr);
-      const rem = rx.multilevel ? Object.keys(o.phaseCounts).sort().map((ph) => (rx.phases[ph].name || L('phase') + ' ' + (+ph + 1)) + ': ' + o.phaseCounts[ph] + ' × (' + Object.entries(o.phaseDoses[ph]).map(([k, v]) => k + ' ' + v.toFixed(2)).join(', ') + ') Gy').join('; ') + ' (' + L('scale') + ' ' + o.scale.toFixed(3) + ')'
-        : o.nNew + ' × ' + o.d.toFixed(2) + ' Gy = ' + (o.nNew * o.d).toFixed(2) + ' Gy' + (o.exact != null && Math.abs(o.exact - o.d) > 1e-4 ? ' (' + L('exact') + ' ' + o.exact.toFixed(3) + ' Gy)' : '');
+      const rem = rx.multilevel ? Object.keys(o.phaseCounts).sort().map((ph) => (rx.phases[ph].name || L('phase') + ' ' + (+ph + 1)) + ': ' + o.phaseCounts[ph] + ' × (' + Object.entries(o.phaseDoses[ph]).map(([k, v]) => k + ' ' + tr.f2(v)).join(', ') + ') Gy').join('; ') + ' (' + L('scale') + ' ' + tr.nf(o.scale, 3) + ')'
+        : o.nNew + ' × ' + tr.f2(o.d) + ' Gy = ' + tr.f2(o.nNew * o.d) + ' Gy' + (o.exact != null && Math.abs(o.exact - o.d) > 1e-4 ? ' (' + L('exact') + ' ' + tr.nf(o.exact, 3) + ' Gy)' : '');
       d.kv([[L('delta_tum_bed'), tr.sg(o.tumour.delta * RT.referenceFactor(t.ab, RT.lqlDt(t))) + ' Gy (α/β ' + t.ab + ' Gy) · ' + tr.sg(o.tumour.delta) + ' Gy ' + (RT.hasTime(t) ? L('eq_time') : 'EQD2')], [L('remaining'), rem], [L('ends'), tr.date(o.end) + ' · ' + L('ot') + ' ' + o.T + ' ' + L('days') + ' (' + tr.sgi(o.ext) + ' ' + L('vs_plan') + ')'],
         ].concat(a.lc && a.lc(o) ? [[L('lc'), a.lc(o) + ' [1]. ' + L('lc_hint')]] : [], [
         [L('dates'), [...RT.groupByDay(o.newFx).entries()].sort((x, y) => x[0] - y[0]).map(([day, fx]) => tr.dshort(day) + (fx.length > 1 ? ' ×2' : '')).join(', ')]]));
       const dc = (x, goodPos) => ({ t: tr.sg(x), mono: true, color: Math.abs(x) < 0.05 ? COL.muted : ((x > 0) === goodPos ? COL.good : COL.bad) });
       d.table([{ label: L('tissues'), w: 0.36 }, { label: L('planned_c') + ' EQD2', w: 0.16, align: 'r' }, { label: 'EQD2 (Gy)', w: 0.16, align: 'r' }, { label: 'Δ Gy', w: 0.16, align: 'r' }, { label: 'Δ %', w: 0.16, align: 'r' }],
-        [[o.tumour, true]].concat(o.levels.map((r) => [r, true]), o.oars.map((r) => [r, false])).map(([r, tu]) => [r.name + (tu ? ' (EQD2_T)' : ''), { t: r.planned.toFixed(1), mono: true }, { t: r.eqd2.toFixed(1), mono: true }, dc(r.delta, tu), { t: tr.sg(r.deltaPct), mono: true }]).concat([[L('acute_row') + ' (Gy EQD2)', { t: o.weeklyPlanned.toFixed(1), mono: true }, { t: o.weeklyPeak.toFixed(1), mono: true }, dc(o.weeklyPeak - o.weeklyPlanned, false), { t: tr.sg(o.weeklyInc), mono: true }]]));
+        [[o.tumour, true]].concat(o.levels.map((r) => [r, true]), o.oars.map((r) => [r, false])).map(([r, tu]) => [tr.tissue(r.name) + (tu ? ' (EQD2_T)' : ''), { t: tr.f1(r.planned), mono: true }, { t: tr.f1(r.eqd2), mono: true }, dc(r.delta, tu), { t: tr.sg(r.deltaPct), mono: true }]).concat([[L('acute_row') + ' (Gy EQD2)', { t: tr.f1(o.weeklyPlanned), mono: true }, { t: tr.f1(o.weeklyPeak), mono: true }, dc(o.weeklyPeak - o.weeklyPlanned, false), { t: tr.sg(o.weeklyInc), mono: true }]]));
       d.text(L('acute_hint'), { size: 8.8, color: COL.muted, after: 6 });
       if (a.hand) { d.text(L('hand'), { size: 10, weight: 600, after: 3 }); for (const tt of [p.tumour].concat(p.oars.slice(0, 1))) d.text(a.hand(p, o, tt), { size: 8.6, fam: MONO, after: 6, lh: 12.5 }); }
       if (o.warnings.length) { d.text(L('warnings'), { size: 10, weight: 600, after: 3 }); d.bullets(o.warnings.map((w) => tr.reason(w) + ' ' + refTxt(w.refs)), { color: COL.warn }); }
@@ -3400,8 +3455,8 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     if (p.remaining && (dec.feasible.length || dec.rejected.length)) {
       d.h2(L('rep_all'));
       const late = p.oars[0];
-      const cols = [{ label: L('col_option'), w: late ? 0.42 : 0.54 }, { label: 'd (Gy)', w: 0.09, align: 'r' }, { label: 'Δ ' + (rx.multilevel ? p.tumour.name : L('col_t')), w: 0.12, align: 'r' }].concat(late ? [{ label: 'Δ ' + late.name, w: 0.12, align: 'r' }] : [], [{ label: L('col_n'), w: 0.06, align: 'r' }, { label: L('col_end'), w: 0.12, align: 'r' }, { label: L('col_ext'), w: 0.07, align: 'r' }]);
-      const row = (x, ex) => [{ t: (x.recommended ? '★ ' : '') + tr.optTitle(x) + (ex ? '\n' + x.rejected.map((w) => '✕ ' + tr.reason(w) + ' ' + refTxt(w.refs)).join('\n') : ''), weight: x === o ? 600 : 400 }, { t: x.d.toFixed(2), mono: true }, { t: tr.sg(x.tumour.delta), mono: true, color: x.tumour.delta < -0.05 ? COL.bad : COL.ink }].concat(late ? [{ t: tr.sg(x.oars[0].delta), mono: true, color: x.oars[0].delta > 0.05 ? COL.bad : COL.ink }] : [], [{ t: String(x.nNew), mono: true }, { t: tr.dshort(x.end), mono: true }, { t: tr.sgi(x.ext), mono: true }]);
+      const cols = [{ label: L('col_option'), w: late ? 0.42 : 0.54 }, { label: 'd (Gy)', w: 0.09, align: 'r' }, { label: 'Δ ' + (rx.multilevel ? tr.tissue(p.tumour.name) : L('col_t')), w: 0.12, align: 'r' }].concat(late ? [{ label: 'Δ ' + tr.tissue(late.name), w: 0.12, align: 'r' }] : [], [{ label: L('col_n'), w: 0.06, align: 'r' }, { label: L('col_end'), w: 0.12, align: 'r' }, { label: L('col_ext'), w: 0.07, align: 'r' }]);
+      const row = (x, ex) => [{ t: (x.recommended ? '★ ' : '') + tr.optTitle(x) + (ex ? '\n' + x.rejected.map((w) => '✕ ' + tr.reason(w) + ' ' + refTxt(w.refs)).join('\n') : ''), weight: x === o ? 600 : 400 }, { t: tr.f2(x.d), mono: true }, { t: tr.sg(x.tumour.delta), mono: true, color: x.tumour.delta < -0.05 ? COL.bad : COL.ink }].concat(late ? [{ t: tr.sg(x.oars[0].delta), mono: true, color: x.oars[0].delta > 0.05 ? COL.bad : COL.ink }] : [], [{ t: String(x.nNew), mono: true }, { t: tr.dshort(x.end), mono: true }, { t: tr.sgi(x.ext), mono: true }]);
       if (dec.feasible.length) d.table(cols, dec.feasible.map((x) => row(x, false)));
       d.text(L('col_delta') + '.', { size: 8.8, color: COL.muted, after: 6 });
       if (dec.rejected.length) { d.text(L('excluded'), { size: 10, weight: 600, after: 4 }); d.table(cols, dec.rejected.map((x) => row(x, true))); }
@@ -3409,17 +3464,17 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     if (m.displayGrid) {
       const s = m.displayGrid, gq = s.grid;
       d.h2(L('robust'));
-      d.text(s.n + ' ' + L('rob_grid') + ': ' + L('g_ab') + ' ' + gq.tumour_alpha_beta.join(', ') + '; ' + L('g_rep') + ' ' + gq.repopulation.join(', ') + '; ' + L('g_tk') + ' ' + gq.kickoff_shift_days.join(', ') + '; ' + L('g_late') + ' ' + gq.late_alpha_beta.join(', ') + '.', { size: 9.5, color: COL.muted });
+      d.text(s.n + ' ' + L('rob_grid') + ': ' + L('g_ab') + ' ' + tr.loc(gq.tumour_alpha_beta.join(' · ')) + '; ' + L('g_rep') + ' ' + tr.loc(gq.repopulation.join(' · ')) + '; ' + L('g_tk') + ' ' + gq.kickoff_shift_days.join(', ') + '; ' + L('g_late') + ' ' + tr.loc(gq.late_alpha_beta.join(' · ')) + '.', { size: 9.5, color: COL.muted });
       d.text((m.explicit ? (a.lang==='el'?'Επιλεγμένο σχήμα':'Selected schedule') : (a.lang==='el'?'Πρόταση RTGap':'RTGap suggestion'))+' · '+L('rob_line') + ' ' + tr.optTitle(s.option), { size: 10, after: 4 });
       d.table([{ label: L('tissues'), w: 0.4 }, { label: 'Δ EQD2 (Gy)', w: 0.3, align: 'r' }, { label: 'Δ %', w: 0.3, align: 'r' }],
-        [[p.tumour.name, { t: tr.sg(s.tumourRange[0]) + ' … ' + tr.sg(s.tumourRange[1]), mono: true }, { t: tr.sg(s.tumourPctRange[0]) + ' … ' + tr.sg(s.tumourPctRange[1]), mono: true }]].concat(Object.keys(s.oarRanges).map((k) => [k, { t: tr.sg(s.oarRanges[k][0]) + ' … ' + tr.sg(s.oarRanges[k][1]), mono: true }, { t: tr.sg(s.oarPctRanges[k][0]) + ' … ' + tr.sg(s.oarPctRanges[k][1]), mono: true }])));
+        [[tr.tissue(p.tumour.name), { t: tr.sg(s.tumourRange[0]) + ' … ' + tr.sg(s.tumourRange[1]), mono: true }, { t: tr.sg(s.tumourPctRange[0]) + ' … ' + tr.sg(s.tumourPctRange[1]), mono: true }]].concat(Object.keys(s.oarRanges).map((k) => [tr.tissue(k), { t: tr.sg(s.oarRanges[k][0]) + ' … ' + tr.sg(s.oarRanges[k][1]), mono: true }, { t: tr.sg(s.oarPctRanges[k][0]) + ' … ' + tr.sg(s.oarPctRanges[k][1]), mono: true }])));
       d.text((a.lang==='el'?'Αυτόματη απόφαση RTGap':'Automatic RTGap decision')+' · '+L('rob_same') + ' ' + Math.round(100 * s.sameFraction) + ' %: ' + s.decisions.map((x) => (x.o ? tr.optTitle(x.o) : L('st_clinical_decision')) + ' (' + x.count + '/' + s.n + ')').join('; ') + '.', { size: 10 });
     }
     if (m.scen && m.scen.length) {
       d.h2(L('scen_title'));
       d.table([{ label: L('scen_resume'), w: 0.16 }, { label: L('scen_uncomp'), w: 0.2, align: 'r' }, { label: 'Δ ' + L('col_t') + ' (Gy)', w: 0.14, align: 'r' }, { label: L('scen_dec'), w: 0.5 }],
         m.scen.map((r) => [{ t: tr.dshort(r.resume), mono: true }, { t: r.nMissed + ' ' + L('fx') + ' · ' + tr.sgi(r.baseExt) + ' ' + L('days'), mono: true }, { t: tr.sg(r.baseDelta), mono: true, color: r.baseDelta < -0.05 ? COL.bad : COL.ink },
-          { t: L('st_' + r.status) + (r.option && r.option.family !== 'baseline' ? ': ' + tr.optTitle(r.option) + ', ' + r.option.nNew + ' × ' + r.option.d.toFixed(2) + ' Gy' : ''), color: r.status === 'clinical_decision' ? COL.warn : COL.ink }]));
+          { t: L('st_' + r.status) + (r.option && r.option.family !== 'baseline' ? ': ' + tr.optTitle(r.option) + ', ' + r.option.nNew + ' × ' + tr.f2(r.option.d) + ' Gy' : ''), color: r.status === 'clinical_decision' ? COL.warn : COL.ink }]));
     }
     // method, references
     d.h2(L('method'));
@@ -3460,7 +3515,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     d.font(9, 400, MONO); const right = L('generated') + ' ' + stamp; g0.fillText(right, PW - M - g0.measureText(right).width, d.y + 19);
     d.y += 30; g0.strokeStyle = COL.ink; g0.lineWidth = 1.5; g0.beginPath(); g0.moveTo(M, d.y); g0.lineTo(PW - M, d.y); g0.stroke(); d.y += 12;
     const rxLine = rx.multilevel ? rx.levelNames.map((k) => k + ' ' + (+rx.totalLevel(k).toFixed(2)) + ' Gy').join(', ') : rx.n + ' × ' + rx.refDose(0) + ' Gy = ' + (+rx.totalDose.toFixed(2)) + ' Gy';
-    d.kv([[L('rep_case'), (meta.caseRef || '–') + (meta.title ? ' · ' + meta.title : '')], [L('s_site'), tr.siteName(p.siteId, p.site)], [L('rx_line'), rxLine],
+    d.kv([[L('rep_case'), (meta.caseRef || '–') + (meta.title ? ' · ' + meta.title : '')], [L('s_site'), tr.siteName(p.siteId, p.site)], [L('rx_line'), tr.loc(rxLine)],
       [L('sheet_schedule'), tr.optTitle(o)], [L('status_line'), p.delivered.length + ' ' + L('delivered_n') + ' · ' + o.nNew + ' ' + L('sheet_to_give') + ' · ' + L('ends').toLowerCase() + ' ' + tr.date(o.end)]]);
     if(!m.dec.recommended)
       d.text(a.lang==='el'?'Χωρίς αυτόματη πρόταση. Η επιλογή για αναφορά δεν αποτελεί κλινική έγκριση.':'No automatic suggestion. Report selection is not clinical approval.',{size:10,color:COL.warn,after:4});
@@ -3470,7 +3525,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     // key instructions
     const notes = [];
     const changed = Math.abs(o.scale - p.s0) > 1e-9;
-    const lvTxt = (ph) => Object.entries(o.phaseDoses[ph] || {}).map(([k, v]) => (rx.multilevel ? k + ' ' : '') + v.toFixed(2) + ' Gy').join(' · ');
+    const lvTxt = (ph) => Object.entries(o.phaseDoses[ph] || {}).map(([k, v]) => (rx.multilevel ? k + ' ' : '') + tr.f2(v) + ' Gy').join(' · ');
     if (changed) notes.push(L('sheet_newdose') + ': ' + Object.keys(o.phaseDoses).sort().map((ph) => lvTxt(ph)).join('; ') + '. ' + L('sheet_replan'));
     if (o.nBid) notes.push(L('sheet_bid').replace('{h}', p.c.bid_interval_h));
     if (o.nSat || o.nSun) notes.push(L('sheet_weekend'));
@@ -3487,7 +3542,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     let k = first;
     for (const it of all) {
       const f = it.f, wd = RT.weekday(f.day), note = [];
-      if (it.bt) { rows.push([{ t: '' }, { t: tr.date(f.day), mono: true }, { t: L('lg_bt') }].concat(lvls.map((_, q) => ({ t: q === 0 ? (+f.dose).toFixed(2) : '', mono: true })), [{ t: L('sheet_bt'), color: COL.muted }, '', ''])); continue; }
+      if (it.bt) { rows.push([{ t: '' }, { t: tr.date(f.day), mono: true }, { t: L('lg_bt') }].concat(lvls.map((_, q) => ({ t: q === 0 ? tr.f2(+f.dose) : '', mono: true })), [{ t: L('sheet_bt'), color: COL.muted }, '', ''])); continue; }
       k++;
       const two = (byDay.get(f.day) || []).length > 1;
       if (wd === 5) note.push(L('sheet_sat')); if (wd === 6) note.push(L('sheet_sun'));
@@ -3496,7 +3551,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       if (changed && k === first + 1) note.push(L('sheet_first_new'));
       const sess = two ? (f.slot === 0 ? L('sheet_s1') : L('sheet_s2')) : '1';
       const pd = o.phaseDoses[f.phase] || {};
-      rows.push([{ t: k + '/' + total, mono: true }, { t: tr.date(f.day), mono: true, weight: wd >= 5 ? 600 : 400 }, { t: sess }].concat(lvls.map((lv) => ({ t: pd[lv] != null ? pd[lv].toFixed(2) : '–', mono: true, weight: changed ? 600 : 400 })), [{ t: note.join(' · '), color: note.length ? COL.warn : COL.ink }, '', '']));
+      rows.push([{ t: k + '/' + total, mono: true }, { t: tr.date(f.day), mono: true, weight: wd >= 5 ? 600 : 400 }, { t: sess }].concat(lvls.map((lv) => ({ t: pd[lv] != null ? tr.f2(pd[lv]) : '–', mono: true, weight: changed ? 600 : 400 })), [{ t: note.join(' · '), color: note.length ? COL.warn : COL.ink }, '', '']));
     }
     const lw = Math.min(0.13, 0.3 / lvls.length), noteW = 1 - 0.07 - 0.17 - 0.09 - 0.11 - 0.11 - lw * lvls.length;
     d.table([{ label: '#', w: 0.07 }, { label: L('date'), w: 0.17 }, { label: L('sheet_session'), w: 0.09 }].concat(lvls.map((lv) => ({ label: (rx.multilevel ? lv : L('sheet_dose')) + ' (Gy)', w: lw, align: 'r' })), [{ label: L('sheet_note'), w: noteW }, { label: L('sheet_given'), w: 0.11 }, { label: L('sheet_init'), w: 0.11 }]), rows, { size: 9.6 });
@@ -3598,7 +3653,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     return { rows, limit };
   }
 
-  function render(m, a, b, pair, { lang, tr, esc, hasTime }) {
+  function render(m, a, b, pair, { lang, tr, esc, hasTime, title: named = true }) {
     if (!m.p.remaining || !a || !b) return '';
     const data = chartData(m.p, a, b);
     const el = lang === 'el', L = (gr, en) => el ? gr : en;
@@ -3611,9 +3666,10 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     const tiny = new Intl.NumberFormat(el ? 'el-GR' : 'en-GB', {maximumSignificantDigits:2});
     const signed = n => n === 0 ? fmt(0) : (n < 0 ? '−' : '+') +
       (Math.abs(n) < 0.01 ? tiny.format(Math.abs(n)) : fmt(Math.abs(n)));
+    const label = n => tr.tissue ? tr.tissue(n) : n;
     const tissue = (r, i) => {
-      const tag = r.target ? L('Στόχος','Target') : 'OAR';
-      const name = i === 0 && !m.p.rx.multilevel ? tr.t('col_t') : r.name;
+      const tag = r.target ? L('Στόχος','Target') : L('Όργανο','OAR');
+      const name = i === 0 && !m.p.rx.multilevel ? tr.t('col_t') : label(r.name);
       return '<th scope="row"><small>'+tag+'</small>'+esc(name)+'</th>';
     };
     const marker = i => '<i aria-hidden="true" class="ef-dot ef-'+i+'"></i>';
@@ -3630,17 +3686,17 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     const axisLabel = new Intl.NumberFormat(el?'el-GR':'en-GB',{maximumFractionDigits:3}).format(limit);
     const time = rows.filter(r=>hasTime(r.tissue));
     const timeNote = time.length ? L('Διόρθωση χρόνου · ','Time correction · ')+
-      time.map(r=>esc(r===rows[0]&&!m.p.rx.multilevel?tr.t('col_t'):r.name)).join(', ')+'. ' : '';
+      time.map(r=>esc(r===rows[0]&&!m.p.rx.multilevel?tr.t('col_t'):label(r.name))).join(', ')+'. ' : '';
     const title = L('Μεταβολή EQD2 από το αρχικό πλάνο','EQD2 change from the original plan');
     const detail = L('Απόλυτες τιμές EQD2','Absolute EQD2 values');
     const notes = timeNote + L('Οι τιμές αφορούν ολόκληρη την αγωγή.',
       'Values cover the entire course.');
     const caution = !m.p.oars.length ? L('Δεν έχουν οριστεί όργανα σε κίνδυνο.','No OARs specified.') :
-      L('Οι τιμές OAR εξαρτώνται από τις παραδοχές δόσης για κάθε ιστό. Η σύγκριση δεν ελέγχει κλινική ασφάλεια.',
+      L('Οι τιμές των οργάνων εξαρτώνται από τις παραδοχές δόσης για κάθε ιστό. Η σύγκριση δεν ελέγχει κλινική ασφάλεια.',
         'OAR values depend on the assumed tissue doses. This comparison does not establish clinical safety.');
     return '<section id="'+id+'" class="effects '+(pair?'ef-pair':'card')+'" aria-labelledby="'+id+'-title">'+
       '<header><h2 id="'+id+'-title">'+title+' <span>Gy</span></h2>'+
-      '<span class="ef-key">'+(pair ? L('0 = αρχικό πλάνο','0 = original plan') : esc(tr.optTitle(b)))+'</span></header>'+
+      '<span class="ef-key">'+(pair ? L('0 = αρχικό πλάνο','0 = original plan') : named ? esc(tr.optTitle(b)) : L('0 = αρχικό πλάνο','0 = original plan'))+'</span></header>'+
       '<table aria-labelledby="'+id+'-title"><thead><tr><th scope="col">'+L('Ιστός','Tissue')+'</th>'+
       '<th aria-hidden="true"><div class="ef-axis"><span>−'+axisLabel+'</span><span>0</span><span>+'+axisLabel+'</span></div></th>'+
       head+'</tr></thead><tbody>'+rows.map(line).join('')+'</tbody></table>'+
@@ -4021,7 +4077,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     'phases.*.n': { req: 1, int: 1, min: 1, max: 100, hi: 45 },
     'phases.*.levels.*.d': { req: 1, min: 0, max: 30, hi: 25, u: 'gy' },
     'brachy.fx.*.dose': { req: 1, gt: 0, max: 30, lo: 2, hi: 15, u: 'gy' },
-    'errors.*.dose': { req: 1, min: 0, max: 50, u: 'gy', fn: (v) => { const dr = model && model.p && model.p.dRef; return dr && v > 2.5 * dr ? VW('err_big', { a: dr.toFixed(2) }) : null; } },
+    'errors.*.dose': { req: 1, min: 0, max: 50, u: 'gy', fn: (v) => { const dr = model && model.p && model.p.dRef; return dr && v > 2.5 * dr ? VW('err_big', { a: tr.f2(dr) }) : null; } },
     'pc.n': { req: 1, int: 1, min: 1, max: 100, hi: 45 },
     'pc.d': { req: 1, gt: 0, max: 30, lo: 1, hi: 25, u: 'gy' },
     'tumour.ab': { req: 1, gt: 0, max: 50, lo: 0.5, hi: 30, u: 'gy' },
@@ -4171,7 +4227,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
   const gl = (k) => { const h = helpEntry(k); return `<button type="button" class="help" data-gl="${k}" aria-label="${esc(tr.vm('help') + (h ? ': ' + h[0] : ''))}">?</button>`; };
   function bioSum() {
     const s = state, L = tr.t, t = s.tumour;
-    const rate = t.rate ? (t.mode === 'dp' ? 'D_prolif ' : 'K ') + t.rate + (t.tk != null && t.tk !== '' ? ' · T_k ' + t.tk : '') : L('sum_notime');
+    const rate = t.rate ? (t.mode === 'dp' ? 'D_prolif ' : 'K ') + tr.loc(t.rate) + (t.tk != null && t.tk !== '' ? ' · T_k ' + t.tk : '') : L('sum_notime');
     const defaults = siteDefaults(s.site).tumour;
     const edited = ['ab', 'mode', 'rate', 'tk'].some(k => t[k] !== defaults[k]) || s.oars.some(o => o.edited);
     return (edited ? L('edited') + ' · ' : '') + (s.model === 'lql' ? 'LQ-L · ' : '') + L('tumour') + ' α/β ' + t.ab + ' · ' + rate + ' · ' + s.oars.length + ' ' + L('sum_oars');
@@ -4224,16 +4280,16 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
   function referenceLine(r) {
     if (!r) return esc(tr.t('case_value'));
     const source = I.REFS.find(x => x.id === r.ref);
-    return esc(tr.t('reference_ab') + ' ' + r.ab + ' Gy' + (r.ci ? ' (95% CI ' + r.ci + ' Gy)' : '') + ' · ' + source.short) + refs([r.ref]) + (r.repair ? ' · T½ ' + r.repair + ' h' : '');
+    return esc(tr.t('reference_ab') + ' ' + tr.loc(r.ab) + ' Gy' + (r.ci ? ' (95% CI ' + tr.loc(r.ci) + ' Gy)' : '') + ' · ' + source.short) + refs([r.ref]) + (r.repair ? ' · T½ ' + tr.loc(r.repair) + ' h' : '');
   }
   function oarSummary(o, i) {
     const r = oarReferences.find(x => x.name === o.name);
-    return esc([r ? r[state.lang] : o.name, 'α/β ' + o.ab + ' Gy', i === 0 ? tr.t('ref_tissue') : '', o.edited || (r && r.ab !== +o.ab) ? tr.t('edited') : ''].filter(Boolean).join(' · '));
+    return esc([r ? r[state.lang] : tr.tissue(o.name), 'α/β ' + tr.loc(o.ab) + ' Gy', i === 0 ? tr.t('ref_tissue') : '', o.edited || (r && r.ab !== +o.ab) ? tr.t('edited') : ''].filter(Boolean).join(' · '));
   }
   function oarPicker() {
     const L = tr.t;
     return `<details class="sub" data-fold="oarPicker" ${fold('oarPicker')}><summary>${esc(L('oar_picker'))}</summary>
-      <label class="f"><span>${esc(L('choose_endpoint'))}</span><select id="oar-choice"><option value="">—</option>${siteReferences().map(r => `<option value="${esc(r.name)}" ${state.oars.some(o => o.name === r.name) ? 'disabled' : ''}>${esc(r[state.lang])} · ${r.ab} Gy</option>`).join('')}</select></label>
+      <label class="f"><span>${esc(L('choose_endpoint'))}</span><select id="oar-choice"><option value="">—</option>${siteReferences().map(r => `<option value="${esc(r.name)}" ${state.oars.some(o => o.name === r.name) ? 'disabled' : ''}>${esc(r[state.lang])} · ${tr.loc(r.ab)} Gy</option>`).join('')}</select></label>
       <div id="oar-choice-inputs" hidden><p class="small" id="oar-choice-ref"></p><p class="hint">${esc(L('plan_ratio_note'))}</p>
       <div class="fields"><label class="f"><span>${esc(L('plan_ratio'))}</span><input type="text" inputmode="decimal" id="oar-plan-ratio"></label>
       ${state.brachy.on ? `<label class="f"><span>${esc(L('bt_ratio'))}</span><input type="number" step="any" min="0" max="5" id="oar-bt-ratio"></label>` : ''}</div>
@@ -4293,6 +4349,22 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       </details>`;
   }
 
+  // The planner may start on any day after the gap. Show the first one on which this department treats.
+  function firstOpenDay(p) {
+    const open = (d) => { const w = RT.weekday(d); return !p.unavailable.has(d) && (p.rx.weekdays.includes(w) || (w === 5 && p.c.allow_saturday) || (w === 6 && p.c.allow_sunday)); };
+    for (let d = p.resume; d < p.resume + 60; d++) if (open(d)) return d;
+    return p.resume;
+  }
+  // A native date field follows the browser's language. The words below it cannot be misread.
+  function dateWords(root) {
+    root.querySelectorAll('input[type="date"]').forEach((input) => {
+      let note = input.parentNode.querySelector('.date-words');
+      if (!note) { note = document.createElement('small'); note.className = 'date-words'; input.after(note); }
+      note.textContent = tr.longDate(input.value);
+    });
+  }
+  document.addEventListener('input', (e) => { if (e.target.type === 'date' && e.target.closest('#inputs')) dateWords(e.target.parentNode); });
+
   function showGapSettings() {
     const s = state, L = tr.t, p = model && !model.error && model.p;
     const missed = s.mark === 'missed';
@@ -4322,7 +4394,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     $('#cause-note').textContent = notes.join(' ');
     const automatic = p && (p.missed.length || p.extraDates.length || p.doseErrors.length);
     const date = s.resume ? (p ? tr.date(p.resume) : s.resume) :
-      automatic ? tr.date(p.resume) + ' · ' + L('auto_resume') : L('auto_resume');
+      automatic ? tr.date(firstOpenDay(p)) + ' · ' + L('auto_resume') : L('auto_resume');
     $('#resume-summary').textContent = date + (s.scen ? ' · ' + L('resume_compare') : '');
   }
 
@@ -4357,7 +4429,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     let rxHtml;
     if (!s.multi) {
       rxHtml = `<div class="fields">${fld(L('fractions'), 'n', s.n, 'type="number" min="1" step="1" inputmode="numeric"')}${fld(L('dpf'), 'd', s.d)}
-        <div class="f"><span>${esc(L('total'))}</span><div class="inp num" id="rx-total">${((s.n || 0) * (s.d || 0)).toFixed(2)} Gy</div></div></div>`;
+        <div class="f"><span>${esc(L('total'))}</span><div class="inp num" id="rx-total">${tr.f2((s.n || 0) * (s.d || 0))} Gy</div></div></div>`;
     } else {
       const names = [];
       s.phases.forEach((ph) => ph.levels.forEach((lv) => { if (lv.name && !names.includes(lv.name)) names.push(lv.name); }));
@@ -4446,7 +4518,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       <div class="rowbtn"><a class="btn pri" href="#review">${esc(L('view_results'))}</a></div>
     </div>
 `;
-    renderGapCal(); renderBioNote(); validateAll();
+    renderGapCal(); renderBioNote(); dateWords(el); validateAll();
   }
   // Own schedule picked day by day: a tap cycles none -> one fraction -> two fractions (BID) -> none.
   function builderHtml() {
@@ -4530,7 +4602,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     return p.tumour.lql ? '<details class="sub" data-fold="' + label + '" ' + fold(label) + '><summary>'  + esc(L(label)) + '</summary><ul>' + tissues.map(t => {
       const dt = RT.lqlDt(t);
       const largest = Math.max(0, ...course.map(f => f.dose * RT.tRatio(t, f.phase)));
-      return '<li>' + esc(t.name) + ' · d<sub>T</sub> ' + tr.f2(dt) + ' Gy · ' + esc(L('maximum_fraction')) + ' ' + tr.f2(largest) + ' Gy · ' + esc(L(largest > dt ? 'linear_used' : 'lq_only')) + '</li>';
+      return '<li>' + esc(tr.tissue(t.name)) + ' · d<sub>T</sub> ' + tr.f2(dt) + ' Gy · ' + esc(L('maximum_fraction')) + ' ' + tr.f2(largest) + ' Gy · ' + esc(L(largest > dt ? 'linear_used' : 'lq_only')) + '</li>';
     }).join('') + '</ul></details>' : '';
   }
   function renderBioNote() {
@@ -4540,7 +4612,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     const gen = model.p.site && model.p.site.category === 1 && model.p.siteId !== 'hn_scc' && RT.hasTime(t) && Math.abs(RT.kFromDprolif(t.dprolif, t.ab, RT.lqlDt(t)) - 0.9) < 1e-6 && t.tk === 28 ? '<br>' + esc(tr.t('generic_note')) : '';
     const L = tr.t, site = model.p.siteId;
     const evidence = { breast: ['breast_estimate', 'START'], prostate: ['prostate_estimate', 'VB20'], cervix_scc: ['cervix_estimate', 'HUANG12'], cervix_scc_brachy: ['cervix_estimate', 'HUANG12'] }[site];
-    n.innerHTML = (RT.hasTime(t) ? `K = ${RT.kFromDprolif(t.dprolif, t.ab, RT.lqlDt(t)).toFixed(2)} Gy<sub>${t.ab}</sub>/${state.lang === 'el' ? 'ημέρα' : 'day'} ≡ D<sub>prolif</sub> = ${t.dprolif.toFixed(2)} Gy EQD2/${state.lang === 'el' ? 'ημέρα' : 'day'}, T<sub>k</sub> = ${t.tk} ${refs(['RCR19', 'DALE', 'BCR'])}` : (state.lang === 'el' ? 'Χωρίς παράγοντα χρόνου: η παράταση δεν μειώνει τη δόση του όγκου στο μοντέλο.' : 'No time factor: prolongation does not reduce the tumour dose in the model.')) + gen + (evidence ? '<br>' + esc(L(evidence[0])) + refs([evidence[1]]) : '');
+    n.innerHTML = (RT.hasTime(t) ? `K = ${tr.f2(RT.kFromDprolif(t.dprolif, t.ab, RT.lqlDt(t)))} Gy<sub>${t.ab}</sub>/${state.lang === 'el' ? 'ημέρα' : 'day'} ≡ D<sub>prolif</sub> = ${tr.f2(t.dprolif)} Gy EQD2/${state.lang === 'el' ? 'ημέρα' : 'day'}, T<sub>k</sub> = ${t.tk} ${refs(['RCR19', 'DALE', 'BCR'])}` : (state.lang === 'el' ? 'Χωρίς παράγοντα χρόνου: η παράταση δεν μειώνει τη δόση του όγκου στο μοντέλο.' : 'No time factor: prolongation does not reduce the tumour dose in the model.')) + gen + (evidence ? '<br>' + esc(L(evidence[0])) + refs([evidence[1]]) : '');
   }
 
   // ------------------------------------------------------------------ results
@@ -4576,33 +4648,35 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
   }
   function optHead() {
     const p = model.p, L = tr.t;
-    return `<thead><tr><th>${esc(L('col_option'))}</th><th>${esc(L('col_d'))}</th><th>Δ ${esc(p.rx.multilevel ? p.tumour.name : L('col_t'))}</th>${p.oars.length ? `<th>Δ ${esc(p.oars[0].name)}</th>` : ''}<th>${esc(L('col_wk'))}</th><th>${esc(L('col_n'))}</th><th>${esc(L('col_end'))}</th><th>${esc(L('col_ext'))}</th></tr></thead>`;
+    return `<thead><tr><th>${esc(L('col_option'))}</th><th>${esc(L('col_d'))}</th><th>Δ ${esc(p.rx.multilevel ? tr.tissue(p.tumour.name) : L('col_t'))}</th>${p.oars.length ? `<th>Δ ${esc(tr.tissue(p.oars[0].name))}</th>` : ''}<th>${esc(L('col_wk'))}</th><th>${esc(L('col_n'))}</th><th>${esc(L('col_end'))}</th><th>${esc(L('col_ext'))}</th></tr></thead>`;
   }
   function detailHtml(o) {
     const p = model.p, L = tr.t, m = tr.optMethod(o);
     let rem;
-    if (p.rx.multilevel) rem = Object.keys(o.phaseCounts).sort().map((ph) => `${esc(p.rx.phases[ph].name || (L('phase') + ' ' + (+ph + 1)))}: ${o.phaseCounts[ph]} × (${Object.entries(o.phaseDoses[ph]).map(([k, v]) => esc(k) + ' ' + tr.f2(v)).join(', ')}) Gy`).join('<br>') + `<br><span class="small">${esc(L('scale'))}: ${o.scale.toFixed(3)}</span>`;
-    else rem = `${o.nNew} × ${tr.f2(o.d)} Gy = ${(o.nNew * o.d).toFixed(2)} Gy` + (o.exact != null && Math.abs(o.exact - o.d) > 1e-4 ? ` <span class="small">(${esc(L('exact'))} ${o.exact.toFixed(3)} Gy)</span>` : '');
-    const row = (r, tum) => `<tr><td>${esc(r.name)}${tum && RT.hasTime(p.tumour) ? ' <span class="small">' + esc(L('eq_time')) + '</span>' : ''}</td><td class="n">${tr.f1(r.planned)}</td><td class="n">${tr.f1(r.eqd2)}</td>${dcell(r.delta, tum)}<td class="n">${tr.sg(r.deltaPct)} %</td></tr>`;
+    if (p.rx.multilevel) rem = Object.keys(o.phaseCounts).sort().map((ph) => `${esc(p.rx.phases[ph].name || (L('phase') + ' ' + (+ph + 1)))}: ${o.phaseCounts[ph]} × (${Object.entries(o.phaseDoses[ph]).map(([k, v]) => esc(k) + ' ' + tr.f2(v)).join(', ')}) Gy`).join('<br>') + `<br><span class="small">${esc(L('scale'))}: ${tr.nf(o.scale, 3)}</span>`;
+    else rem = `${o.nNew} × ${tr.f2(o.d)} Gy = ${tr.f2(o.nNew * o.d)} Gy` + (o.exact != null && Math.abs(o.exact - o.d) > 1e-4 ? ` <span class="small">(${esc(L('exact'))} ${tr.nf(o.exact, 3)} Gy)</span>` : '');
+    const row = (r, tum) => `<tr><td>${esc(tr.tissue(r.name))}${tum && RT.hasTime(p.tumour) ? ' <span class="small">' + esc(L('eq_time')) + '</span>' : ''}</td><td class="n">${tr.f1(r.planned)}</td><td class="n">${tr.f1(r.eqd2)}</td>${dcell(r.delta, tum)}<td class="n">${tr.sg(r.deltaPct)} %</td></tr>`;
     const thresholds = thresholdDetails(p, o.course, 'thresholds');
     const byDay = [...RT.groupByDay(o.newFx).entries()].sort((a, b) => a[0] - b[0]);
-    return `<div class="card" id="detail"><h2>${esc(viewLabel(model))} · ${esc(tr.optTitle(o))}</h2><p class="hint">${esc(m.text)}${refs(m.refs)}</p>
+    return `<div class="card" id="detail"><h2>${esc(viewLabel(model))} · ${esc(printing ? tr.optTitle(o) : choiceText('ημέρα προς ημέρα','day by day'))}</h2><p class="hint">${esc(m.text)}${refs(m.refs)}</p>
       <div class="split"><div>${calendarHtml(p, o, false)}${legend(['delivered', 'missed', 'new', 'bid', 'holiday', 'end'].concat(p.fixed.length ? ['bt'] : []))}</div>
       <div class="grow"><dl class="kv"><dt>${esc(L('remaining'))}</dt><dd>${rem}</dd><dt>${esc(L('ends'))}</dt><dd>${esc(tr.date(o.end))} · ${esc(L('ot'))} ${o.T} ${esc(L('days'))} (${tr.sgi(o.ext)} ${esc(L('vs_plan'))})</dd>${lcHtml(o)}</dl>${thresholds}
       <details data-fold="tissueTable" ${printing ? 'open' : fold('tissueTable')}><summary>${esc(L('tissues'))} · EQD2</summary><div class="scroll" style="margin-top:10px"><table><thead><tr><th>${esc(L('tissues'))}</th><th>${esc(L('planned_c'))}</th><th>${esc(L('eqd2'))}</th><th>Δ Gy</th><th>Δ %</th></tr></thead><tbody>${row(o.tumour, true)}${o.levels.map((r) => row(r, true)).join('')}${o.oars.map((r) => row(r, false)).join('')}<tr><td>${esc(L('acute_row'))}</td><td class="n">${tr.f1(o.weeklyPlanned)}</td><td class="n">${tr.f1(o.weeklyPeak)}</td>${dcell(o.weeklyPeak - o.weeklyPlanned, false)}<td class="n">${tr.sg(o.weeklyInc)} %</td></tr></tbody></table></div></details><p class="small" style="margin:6px 0 0">${esc(L('acute_hint'))}</p></div></div>
-      ${o.warnings.length ? `<ul class="warn">${o.warnings.map((w) => `<li>${esc(tr.reason(w))}${refs(w.refs)}</li>`).join('')}</ul>` : ''}
+      ${o.warnings.length && (printing || needsChoice(model)) ? `<ul class="warn">${o.warnings.map((w) => `<li>${esc(tr.reason(w))}${refs(w.refs)}</li>`).join('')}</ul>` : ''}
       <details style="margin-top:10px"><summary class="small">${esc(L('hand'))}</summary><p class="small">${esc(L('hand_hint'))}</p>${[p.tumour].concat(p.oars.slice(0, 1)).map((t) => `<div class="out" style="margin-top:6px">${esc(handText(p, o, t))}</div>`).join('')}</details>
       <details style="margin-top:10px"><summary class="small">${esc(L('dates'))}</summary><p class="small">${byDay.map(([d, fx]) => esc(tr.dshort(d)) + (fx.length > 1 ? ' ×2' : '')).join(', ')}</p></details></div>`;
   }
   function lcText(o) {
     const r = RT.lcLoss(model.p, o); if (!r) return null;
-    return r[1] < 0.05 ? tr.t('lc_none') : tr.t('lc_txt').replace('{a}', r[0].toFixed(1)).replace('{b}', r[1].toFixed(1));
+    if (r[1] < 0.05) return tr.t('lc_none');
+    const a = tr.f1(r[0]), b = tr.f1(r[1]);
+    return a === b ? choiceText('περίπου', 'about') + ' −' + a + ' %' : tr.t('lc_txt').replace('{a}', a).replace('{b}', b);
   }
   window.__rtgapLc = lcText;
   const lcHtml = (o) => { const x = lcText(o); return x ? `<dt>${esc(tr.t('lc'))}</dt><dd>${esc(x)} ${refs(['RCR19'])}<div class="small">${esc(tr.t('lc_hint'))}</div></dd>` : ''; };
   function handText(p, o, t) {
     const w = RT.worksheet(p, o.course, t), L = tr.t; if (!w) return '–';
-    const lines = [t.name + '  (α/β = ' + t.ab + ' Gy)'];
+    const lines = [tr.tissue(t.name) + '  (α/β = ' + t.ab + ' Gy)'];
     for (const x of w.terms) {
       if (x.mixed) lines.push(x.n + ' × [' + x.m + ' fx]  → ' + x.bed.toFixed(2));
       else if (x.lql && x.m === 1) lines.push(x.n + ' × ' + x.d.toFixed(2) + ' Gy (LQ-L, d > dT = ' + (+w.dt.toFixed(2)) + '): ' + x.n + '·[' + (+w.dt.toFixed(2)) + '·(1 + ' + (+w.dt.toFixed(2)) + '/' + t.ab + ') + (1 + 2·' + (+w.dt.toFixed(2)) + '/' + t.ab + ')·(' + x.d.toFixed(2) + ' − ' + (+w.dt.toFixed(2)) + ')] = ' + x.bed.toFixed(2));
@@ -4614,7 +4688,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     if (w.loss > 0 || w.K > 0) lines.push('− ' + L('hand_rep') + ': K·(T − Tk) = ' + w.K.toFixed(2) + '·(' + w.T + ' − ' + w.tk + ') = ' + w.loss.toFixed(2));
     lines.push('BED = ' + w.bed.toFixed(2) + ' Gy' + t.ab + '   →   ' + (RT.hasTime(t) ? L('eq_time') : 'EQD2') + ' = BED / ' + RT.referenceFactor(t.ab, w.dt).toFixed(4) + ' = ' + w.eqd2.toFixed(2) + ' Gy');
     if (w.terms.some((x) => x.m > 1 && x.theta)) lines.push('θ = exp(−ln2 · ' + w.bidH + ' h / ' + t.repairH + ' h) = ' + w.theta.toFixed(3));
-    return lines.join('\n');
+    return tr.loc(lines.join('\n'));
   }
   window.__rtgapHand = handText;
   // Display preference is independent of case data, exports and calculation state.
@@ -4638,10 +4712,10 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     const ab=(v,label,levels)=>row(label+' · α/β',levels,z=>({...v,ab:v.ab*z}),'×');
     ab(t,p.rx.multilevel?t.name:choiceText('Όγκος','Tumour'),g.tumour_alpha_beta);
     if(RT.hasTime(t)){
-      row('Dprolif',g.repopulation,z=>({...t,dprolif:t.dprolif*z}),'×');
+      row(choiceText('Επαναπληθυσμός (Dprolif)','Repopulation (Dprolif)'),g.repopulation,z=>({...t,dprolif:t.dprolif*z}),'×');
       row('Tₖ',g.kickoff_shift_days,z=>({...t,tk:Math.max(0,t.tk+z)}),choiceText(' ημ.',' d'));
     }
-    p.oars.forEach((v,i)=>ab(v,(i+1)+'. '+v.name,g.late_alpha_beta));
+    p.oars.forEach((v,i)=>ab(v,(i+1)+'. '+tr.tissue(v.name),g.late_alpha_beta));
     if(!series.length)return '';
     const scale=Math.max(.001,...series.flatMap(r=>r.samples.map(v=>Math.abs(v.delta))));
     const render=({title,unit,samples})=>{
@@ -4663,7 +4737,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     const p = m.p, L = tr.t;
     const shortcut = !printing && m.base && m.sel && p.remaining ?
       '<button type="button" class="ef-jump" data-review="effect">'+
-      choiceText('EQD2 ανά ιστό','Tissue EQD2')+'</button><button type="button" class="ef-jump analyse-jump" data-review="sensitivity">'+choiceText('Ευαισθησία','Sensitivity')+'</button>' : '';
+      choiceText('EQD2 ανά ιστό','Tissue EQD2')+'</button>' : '';
     const heading = `<h2>${esc(L('schedule_title'))}</h2>`;
     const title = printing ? heading : `<div class="schedule-head">${heading}
       <div class="seg lite" role="group" aria-label="${esc(L('layout'))}">
@@ -4730,14 +4804,71 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       : rec&&!same
       ? '<button type="button" class="btn sm" data-opt="'+esc(rec.key)+'">'+choiceText('Επιλογή πρότασης','Select suggestion')+'</button>':'';
     const actions=tab==='rep'?'':'<button type="button" class="btn sm" data-review="report">'+choiceText('Στην αναφορά','Open report')+'</button>';
-    const effect=m.base?'<button type="button" class="btn sm" data-review="effect">'+choiceText('Επίδραση στους ιστούς','Tissue effects')+'</button>':'';
     const compare=m.dec.feasible.length+m.dec.rejected.length>1
-      ? '<button type="button" class="btn sm" data-review="compare">'+choiceText('Σύγκριση Α / Β','Compare A / B')+'</button>':'';
-    return '<section id="choice" class="card'+(same&&!stale?'':' alternative')+'" aria-label="'+label+'">'+
+      ? '<button type="button" class="btn sm" data-review="compare">'+choiceText('Σύγκριση','Compare')+'</button>':'';
+    const buttons='<div class="choice-actions">'+review+compare+actions+'</div>';
+    // The suggestion is already on screen. Its title comes back only when something else is selected.
+    if(same&&!stale)return '<section id="choice" class="plain" aria-label="'+label+'"><span role="status">'+status+'</span>'+buttons+'</section>';
+    return '<section id="choice" class="card alternative" aria-label="'+label+'">'+
       '<div class="choice-body"><div class="choice-title">'+label+'<span role="status">'+status+'</span></div>'+
-      '<b>'+esc(tr.optTitle(pick))+'</b><small>'+esc(choiceSummary(m,pick))+'</small>'+
-      (rec&&!same?'<small>'+choiceText('Πρόταση RTGap','RTGap suggestion')+' · '+esc(tr.optTitle(rec))+'</small>':'')+
-      '</div><div class="choice-actions">'+review+effect+compare+actions+'</div></section>';
+      '<b>'+esc(tr.optTitle(pick))+'</b><small>'+esc(choiceSummary(m,pick))+'</small></div>'+buttons+'</section>';
+  }
+  // ---- the card that is read first: what happened, what is suggested, what it costs, what has to be done
+  const dayList=(days,max=4)=>days.slice(0,max).map(tr.dshort).join(', ')+(days.length>max?' +'+(days.length-max):'');
+  const doseChanged=(p,o)=>Math.abs(o.scale-p.s0)>1e-5;
+  function verdict(m){
+    const p=m.p,o=m.dec.recommended,max=p.rules.max;
+    if(!o)return m.dec.status==='no_gap'?['ok','']:['bad',''];
+    if(max!=null&&o.ext>max)return ['bad',choiceText('Παράταση πάνω από το επιτρεπτό όριο','Prolongation beyond the allowance')];
+    const notes=[doseChanged(p,o)?choiceText('Αλλάζει η δόση ανά κλάσμα','Dose per fraction changes'):choiceText('Ίδια δόση ανά κλάσμα','Same dose per fraction')];
+    const longer=o.ext>(p.rules.ideal||0);
+    if(max!=null)notes.push(longer?choiceText('παράταση πάνω από το ιδανικό, μέσα στο μέγιστο','prolongation above the ideal, within the maximum'):choiceText('παράταση μέσα στο ιδανικό όριο','prolongation within the ideal limit'));
+    else if(longer)notes.push(choiceText('χωρίς όριο παράτασης για αυτόν τον εντοπισμό','no prolongation limit for this site'));
+    return [doseChanged(p,o)||longer?'warn':'ok',notes.join(' · ')];
+  }
+  function whatHappened(m){
+    const p=m.p,parts=[],n=p.interruptions.reduce((a,x)=>a+x[2],0);
+    if(n)parts.push((n===1?choiceText('Χάθηκε 1 κλάσμα','1 fraction missed'):choiceText('Χάθηκαν '+n+' κλάσματα',n+' fractions missed'))+' ('+
+      p.interruptions.map(x=>tr.dshort(x[0])+(x[1]!==x[0]?'–'+tr.dshort(x[1]):'')).join(', ')+')');
+    if(p.doseErrors.length)parts.push(choiceText('λάθος δόσης στις ','dose error on ')+dayList(p.doseErrors.map(e=>e.day)));
+    let text=parts.join(' · ');
+    text=text.charAt(0).toUpperCase()+text.slice(1);
+    if(m.base&&m.base.end!=null&&m.base.ext>0)text+='. '+choiceText('Χωρίς αντιστάθμιση η θεραπεία τελειώνει ','Without compensation the course ends ')+tr.dshort(m.base.end)+' ('+tr.sgi(m.base.ext)+' '+tr.t('days')+')';
+    return text&&text+'.';
+  }
+  function whatItCosts(m){
+    const p=m.p,rec=m.dec.recommended,o=rec||m.base,b=m.base;
+    if(!o||!p.remaining)return '';
+    const tum=p.rx.multilevel?tr.tissue(p.tumour.name):choiceText('Όγκος','Tumour');
+    const late=o.oars.length?o.oars.reduce((a,r)=>r.deltaPct>a.deltaPct?r:a):null;
+    const row=(name,r,ref)=>'<span class="cost">'+esc(name)+' <b>'+tr.sg(r.delta)+' Gy</b>'+(ref&&tr.sg(ref.delta)!==tr.sg(r.delta)?' <small>'+choiceText('αντί ','instead of ')+tr.sg(ref.delta)+'</small>':'')+'</span>';
+    return (rec?'':'<span class="cost">'+choiceText('Αν δεν γίνει τίποτα:','If nothing is done:')+'</span>')+
+      row(tum,o.tumour,rec&&b!==o?b.tumour:null)+(late?row(tr.tissue(late.name),late,rec&&b!==o?b.oars[o.oars.indexOf(late)]:null):'')+
+      '<small class="unit">'+choiceText('EQD2 σε σχέση με το αρχικό πλάνο','EQD2 against the original plan')+(RT.hasTime(p.tumour)?'':choiceText('. Χωρίς παράγοντα χρόνου για τον όγκο','. No time factor for the tumour'))+'</small>';
+  }
+  function todoHtml(m){
+    const p=m.p,rec=m.dec.recommended,own=m.explicit&&m.sel&&!needsChoice(m)?m.sel:null,o=own||rec;
+    if(printing||!p.remaining||m.dec.status==='no_gap')return '';
+    const T=choiceText,items=[],go=(k,label)=>' <button type="button" class="linkbtn" data-review="'+k+'">'+label+'</button>';
+    if(!o){
+      items.push(esc(T('Ο θεράπων ιατρός και ο φυσικός επιλέγουν σχήμα.','The treating clinician and the physicist choose a schedule.'))+go('compare',T('Σύγκριση επιλογών','Compare options')));
+      items.push(esc(T('Μετά την επιλογή εμφανίζονται εδώ τα βήματα για το συγκεκριμένο σχήμα.','Once a schedule is chosen, its steps appear here.')));
+    }else{
+      const days=f=>[...new Set(o.newFx.filter(f).map(x=>x.day))],count=new Map();
+      o.newFx.forEach(f=>count.set(f.day,(count.get(f.day)||0)+1));
+      const wk=days(f=>RT.weekday(f.day)>4),bid=[...count].filter(x=>x[1]>1).map(x=>x[0]);
+      items.push(esc(T('Ο θεράπων ιατρός εγκρίνει το σχήμα.','The treating clinician approves the schedule.')));
+      if(doseChanged(p,o))items.push(esc(p.rx.multilevel?T('Νέο πλάνο στο TPS με τις νέες δόσεις ανά κλάσμα: MU, κανονικοποίηση, όρια OAR.','New TPS plan with the new doses per fraction: MU, normalisation, OAR limits.')
+        :T('Νέο πλάνο στο TPS για '+tr.f2(o.d)+' Gy ανά κλάσμα: MU, κανονικοποίηση, όρια OAR.','New TPS plan for '+tr.f2(o.d)+' Gy per fraction: MU, normalisation, OAR limits.')));
+      if(wk.length)items.push(esc(T('Επιβεβαίωση ότι το τμήμα λειτουργεί: ','Confirm that the department is open: ')+dayList(wk)+'.'));
+      if(bid.length)items.push(esc(T('Τουλάχιστον '+tr.loc(Math.max(6,p.c.bid_interval_h))+' ώρες ανάμεσα στα δύο κλάσματα: ','At least '+Math.max(6,p.c.bid_interval_h)+' h between the two fractions: ')+dayList(bid)+'.'));
+      if(o.family==='baseline')items.push(esc(T('Συνέχιση της θεραπείας όπως σχεδιάστηκε, με νέα λήξη ','Continue as planned, with a new end date of ')+tr.date(o.end)+'.'));
+      else items.push(esc(T('Ανεξάρτητος έλεγχος από δεύτερο φυσικό.','Independent check by a second physicist.')));
+      if(o.family!=='baseline')items.push(esc(T('Φύλλο συνεδριών για τους τεχνολόγους.','Treatment sheet for the radiographers.'))+go('report',T('Αναφορά και φύλλο','Report and sheet')));
+    }
+    const notes=o?o.warnings.filter(w=>w.code!=='w_replan'):[];
+    return '<section class="todo" aria-labelledby="todo-title"><h3 id="todo-title">'+T('Τι πρέπει να γίνει','What has to be done')+(own&&own!==rec?' <small>'+T('για το σχήμα που επιλέξατε','for the schedule you selected')+'</small>':'')+'</h3><ol>'+
+      items.map(x=>'<li>'+x+'</li>').join('')+'</ol>'+(notes.length?'<ul class="warn cautions">'+notes.map(w=>'<li>'+esc(tr.reason(w))+refs(w.refs)+'</li>').join('')+'</ul>':'')+'</section>';
   }
   function exportContext(m){
     const rec=m.dec.recommended, pick=m.sel;
@@ -4812,20 +4943,27 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     const brief = compact && !printing && p.remaining && m.base;
     const hasSensitivity = m.sens && rec && rec.family !== 'baseline';
     const pill = hasSensitivity ? `<span class="pill ${m.sens.sameFraction >= 0.9 ? 'c3' : 'c2'}">${esc(L(m.sens.sameFraction >= 0.9 ? 'robust_yes' : 'robust_no'))}</span>` : '';
-    const collapse = brief && (hasSensitivity || m.rec0 != null);
-    let h = `<div id="vbar">${vbarInner()}</div>` + scheduleImpact(m);
-    if (!empty || printing) h += `<div class="card decision ${dec.status}" id="decision">
-      ${rec && m.sel && rec.key !== m.sel.key ? `<strong class="distinct">${esc(m.explicit?L('other_sel'):choiceText('Η πρόταση διαφέρει από την προεπισκόπηση.','The suggestion differs from the preview.'))}</strong>` : ''}
-      <div class="status">${esc(L('st_' + dec.status))}</div><div class="headline">${esc(tr.head(dec.head))}</div>
-      ${rec && rec.family !== 'baseline' ? `<p class="subline">${esc(tr.optShort(rec))}</p><p class="small" style="margin:0 0 8px">${esc(L('dec_note'))}</p>` : ''}
-      ${collapse ? `<details data-fold="proposalDetail" ${fold('proposalDetail')}><summary class="small">${pill} ${esc(L('proposal_detail'))}</summary>` : ''}
-      ${hasSensitivity ? `<p class="small" style="margin:0 0 8px">${collapse ? '' : pill} ${esc(choiceText('Πρόταση RTGap','RTGap suggestion'))} · ${esc(L('unc'))} (${m.sens.n}): Δ ${esc(p.tumour.name === p.rx.primary || !p.rx.multilevel ? L('col_t').toLowerCase() : p.tumour.name)} ${tr.sg(m.sens.tumourPctRange[0])} … ${tr.sg(m.sens.tumourPctRange[1])} %${p.oars.length ? `, Δ ${esc(p.oars[0].name)} ${tr.sg(m.sens.oarPctRanges[p.oars[0].name][0])} … ${tr.sg(m.sens.oarPctRanges[p.oars[0].name][1])} %` : ''}; ${esc(L(brief ? 'method_same' : 'unc_same'))} ${Math.round(100 * m.sens.sameFraction)} %.</p>` : ''}
-      ${m.rec0 != null ? `<p class="small" style="margin:0 0 8px">${esc(L('rec_line'))} ${refs(['PUTORA'])}: <b>${Math.round(100 * m.rec0)} %</b> ${esc(L('rec_fixed'))}${m.rec5 != null && m.rec5 > m.rec0 + 0.005 ? `, <b>${Math.round(100 * m.rec5)} %</b> ${esc(L('rec_5'))}` : ''}.${m.base && lcText(m.base) ? ` ${esc(L('ch_uncomp'))}: ${esc(L('lc').toLowerCase())} ${esc(lcText(m.base))}.` : ''}</p>` : ''}
-      ${collapse ? '</details>' : ''}
-      ${!printing && rec && rec.warnings.length ? `<details class="model-detail cautions" data-fold="suggestionChecks" ${fold('suggestionChecks')}><summary>${state.lang==='el'?'Επισημάνσεις για την πρόταση':'Checks for this suggestion'} (${rec.warnings.length})</summary><ul class="warn">${rec.warnings.map(w=>`<li>${esc(tr.reason(w))}${refs(w.refs)}</li>`).join('')}</ul></details>` : ''}
-      ${dec.candidates.length ? `<p class="small">${esc(L('weigh'))}: ${dec.candidates.map((o) => `<a href="#detail" data-opt="${o.key}">${esc(tr.optTitle(o))}</a>`).join(' · ')}</p>` : ''}
-      <details data-fold="why" ${completed ? 'open' : fold('why')}><summary class="small">${esc(L('why'))} (${dec.trace.length})</summary><ol class="trace">${dec.trace.map((s) => `<li>${esc(tr.trace(s))}${refs(s.refs)}</li>`).join('')}</ol></details></div>`;
-    if (p.inputWarnings.length) h += `<div class="card"><h2>${esc(L('input_checks'))}</h2><ul class="warn" style="margin-top:0">${p.inputWarnings.map((w) => `<li>${esc(tr.issue(w))}</li>`).join('')}</ul></div>`;
+    const [tone, toneText] = verdict(m), differs = rec && m.sel && rec.key !== m.sel.key;
+    const line = (el, en, body) => body ? `<div><dt>${choiceText(el, en)}</dt><dd>${body}</dd></div>` : '';
+    let h = `<div id="vbar">${vbarInner()}</div>`;
+    if (!empty || printing) h += `<div class="card decision ${dec.status} tone-${tone}" id="decision">
+      ${differs ? `<a class="distinct" id="different-choice" href="#choice">${esc(m.explicit ? choiceText('Έχετε επιλέξει άλλο σχήμα','You selected another schedule') : choiceText('Η προεπισκόπηση δείχνει άλλο σχήμα','The preview shows another schedule'))} · ${esc(tr.optTitle(m.sel))}</a>` : ''}
+      <div class="status"><i aria-hidden="true">${tone === 'ok' ? '✓' : '!'}</i>${esc(L('st_' + dec.status))}</div>
+      <dl class="verdict">
+      ${line('Τι έγινε', 'What happened', esc(whatHappened(m)))}
+      ${line(rec ? 'Τι προτείνεται' : 'Απόφαση', rec ? 'What is suggested' : 'Decision', `<span class="headline">${esc(tr.head(dec.head))}</span>${rec ? `<span class="subline">${esc(tr.optShort(rec))}</span>` : ''}${toneText ? `<span class="tone">${esc(toneText)}</span>` : ''}${dec.candidates.length ? `<span class="small weigh">${esc(L('weigh'))}:${dec.candidates.map((o) => `<a href="#detail" data-opt="${o.key}">${esc(tr.optTitle(o))}</a>`).join('')}</span>` : ''}`)}
+      ${line('Τι κοστίζει', 'What it costs', whatItCosts(m))}
+      </dl>
+      ${todoHtml(m)}
+      ${hasSensitivity || m.rec0 != null ? `<details data-fold="proposalDetail" ${printing ? 'open' : fold('proposalDetail')}><summary class="small">${choiceText('Λεπτομέρειες για τον φυσικό','Details for the physicist')}</summary>
+      ${hasSensitivity ? `<p class="small">${pill} ${esc(L('unc'))} (${m.sens.n}): Δ ${esc(p.tumour.name === p.rx.primary || !p.rx.multilevel ? L('col_t').toLowerCase() : tr.tissue(p.tumour.name))} ${tr.sg(m.sens.tumourPctRange[0])} … ${tr.sg(m.sens.tumourPctRange[1])} %${p.oars.length ? `, Δ ${esc(tr.tissue(p.oars[0].name))} ${tr.sg(m.sens.oarPctRanges[p.oars[0].name][0])} … ${tr.sg(m.sens.oarPctRanges[p.oars[0].name][1])} %` : ''}; ${esc(L(brief ? 'method_same' : 'unc_same'))} ${Math.round(100 * m.sens.sameFraction)} %.</p>` : ''}
+      ${m.rec0 != null ? `<p class="small">${esc(L('rec_line'))} ${refs(['PUTORA'])}: <b>${Math.round(100 * m.rec0)} %</b> ${esc(L('rec_fixed'))}${m.rec5 != null && m.rec5 > m.rec0 + 0.005 ? `, <b>${Math.round(100 * m.rec5)} %</b> ${esc(L('rec_5'))}` : ''}.${m.base && lcText(m.base) ? ` ${esc(choiceText('Χωρίς αντιστάθμιση','Without compensation'))}: ${esc(L('lc').toLowerCase())} ${esc(lcText(m.base))}.` : ''}</p>` : ''}</details>` : ''}
+      <details data-fold="why" ${completed ? 'open' : fold('why')}><summary class="small">${esc(L('why'))} (${dec.trace.length})</summary><ol class="trace">${dec.trace.map((s) => `<li>${esc(tr.trace(s))}${refs(s.refs)}</li>`).join('')}</ol></details>
+      ${rec && rec.family !== 'baseline' ? `<p class="small dec-note">${esc(L('dec_note'))}</p>` : ''}</div>`;
+    h += scheduleImpact(m);
+    // With nothing marked yet, "everything counts as delivered" is an instruction and not a warning.
+    const inputWarnings = p.inputWarnings.filter((w) => !(empty && w.code === 'v_all_delivered'));
+    if (inputWarnings.length) h += `<div class="card"><h2>${esc(L('input_checks'))}</h2><ul class="warn" style="margin-top:0">${inputWarnings.map((w) => `<li>${esc(tr.issue(w))}</li>`).join('')}</ul></div>`;
     if (m.given && m.given.rejected.length) {
       h += '<div class="card decision error" id="given-excluded" role="status"><div class="status">' +
         esc(L('given_excluded')) + '</div><ul class="err">' +
@@ -4848,11 +4986,11 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       if (m.sel) B.det += detailHtml(m.sel);
       if (m.displayGrid) {
         const s = m.displayGrid, g = s.grid;
-        B.sens += `<div class="card"><h2>${esc(L('robust'))}</h2><p class="hint">${s.n} ${esc(L('rob_grid'))}: ${esc(L('g_ab'))} ${g.tumour_alpha_beta.join(', ')}; ${esc(L('g_rep'))} ${g.repopulation.join(', ')}; ${esc(L('g_tk'))} ${g.kickoff_shift_days.join(', ')}; ${esc(L('g_late'))} ${g.late_alpha_beta.join(', ')}.</p>
+        B.sens += `<div class="card"><h2>${esc(L('robust'))}</h2><p class="hint">${s.n} ${esc(L('rob_grid'))}: ${esc(L('g_ab'))} ${tr.loc(g.tumour_alpha_beta.join(' · '))}; ${esc(L('g_rep'))} ${tr.loc(g.repopulation.join(' · '))}; ${esc(L('g_tk'))} ${g.kickoff_shift_days.join(' · ')}; ${esc(L('g_late'))} ${tr.loc(g.late_alpha_beta.join(' · '))}.</p>
           <p style="margin:0 0 8px">${esc(L('rob_line'))} <b>${esc(viewLabel(m))} · ${esc(tr.optTitle(s.option))}</b></p>
           <div class="scroll"><table><thead><tr><th>${esc(L('tissues'))}</th><th>Δ EQD2 (Gy)</th><th>Δ %</th></tr></thead><tbody>
-          <tr><td>${esc(p.tumour.name)}</td><td class="n">${tr.sg(s.tumourRange[0])} … ${tr.sg(s.tumourRange[1])}</td><td class="n">${tr.sg(s.tumourPctRange[0])} … ${tr.sg(s.tumourPctRange[1])}</td></tr>
-          ${Object.keys(s.oarRanges).map((k) => `<tr><td>${esc(k)}</td><td class="n">${tr.sg(s.oarRanges[k][0])} … ${tr.sg(s.oarRanges[k][1])}</td><td class="n">${tr.sg(s.oarPctRanges[k][0])} … ${tr.sg(s.oarPctRanges[k][1])}</td></tr>`).join('')}</tbody></table></div>
+          <tr><td>${esc(tr.tissue(p.tumour.name))}</td><td class="n">${tr.sg(s.tumourRange[0])} … ${tr.sg(s.tumourRange[1])}</td><td class="n">${tr.sg(s.tumourPctRange[0])} … ${tr.sg(s.tumourPctRange[1])}</td></tr>
+          ${Object.keys(s.oarRanges).map((k) => `<tr><td>${esc(tr.tissue(k))}</td><td class="n">${tr.sg(s.oarRanges[k][0])} … ${tr.sg(s.oarRanges[k][1])}</td><td class="n">${tr.sg(s.oarPctRanges[k][0])} … ${tr.sg(s.oarPctRanges[k][1])}</td></tr>`).join('')}</tbody></table></div>
           <p style="margin:12px 0 6px">${esc(choiceText('Αυτόματη απόφαση RTGap','Automatic RTGap decision'))} · ${esc(L('rob_same'))} <b>${Math.round(100 * s.sameFraction)} %</b>.</p>
           <div class="scroll"><table><thead><tr><th>${esc(L('rob_dec'))}</th><th>${esc(L('rob_cases'))}</th><th>${esc(L('rob_drange'))}</th></tr></thead><tbody>${s.decisions.map((d) => `<tr><td>${esc(d.o ? tr.optTitle(d.o) : L('st_clinical_decision'))}</td><td class="n">${d.count} / ${s.n}</td><td class="n">${d.o ? tr.f2(d.dRange[0]) + '–' + tr.f2(d.dRange[1]) : '–'}</td></tr>`).join('')}</tbody></table></div></div>`;
       }
@@ -4869,19 +5007,21 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
         <label class="btn" style="position:relative;overflow:hidden">${esc(L('import'))}<input type="file" id="imp" accept=".json,application/json" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label></div>
       <p class="small" style="margin:10px 0 0">${esc(L('checksum'))}: <span class="num" style="word-break:break-all">${m.checksum}</span> · RTGap ${RT.VERSION}</p></div>`;
     B.rep += shareHtml() + savedHtml();
-    const wantPre = ((state.ui && state.ui.tab) === 'an') || !(B.det + B.chart + B.opts);
     const onAn = (state.ui && state.ui.tab) === 'an';
-    const panes = { plan: effects(m, m.base, m.sel) + B.det + B.chart, opts: B.opts + B.map, an: completed ? '' : (onAn&&!printing?parameterView(m):'') + B.sens + (onAn && p.remaining && m.base ? mcHtml(m) : '') + B.scen + (wantPre ? preflightHtml() : ' '), rep: B.rep };
-    const avail = ['plan', 'opts', 'an', 'rep'].filter((k) => panes[k]);
+    const work = !!(B.det || B.chart || B.opts);
+    const researchNote = `<div class="card research-note"><p>${choiceText('Εργαλεία για έρευνα και διερεύνηση του μοντέλου. Δεν αλλάζουν την πρόταση και δεν χρειάζονται για την απόφαση.','Tools for research and for exploring the model. They do not change the suggestion and are not needed for the decision.')}</p></div>`;
+    const panes = { plan: effects(m, m.base, m.sel) + B.det + B.chart + (work ? '' : preflightHtml()), opts: B.opts + B.scen + B.map, rep: B.rep,
+      an: completed || !work ? '' : !onAn ? ' ' : researchNote + '<div id="fixed-dose-card"></div>' + parameterView(m) + B.sens + (p.remaining && m.base ? mcHtml(m) : '') + preflightHtml() };
+    const avail = ['plan', 'opts', 'rep', 'an'].filter((k) => panes[k]);
     let tab = (state.ui && state.ui.tab) || 'plan'; if (!avail.includes(tab)) tab = avail[0];
     if(printing&&(needsChoice(m)||document.body.classList.contains('updating-case')||Object.keys(invalid).length)){
       out.textContent=choiceText('Ελέγξτε τα στοιχεία και επιβεβαιώστε το σχήμα πριν από την εκτύπωση.',
                                  'Check inputs and confirm the schedule before printing.');
       return;
     }
-    if (printing) { out.innerHTML = `<pre class="printsum">${esc(summaryText())}</pre>` + h + avail.map((k) => `<h2 class="printh">${esc(L('tab_' + k))}</h2>` + (k === 'an' ? B.sens + B.scen + preflightHtml() : panes[k])).join(''); out.querySelectorAll('details[data-fold="why"]').forEach((d) => { d.open = true; }); drawChart(); drawMap(); return; }
+    if (printing) { out.innerHTML = `<pre class="printsum">${esc(summaryText())}</pre>` + h + avail.map((k) => `<h2 class="printh">${esc(L('tab_' + k))}</h2>` + (k === 'an' ? B.sens + preflightHtml() : panes[k])).join(''); out.querySelectorAll('details[data-fold="why"]').forEach((d) => { d.open = true; }); drawChart(); drawMap(); return; }
     if (empty) h += `<details class="card" data-fold="caseTools" ${fold('caseTools')}><summary>${esc(L('case_tools'))}</summary>`;
-    if (avail.length > 1) h += `<div class="tabs" role="tablist" id="tabs">${avail.map((k) => `<button type="button" role="tab" data-act="tab" data-tab="${k}" aria-selected="${k === tab}">${esc(L('tab_' + k))}${k === 'opts' ? ` <span class="cnt">${dec.feasible.length}</span>` : ''}</button>`).join('')}</div>`;
+    if (avail.length > 1) h += `<div class="tabs" role="tablist" id="tabs">${avail.map((k) => `<button type="button" role="tab" data-act="tab" data-tab="${k}"${k === 'an' ? ' class="research-tab"' : ''} aria-selected="${k === tab}">${esc(L('tab_' + k))}${k === 'opts' ? ` <span class="cnt">${dec.feasible.length}</span>` : ''}</button>`).join('')}</div>`;
     h += `<div class="pane" role="tabpanel">${panes[tab]}</div>`;
     if (empty) h += '</details>';
     out.innerHTML = '<div id="impact" tabindex="-1">'+h.slice(0,splitAt)+'</div><div id="review" tabindex="-1"><a class="return-link" href="#sec-3">'+(state.lang==='el'?'Επιστροφή στο ημερολόγιο':'Back to calendar')+'</a>'+choicePanel(m,tab)+h.slice(splitAt)+'</div>';
@@ -4893,12 +5033,13 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     const dp = dpNow(), tk = state.tumour.tk == null ? 0 : state.tumour.tk;
     return (site.published_time_factors || []).find((o) => o.kickoff_days === tk && (o.dprolif_eqd2_per_day == null || (dp != null && Math.abs(o.dprolif_eqd2_per_day - dp) < 5e-4))) || null;
   }
+  const axisNum = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + tr.loc(Math.abs(v));
   function ptfHtml(site) {
     const L = tr.t, list = site.published_time_factors || [], day = state.lang === 'el' ? 'ημέρα' : 'day', on = ptfApplied(site);
     if (!list.length) return site.category === 1 ? `<p class="small" style="margin:-4px 0 12px">${esc(L('ptf_none'))}</p>` : '';
-    const rng = (a) => { const two = a.some((x) => Math.abs(x * 10 - Math.round(x * 10)) > 1e-9); return a.map((x) => (two ? x.toFixed(2) : String(x))).join('–'); };
+    const rng = (a) => { const two = a.some((x) => Math.abs(x * 10 - Math.round(x * 10)) > 1e-9); return a.map((x) => (two ? tr.f2(x) : tr.loc(x))).join('–'); };
     const row = (o, i) => {
-      const v = o.dprolif_eqd2_per_day != null ? `<b>${o.dprolif_eqd2_per_day} Gy/${day}</b>${o.ci ? ` (95 % CI ${rng(o.ci)})` : ''}, ` : '';
+      const v = o.dprolif_eqd2_per_day != null ? `<b>${tr.loc(o.dprolif_eqd2_per_day)} Gy/${day}</b>${o.ci ? ` (95 % CI ${rng(o.ci)})` : ''}, ` : '';
       const k = `T<sub>k</sub> <b>${o.kickoff_days}</b> ${esc(L('days'))}${o.kickoff_ci ? ` (95 % CI ${rng(o.kickoff_ci)})` : o.kickoff_range ? ` (${rng(o.kickoff_range)})` : ''}`;
       return `<li${o === on ? ' class="on"' : ''}><span>${v}${k}${refs([o.source])}<br><span class="small">${esc(L('ptf_scope')[o.scope] || '')}</span></span><button type="button" class="btn sm" data-act="tf" data-i="${i}"${o === on ? ' disabled' : ''}>${esc(L(o === on ? 'ptf_on' : o.dprolif_eqd2_per_day != null ? 'ptf_apply' : 'ptf_apply_tk'))}</button></li>`;
     };
@@ -4954,7 +5095,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       const W = 600, LW = 215, RH = 30, H = rows.length * RH + 34, X = (v) => LW + (v - lo) / (hi - lo) * (W - LW - 14);
       const step = (() => { const raw = (hi - lo) / 5, e = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / e; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * e; })();
       let g = '';
-      for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) { const vv = Math.abs(v) < 1e-9 ? 0 : v; g += `<line x1="${X(vv).toFixed(1)}" x2="${X(vv).toFixed(1)}" y1="4" y2="${H - 26}" class="${vv === 0 ? 'mc-zero' : 'mc-grid'}"/><text x="${X(vv).toFixed(1)}" y="${H - 12}" class="mc-tick" text-anchor="middle">${(vv > 0 ? '+' : '') + (+vv.toFixed(2))}</text>`; }
+      for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) { const vv = Math.abs(v) < 1e-9 ? 0 : v; g += `<line x1="${X(vv).toFixed(1)}" x2="${X(vv).toFixed(1)}" y1="4" y2="${H - 26}" class="${vv === 0 ? 'mc-zero' : 'mc-grid'}"/><text x="${X(vv).toFixed(1)}" y="${H - 12}" class="mc-tick" text-anchor="middle">${axisNum(+vv.toFixed(2))}</text>`; }
       rows.forEach((w, i) => {
         const y = 4 + i * RH + RH / 2, lab = name(w.x), short = lab.length > 34 ? lab.slice(0, 33) + '…' : lab;
         const tip = `${lab}: ${L('mc_median')} ${tr.sg(w.q[2])}${unit}, 5–95 % ${tr.sg(w.q[0])} … ${tr.sg(w.q[4])}${unit}`;
@@ -4976,7 +5117,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     const same = (a, b) => { for (let k = 0; k < r.n; k++) if (Math.abs(res[a].tumour[k] - res[b].tumour[k]) > 1e-3 || Math.abs(res[a].late[k] - res[b].late[k]) > 1e-3) return false; return true; };
     const pairs = []; if (iS >= 0 && iR >= 0 && !same(iS, iR)) pairs.push(pair(iS, iR)); if (iS >= 0 && iB >= 0 && iB !== iS) pairs.push(pair(iS, iB));
     if (pairs.length) h += `<ul class="mc-pairs">${pairs.join('')}</ul>`;
-    const sd = r.sd, sp = r.spread, f = (v) => '×/÷ ' + Math.exp(1.645 * v * sp).toFixed(2), src = c.src || {};
+    const sd = r.sd, sp = r.spread, f = (v) => '×/÷ ' + tr.f2(Math.exp(1.645 * v * sp)), src = c.src || {};
     const tag = (id) => (id ? ` <span class="mc-lit">${esc(L('mc_pub'))}${refs([id])}</span>` : ` <span class="mc-asm">${esc(L('mc_asm'))}</span>`);
     const pm = Math.round(100 * 1.96 * 0.5 / Math.sqrt(r.n));
     h += `<p class="small" style="margin:8px 0 0">${esc(L('mc_assume'))}</p><ul class="mc-widths small"><li>α/β ${esc(L('col_t'))} ${f(sd.tumour_alpha_beta)}${tag(null)}</li>${r.time ? `<li>${esc(L('mc_rep'))} ${f(sd.repopulation)}${tag(src.rep)}</li><li>T<sub>k</sub> ± ${(1.645 * sd.kickoff_days * sp).toFixed(0)} ${esc(L('days'))}${tag(src.tk)}</li>` : ''}<li>α/β ${esc(L('mc_late_s'))} ${f(sd.late_alpha_beta)}${tag(null)}</li></ul>
@@ -5037,7 +5178,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
   }
   // ---- two schedules side by side
   function effects(m, a, b, pair = false) {
-    return window.RTEffects.render(m, a, b, pair, { lang: state.lang, tr: {...tr,t:k=>k==='sel_end'?viewLabel(m):tr.t(k)}, esc, hasTime: RT.hasTime });
+    return window.RTEffects.render(m, a, b, pair, { lang: state.lang, tr: {...tr,t:k=>k==='sel_end'?viewLabel(m):tr.t(k)}, title: pair || printing, esc, hasTime: RT.hasTime });
   }
   function compareHtml(m) {
     const L = tr.t, p = m.p, dec = m.dec, all = dec.feasible.concat(dec.rejected); if (all.length < 2) return '';
@@ -5055,8 +5196,8 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       [L('cmp_wkend'), o => String(o.nSat + o.nSun)],
       [L('cmp_bid'), o => String(o.nBid)],
       [(p.rx.multilevel ? p.tumour.name : L('col_t'))+' · Δ EQD2 (Gy)', o => tr.sg(o.tumour.delta)],
-      ...A.levels.map((r,i) => [r.name+' · Δ EQD2 (Gy)', o => tr.sg(o.levels[i].delta)]),
-      ...A.oars.map((r,i) => [r.name+' · Δ %', o => tr.sg(o.oars[i].deltaPct)]),
+      ...A.levels.map((r,i) => [tr.tissue(r.name)+' · Δ EQD2 (Gy)', o => tr.sg(o.levels[i].delta)]),
+      ...A.oars.map((r,i) => [tr.tissue(r.name)+' · Δ %', o => tr.sg(o.oars[i].deltaPct)]),
       [L('acute_row')+' · Δ %', o => tr.sg(o.weeklyInc)],
       [L('cmp_warn'), o => String(o.warnings.length + o.rejected.length)]
     ];
@@ -5090,7 +5231,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       [L('kpi_missed'), `<b>${nMiss}</b> ${esc(L('fx'))}`, p.remaining + ' ' + L('kpi_left') + (p.doseErrors.length ? ' · ' + p.doseErrors.length + ' ' + L('lg_err') : ''), nMiss || p.doseErrors.length ? 'warn' : 'ok'],
       [L('kpi_ext'), pair(b.ext, cur.ext, tr.sgi, esc(L('days'))), L('allowance') + ' ≤ ' + mx + ' ' + L('days'), extensionClass(p, cur)],
     ];
-    if (late) tiles.push([L('kpi_late'), `<b>${tr.sg(late.deltaPct)}</b> %`, late.name + ' · ' + tr.sg(late.delta) + ' Gy', late.deltaPct > 5 ? 'bad' : (late.deltaPct > 1 ? 'warn' : 'ok')]);
+    if (late) tiles.push([L('kpi_late'), `<b>${tr.sg(late.deltaPct)}</b> %`, tr.tissue(late.name) + ' · ' + tr.sg(late.delta) + ' Gy', late.deltaPct > 5 ? 'bad' : (late.deltaPct > 1 ? 'warn' : 'ok')]);
     if(brief){
       const fmt=n=>tr.sg(n,2).replace('±','').replace('.',state.lang==='el'?',':'.');
       const cell=(before,after)=> (same?'':'<span>'+fmt(before)+'</span>')+'<b>'+fmt(after)+'</b>';
@@ -5103,7 +5244,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       let tissue='';
       if(late){
         const prev=b.oars[cur.oars.indexOf(late)];
-        tissue='<div class="kpi '+tiles[3][3]+'"><strong>'+esc(L('kpi_late'))+' · '+esc(late.name)+'</strong>'+
+        tissue='<div class="kpi '+tiles[3][3]+'"><strong>'+esc(L('kpi_late'))+' · '+esc(tr.tissue(late.name))+'</strong>'+
           metric('EQD2 (Gy)',prev.delta,late.delta)+metric('EQD2 (%)',prev.deltaPct,late.deltaPct)+'</div>';
       }
       return '<div class="result-strip'+(same?' single':'')+'">'+heading+'<div class="kpis">'+tumour+tissue+'</div></div>';
@@ -5181,7 +5322,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       if(needsChoice(m))lines.push(choiceText('Εκκρεμεί επιβεβαίωση σχήματος','Schedule confirmation pending'));
       if(m.dec.recommended && o!==m.dec.recommended)lines.push(choiceText('Πρόταση RTGap','RTGap suggestion')+' · '+tr.optTitle(m.dec.recommended));
       lines.push(L('remaining') + ': ' + choiceSummary(m,o));
-      lines.push('Δ EQD2: ' + [o.tumour].concat(o.levels, o.oars).map((r) => r.name + ' ' + tr.sg(r.delta) + ' Gy').join(', ') + ' · ' + L('acute_row') + ' ' + tr.sg(o.weeklyInc) + ' %');
+      lines.push('Δ EQD2: ' + [o.tumour].concat(o.levels, o.oars).map((r) => tr.tissue(r.name) + ' ' + tr.sg(r.delta) + ' Gy').join(', ') + ' · ' + L('acute_row') + ' ' + tr.sg(o.weeklyInc) + ' %');
       for (const w of o.warnings) lines.push('• ' + tr.reason(w));
     }
     lines.push(L('checksum') + ' ' + m.checksum.slice(0, 16) + '…');
@@ -5190,7 +5331,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
   function updateDock() {
     const d = $('#dock'); if (!d) return;
     const m = model;
-    d.innerHTML = m.error ? `<b>${esc(tr.t('st_error'))}</b><span>${esc(tr.issue(m.error[0]))}</span>` : `<b>${esc(tr.t('st_' + m.dec.status))}</b><span>${esc(tr.head(m.dec.head))}</span>`;
+    d.innerHTML = m.error ? `<b>${esc(tr.t('st_error'))}</b><span>${esc(tr.issue(m.error[0]))}</span>` : `<b>${esc(tr.t('st_' + m.dec.status))}</b><span>↑ ${esc(choiceText('Πίσω στην πρόταση','Back to the suggestion'))}</span>`;
   }
 
   // ------------------------------------------------------------------ chart
@@ -5237,7 +5378,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     if (selTL) ends.push([line(selTL, col('--accent'), 2.5), col('--accent')]);
     // end labels, spread vertically
     g.textAlign = 'left'; const used = [];
-    ends.filter((e) => e[0]).sort((a, b) => a[0].y - b[0].y).forEach(([e, c]) => { let yy = Y(e.y); for (const u of used) if (Math.abs(u - yy) < 12) yy = u - 12; used.push(yy); g.fillStyle = c; g.fillText(e.y.toFixed(1), Math.min(X(e.day) + 7, W - mr + 6), yy); });
+    ends.filter((e) => e[0]).sort((a, b) => a[0].y - b[0].y).forEach(([e, c]) => { let yy = Y(e.y); for (const u of used) if (Math.abs(u - yy) < 12) yy = u - 12; used.push(yy); g.fillStyle = c; g.fillText(tr.f1(e.y), Math.min(X(e.day) + 7, W - mr + 6), yy); });
   }
 
   let mapPts = [];
@@ -5257,8 +5398,8 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     if (c.max_tumour_deficit_pct != null && c.max_late_increase_pct != null) { g.fillStyle = col('--good-soft'); const xa = X(Math.max(x0, xmin - px)), xb = X(Math.min(x1, c.max_late_increase_pct)), ya = Y(Math.max(y0, -c.max_tumour_deficit_pct)), yb = Y(y1); g.fillRect(xa, yb, xb - xa, ya - yb); }
     const tick = (lo, hi) => { const span = hi - lo, st = span > 20 ? 5 : span > 8 ? 2 : span > 4 ? 1 : 0.5, out = []; for (let v = Math.ceil(lo / st) * st; v <= hi; v += st) out.push(Math.round(v * 10) / 10); return out; };
     g.strokeStyle = col('--line'); g.fillStyle = col('--muted'); g.lineWidth = 1;
-    g.textAlign = 'right'; for (const v of tick(y0, y1)) { g.beginPath(); g.moveTo(ml, Y(v)); g.lineTo(W - mr, Y(v)); g.stroke(); g.fillText((v > 0 ? '+' : '') + v, ml - 6, Y(v)); }
-    g.textAlign = 'center'; for (const v of tick(x0, x1)) { g.beginPath(); g.moveTo(X(v), mt); g.lineTo(X(v), H - mb); g.stroke(); g.fillText((v > 0 ? '+' : '') + v, X(v), H - mb + 11); }
+    g.textAlign = 'right'; for (const v of tick(y0, y1)) { g.beginPath(); g.moveTo(ml, Y(v)); g.lineTo(W - mr, Y(v)); g.stroke(); g.fillText(axisNum(v), ml - 6, Y(v)); }
+    g.textAlign = 'center'; for (const v of tick(x0, x1)) { g.beginPath(); g.moveTo(X(v), mt); g.lineTo(X(v), H - mb); g.stroke(); g.fillText(axisNum(v), X(v), H - mb + 11); }
     g.fillText(tr.t('map_x'), ml + (W - ml - mr) / 2, H - 8);
     g.save(); g.translate(11, mt + (H - mt - mb) / 2); g.rotate(-Math.PI / 2); g.fillText(tr.t('map_y'), 0, 0); g.restore();
     g.strokeStyle = col('--muted'); g.lineWidth = 1.2; g.beginPath(); g.moveTo(X(0), mt); g.lineTo(X(0), H - mb); g.moveTo(ml, Y(0)); g.lineTo(W - mr, Y(0)); g.stroke();
@@ -5496,11 +5637,11 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
   }
   function renderTools() {
     const L = tr.t, s = toolState, el = state.lang === 'el';
-    try { const j = RT.joiner(s.P, s.p, s.E, s.e); $('#j-out').textContent = `D = P − E = ${j.D.toFixed(2)} Gy\nd = (P·p − E·e) / (P − E) = ${j.d.toFixed(3)} Gy\n${L('j_res')}: ${j.nExact.toFixed(2)} → ${j.n} × ${j.practical.toFixed(2)} Gy`; }
+    try { const j = RT.joiner(s.P, s.p, s.E, s.e); $('#j-out').textContent = tr.loc(`D = P − E = ${j.D.toFixed(2)} Gy\nd = (P·p − E·e) / (P − E) = ${j.d.toFixed(3)} Gy\n${L('j_res')}: ${j.nExact.toFixed(2)} → ${j.n} × ${j.practical.toFixed(2)} Gy`); }
     catch (e) { $('#j-out').textContent = L('j_bad'); }
     if (s.n > 0 && s.d > 0 && s.ab > 0) {
       const b = RT.bed(s.n, s.d, s.ab), e2 = RT.eqd2FromBed(b, s.ab), loss = (s.dp > 0 && s.tk != null && s.T != null) ? s.dp * Math.max(0, s.T - s.tk) : 0;
-      $('#e-out').textContent = `${s.n} × ${s.d} Gy = ${(s.n * s.d).toFixed(2)} Gy\nBED = ${b.toFixed(2)} Gy${s.ab}\nEQD2 = ${e2.toFixed(2)} Gy` + (loss ? `\nEQD2_T = ${(e2 - loss).toFixed(2)} Gy (−${loss.toFixed(2)} Gy ${el ? 'επαναπληθυσμός' : 'repopulation'})` : '');
+      $('#e-out').textContent = tr.loc(`${s.n} × ${s.d} Gy = ${(s.n * s.d).toFixed(2)} Gy\nBED = ${b.toFixed(2)} Gy${s.ab}\nEQD2 = ${e2.toFixed(2)} Gy` + (loss ? `\nEQD2_T = ${(e2 - loss).toFixed(2)} Gy (−${loss.toFixed(2)} Gy ${el ? 'επαναπληθυσμός' : 'repopulation'})` : ''));
     } else $('#e-out').textContent = '–';
   }
   function showRef(id) {
@@ -5537,7 +5678,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     if (Object.keys(invalid).length || document.body.classList.contains('updating-case')) return null;
     if (!model || model.error) return null;
     const lang = state.pdfLang || state.lang;
-    return window.RTPDF.build({ model, tr: I.make(lang), lang, meta: { caseRef: state.caseRef, calcBy: state.calcBy, checkedBy: state.checkedBy, title: state.title }, inputJson: exportJson(), lc: (oo) => { const keep = tr; tr = I.make(lang); try { return lcText(oo); } finally { tr = keep; } }, hand: (pp, oo, tt) => { const keep = tr; tr = I.make(lang); try { return handText(pp, oo, tt); } finally { tr = keep; } } });
+    return window.RTPDF.build({ firstDay: state.resume ? null : firstOpenDay(model.p), model, tr: I.make(lang), lang, meta: { caseRef: state.caseRef, calcBy: state.calcBy, checkedBy: state.checkedBy, title: state.title }, inputJson: exportJson(), lc: (oo) => { const keep = tr; tr = I.make(lang); try { return lcText(oo); } finally { tr = keep; } }, hand: (pp, oo, tt) => { const keep = tr; tr = I.make(lang); try { return handText(pp, oo, tt); } finally { tr = keep; } } });
   }
   window.__rtgapMakePdf = makePdf; window.__rtgapMakeSheet = makeSheet;
 
@@ -5557,7 +5698,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
   function refresh(full) {
     const gapScroll = full && focusDay && $('#gapcal .cal')?.scrollTop;
     compute(); document.body.classList.remove('updating-case'); persist(); setTimeout(announce, 0);
-    if (full) { renderStatic(); renderInputs(); } else { renderGapCal(); renderBioNote(); const ps = $('#proto-status'); if (ps) ps.innerHTML = protoStatus(); const ds = $('#dept-sum'); if (ds) ds.textContent = deptSum(); const bs = $('#bio-sum'); if (bs) bs.textContent = bioSum(); $('#rx-summary').textContent = prescriptionSummary(); const tt = $('#rx-total'); if (tt) tt.textContent = ((state.n || 0) * (state.d || 0)).toFixed(2) + ' Gy'; refreshSiteMeta(); }
+    if (full) { renderStatic(); renderInputs(); } else { renderGapCal(); renderBioNote(); const ps = $('#proto-status'); if (ps) ps.innerHTML = protoStatus(); const ds = $('#dept-sum'); if (ds) ds.textContent = deptSum(); const bs = $('#bio-sum'); if (bs) bs.textContent = bioSum(); $('#rx-summary').textContent = prescriptionSummary(); const tt = $('#rx-total'); if (tt) tt.textContent = tr.f2((state.n || 0) * (state.d || 0)) + ' Gy'; refreshSiteMeta(); }
     if (gapScroll && $('#gapcal .cal')) $('#gapcal .cal').scrollTop = gapScroll;
     const builder = $('#gbuild');
     if (!full && builder) builder.innerHTML = builderHtml();
@@ -5961,9 +6102,9 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
   // Walks through the page on a ready example. The case that was open is put back when the tour closes.
   const TOUR = [
     { sel: '#sec-1' }, { sel: '#sec-2' }, { sel: '#sec-3' },
-    { sel: '#results .kpis', tab: 'plan' }, { sel: '#decision' },
+    { sel: '#decision' }, { sel: '#impact .schedule-impact', tab: 'plan' },
     { sel: '#detail', tab: 'plan' }, { sel: '#results .pane .card', tab: 'opts' },
-    { sel: '#mc', tab: 'an' }, { sel: '#sec-6', open: 'sec-6' }, { sel: '#report', tab: 'rep' }, { sel: '#docsbtn' },
+    { sel: '#mc', tab: 'an' }, { sel: '#sec-6', open: 'sec-6' }, { sel: '#report', tab: 'rep' }, { sel: '#more summary' },
   ];
   let tour = null;
   function tourStart() {
@@ -6861,7 +7002,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
   $('.topctl').append(more);
   const compare=$('#cr-open');
   compare.addEventListener("click",e=>{if(document.body.classList.contains("updating-case"))e.stopImmediatePropagation();},true);
-  bar.append(compare);
+  compare.hidden=true; tray.append(compare); // opened from the Research tab
   const badge=document.createElement('span');
   bar.prepend(badge);
   const openMenu=()=>more.querySelector('summary').focus();
@@ -6913,7 +7054,7 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
     showChanges(impact);
     const link=$('#sec-3 a[href^="#"]');
     if(link)link.href=invalid?'#impact':'#review';
-    impact.querySelectorAll('.review-jump,#different-choice,#scope-detail,#fixed-dose-check').forEach(el=>el.remove());
+    impact.querySelectorAll('.review-jump').forEach(el=>el.remove());
     const old=$('#week-profile');
     if(old)old.remove();
     const schedule=$('.schedule-impact');
@@ -6945,25 +7086,22 @@ try {window.rtgapHadWorkspace=!!location.hash || !!localStorage.getItem('rtgap.s
       demo.onclick=()=>{fresh=false;const ex=$('#ex');ex.value='desk_gap';ex.dispatchEvent(new Event('change',{bubbles:true}));};
     }
     if(p.missed.length&&m.base&&p.remaining&&$('#review .tabs')){
-      const status=$('#choice.alternative [role=status]');
-      if(status){
-        const note=add(impact,'a',status.textContent+' · '+$('#choice .choice-body b').textContent);
-        note.id='different-choice';note.href='#choice';
-      }
       const jump=add(impact,'a',lang('Έλεγχος σχημάτων και αναφορά','Review schedules and report'),'btn pri review-jump');
       jump.href='#review';
-      const rec=m.dec.recommended;
-      if(ready && (!rec || rec.ext>0 || rec.nNew!==p.remaining || Math.abs(rec.d-p.dCur)>1e-9)){
-        const fixed=add(impact,'button',lang('Έλεγχος ημερολογίων με ίδια δόση','Check fixed-dose calendars'),'btn sm');
-        fixed.id='fixed-dose-check';fixed.type='button';
-        fixed.setAttribute('aria-haspopup','dialog');
-        fixed.onclick=()=>compare.click();
-      }
-      if(reason){
-        const detail=add(impact,'details','','model-detail');
-        detail.id='scope-detail';
-        add(detail,'summary',lang('Γιατί δεν εμφανίζεται η σύγκριση ημερολογίων;','Why is Compare calendars unavailable?'));
-        add(detail,'p',window.workspaceScopeNote(reason,window.__rtgap.state.lang));
+      const card=$('#fixed-dose-card');
+      if(card){
+        card.className='card';
+        add(card,'h2',lang('Ημερολόγια με ίδια δόση','Fixed-dose calendars'));
+        add(card,'p',lang('Πειραματική σύγκριση ημερολογίων που κρατούν τη δόση ανά κλάσμα και αλλάζουν μόνο τις ημέρες.','Experimental comparison of calendars that keep the dose per fraction and change only the days.'),'hint');
+        if(reason){
+          const detail=add(card,'p',window.workspaceScopeNote(reason,window.__rtgap.state.lang),'small');
+          detail.id='scope-detail';
+        }else if(ready){
+          const fixed=add(card,'button',lang('Έλεγχος ημερολογίων με ίδια δόση','Check fixed-dose calendars'),'btn');
+          fixed.id='fixed-dose-check';fixed.type='button';
+          fixed.setAttribute('aria-haspopup','dialog');
+          fixed.onclick=()=>compare.click();
+        }
       }
     }
   }

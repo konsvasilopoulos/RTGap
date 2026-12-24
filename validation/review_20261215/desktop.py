@@ -129,6 +129,7 @@ def calendar_dose_suite(page, lang):
             continue
         assert page.evaluate('window.__rtgapModel.dec.status') == "completed_deviation"
         decision = page.inner_text('#decision')
+        change = change.replace('.', ',') if el else change
         assert change in decision and 'EQD2' in decision, decision
         assert 'απόκλιση' in decision.lower() if el else 'review' in decision.lower()
         assert not page.locator('[data-act="sheet"], #preflight, #given-excluded').count()

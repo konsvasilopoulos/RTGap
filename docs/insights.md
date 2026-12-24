@@ -8,7 +8,7 @@ Choose the initial elapsed duration and an extension from zero to ten days. Clic
 
 ## 2. Sensitivity of the displayed schedule
 
-Load a missed-fraction example and click **Sensitivity** in the result summary. The heading identifies the preview, suggestion or explicit selection. The new view holds both calendars and all physical doses fixed. For each row and test value it computes EQD2 of the displayed course minus EQD2 of the original course, applying the same parameter to both. The primary tumour and each OAR are shown separately, with OARs indexed in input order.
+Load a missed-fraction example and open the **Research** tab. The heading identifies the preview, suggestion or explicit selection. The new view holds both calendars and all physical doses fixed. For each row and test value it computes EQD2 of the displayed course minus EQD2 of the original course, applying the same parameter to both. The primary tumour and each OAR are shown separately, with OARs indexed in input order.
 
 | Row | Tests around current input |
 |---|---|

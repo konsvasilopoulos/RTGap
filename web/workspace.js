@@ -8,7 +8,7 @@
   $('.topctl').append(more);
   const compare=$('#cr-open');
   compare.addEventListener("click",e=>{if(document.body.classList.contains("updating-case"))e.stopImmediatePropagation();},true);
-  bar.append(compare);
+  compare.hidden=true; tray.append(compare); // opened from the Research tab
   const badge=document.createElement('span');
   bar.prepend(badge);
   const openMenu=()=>more.querySelector('summary').focus();
@@ -60,7 +60,7 @@
     showChanges(impact);
     const link=$('#sec-3 a[href^="#"]');
     if(link)link.href=invalid?'#impact':'#review';
-    impact.querySelectorAll('.review-jump,#different-choice,#scope-detail,#fixed-dose-check').forEach(el=>el.remove());
+    impact.querySelectorAll('.review-jump').forEach(el=>el.remove());
     const old=$('#week-profile');
     if(old)old.remove();
     const schedule=$('.schedule-impact');
@@ -92,25 +92,22 @@
       demo.onclick=()=>{fresh=false;const ex=$('#ex');ex.value='desk_gap';ex.dispatchEvent(new Event('change',{bubbles:true}));};
     }
     if(p.missed.length&&m.base&&p.remaining&&$('#review .tabs')){
-      const status=$('#choice.alternative [role=status]');
-      if(status){
-        const note=add(impact,'a',status.textContent+' · '+$('#choice .choice-body b').textContent);
-        note.id='different-choice';note.href='#choice';
-      }
       const jump=add(impact,'a',lang('Έλεγχος σχημάτων και αναφορά','Review schedules and report'),'btn pri review-jump');
       jump.href='#review';
-      const rec=m.dec.recommended;
-      if(ready && (!rec || rec.ext>0 || rec.nNew!==p.remaining || Math.abs(rec.d-p.dCur)>1e-9)){
-        const fixed=add(impact,'button',lang('Έλεγχος ημερολογίων με ίδια δόση','Check fixed-dose calendars'),'btn sm');
-        fixed.id='fixed-dose-check';fixed.type='button';
-        fixed.setAttribute('aria-haspopup','dialog');
-        fixed.onclick=()=>compare.click();
-      }
-      if(reason){
-        const detail=add(impact,'details','','model-detail');
-        detail.id='scope-detail';
-        add(detail,'summary',lang('Γιατί δεν εμφανίζεται η σύγκριση ημερολογίων;','Why is Compare calendars unavailable?'));
-        add(detail,'p',window.workspaceScopeNote(reason,window.__rtgap.state.lang));
+      const card=$('#fixed-dose-card');
+      if(card){
+        card.className='card';
+        add(card,'h2',lang('Ημερολόγια με ίδια δόση','Fixed-dose calendars'));
+        add(card,'p',lang('Πειραματική σύγκριση ημερολογίων που κρατούν τη δόση ανά κλάσμα και αλλάζουν μόνο τις ημέρες.','Experimental comparison of calendars that keep the dose per fraction and change only the days.'),'hint');
+        if(reason){
+          const detail=add(card,'p',window.workspaceScopeNote(reason,window.__rtgap.state.lang),'small');
+          detail.id='scope-detail';
+        }else if(ready){
+          const fixed=add(card,'button',lang('Έλεγχος ημερολογίων με ίδια δόση','Check fixed-dose calendars'),'btn');
+          fixed.id='fixed-dose-check';fixed.type='button';
+          fixed.setAttribute('aria-haspopup','dialog');
+          fixed.onclick=()=>compare.click();
+        }
       }
     }
   }

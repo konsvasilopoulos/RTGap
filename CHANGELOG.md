@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.20.0 · Orbit — 2026-12-24
+
+* The suggestion comes first in the right column, in three lines: what happened, what is suggested, what it costs. Its colour follows the dose per fraction and the prolongation allowance.
+* What has to be done next is an open, numbered list for the suggestion, or for the schedule you selected. Warnings are no longer folded.
+* One Compare button. Fixed-dose calendars, parameter tests, the 81-combination grid and the probabilistic analysis moved to a separate Research tab. Resume-date scenarios moved to Options, holidays before the start to Schedule.
+* Dates are also written in words under every date field. The automatic restart shows the first day on which the department treats, on screen and in the PDF.
+* The Greek interface and PDF use a decimal comma and Greek tissue names throughout. Stored names, exports and checksums keep the library names.
+* No warning before anything is entered. The last step of the tour points at the visible menu.
+* No change to calculation rules, model defaults, feasibility limits or ranking.
+
 ## 1.19.0 · Orbit — 2026-12-19
 
 * Isolate entered schedules from suggestions, fallback candidates, recovery estimates and automatic grid selection in both implementations. Retain manual selection and reports. Older custom suggestions require review on import.

@@ -364,7 +364,7 @@
     'phases.*.n': { req: 1, int: 1, min: 1, max: 100, hi: 45 },
     'phases.*.levels.*.d': { req: 1, min: 0, max: 30, hi: 25, u: 'gy' },
     'brachy.fx.*.dose': { req: 1, gt: 0, max: 30, lo: 2, hi: 15, u: 'gy' },
-    'errors.*.dose': { req: 1, min: 0, max: 50, u: 'gy', fn: (v) => { const dr = model && model.p && model.p.dRef; return dr && v > 2.5 * dr ? VW('err_big', { a: dr.toFixed(2) }) : null; } },
+    'errors.*.dose': { req: 1, min: 0, max: 50, u: 'gy', fn: (v) => { const dr = model && model.p && model.p.dRef; return dr && v > 2.5 * dr ? VW('err_big', { a: tr.f2(dr) }) : null; } },
     'pc.n': { req: 1, int: 1, min: 1, max: 100, hi: 45 },
     'pc.d': { req: 1, gt: 0, max: 30, lo: 1, hi: 25, u: 'gy' },
     'tumour.ab': { req: 1, gt: 0, max: 50, lo: 0.5, hi: 30, u: 'gy' },
@@ -514,7 +514,7 @@
   const gl = (k) => { const h = helpEntry(k); return `<button type="button" class="help" data-gl="${k}" aria-label="${esc(tr.vm('help') + (h ? ': ' + h[0] : ''))}">?</button>`; };
   function bioSum() {
     const s = state, L = tr.t, t = s.tumour;
-    const rate = t.rate ? (t.mode === 'dp' ? 'D_prolif ' : 'K ') + t.rate + (t.tk != null && t.tk !== '' ? ' · T_k ' + t.tk : '') : L('sum_notime');
+    const rate = t.rate ? (t.mode === 'dp' ? 'D_prolif ' : 'K ') + tr.loc(t.rate) + (t.tk != null && t.tk !== '' ? ' · T_k ' + t.tk : '') : L('sum_notime');
     const defaults = siteDefaults(s.site).tumour;
     const edited = ['ab', 'mode', 'rate', 'tk'].some(k => t[k] !== defaults[k]) || s.oars.some(o => o.edited);
     return (edited ? L('edited') + ' · ' : '') + (s.model === 'lql' ? 'LQ-L · ' : '') + L('tumour') + ' α/β ' + t.ab + ' · ' + rate + ' · ' + s.oars.length + ' ' + L('sum_oars');
@@ -567,16 +567,16 @@
   function referenceLine(r) {
     if (!r) return esc(tr.t('case_value'));
     const source = I.REFS.find(x => x.id === r.ref);
-    return esc(tr.t('reference_ab') + ' ' + r.ab + ' Gy' + (r.ci ? ' (95% CI ' + r.ci + ' Gy)' : '') + ' · ' + source.short) + refs([r.ref]) + (r.repair ? ' · T½ ' + r.repair + ' h' : '');
+    return esc(tr.t('reference_ab') + ' ' + tr.loc(r.ab) + ' Gy' + (r.ci ? ' (95% CI ' + tr.loc(r.ci) + ' Gy)' : '') + ' · ' + source.short) + refs([r.ref]) + (r.repair ? ' · T½ ' + tr.loc(r.repair) + ' h' : '');
   }
   function oarSummary(o, i) {
     const r = oarReferences.find(x => x.name === o.name);
-    return esc([r ? r[state.lang] : o.name, 'α/β ' + o.ab + ' Gy', i === 0 ? tr.t('ref_tissue') : '', o.edited || (r && r.ab !== +o.ab) ? tr.t('edited') : ''].filter(Boolean).join(' · '));
+    return esc([r ? r[state.lang] : tr.tissue(o.name), 'α/β ' + tr.loc(o.ab) + ' Gy', i === 0 ? tr.t('ref_tissue') : '', o.edited || (r && r.ab !== +o.ab) ? tr.t('edited') : ''].filter(Boolean).join(' · '));
   }
   function oarPicker() {
     const L = tr.t;
     return `<details class="sub" data-fold="oarPicker" ${fold('oarPicker')}><summary>${esc(L('oar_picker'))}</summary>
-      <label class="f"><span>${esc(L('choose_endpoint'))}</span><select id="oar-choice"><option value="">—</option>${siteReferences().map(r => `<option value="${esc(r.name)}" ${state.oars.some(o => o.name === r.name) ? 'disabled' : ''}>${esc(r[state.lang])} · ${r.ab} Gy</option>`).join('')}</select></label>
+      <label class="f"><span>${esc(L('choose_endpoint'))}</span><select id="oar-choice"><option value="">—</option>${siteReferences().map(r => `<option value="${esc(r.name)}" ${state.oars.some(o => o.name === r.name) ? 'disabled' : ''}>${esc(r[state.lang])} · ${tr.loc(r.ab)} Gy</option>`).join('')}</select></label>
       <div id="oar-choice-inputs" hidden><p class="small" id="oar-choice-ref"></p><p class="hint">${esc(L('plan_ratio_note'))}</p>
       <div class="fields"><label class="f"><span>${esc(L('plan_ratio'))}</span><input type="text" inputmode="decimal" id="oar-plan-ratio"></label>
       ${state.brachy.on ? `<label class="f"><span>${esc(L('bt_ratio'))}</span><input type="number" step="any" min="0" max="5" id="oar-bt-ratio"></label>` : ''}</div>
@@ -636,6 +636,22 @@
       </details>`;
   }
 
+  // The planner may start on any day after the gap. Show the first one on which this department treats.
+  function firstOpenDay(p) {
+    const open = (d) => { const w = RT.weekday(d); return !p.unavailable.has(d) && (p.rx.weekdays.includes(w) || (w === 5 && p.c.allow_saturday) || (w === 6 && p.c.allow_sunday)); };
+    for (let d = p.resume; d < p.resume + 60; d++) if (open(d)) return d;
+    return p.resume;
+  }
+  // A native date field follows the browser's language. The words below it cannot be misread.
+  function dateWords(root) {
+    root.querySelectorAll('input[type="date"]').forEach((input) => {
+      let note = input.parentNode.querySelector('.date-words');
+      if (!note) { note = document.createElement('small'); note.className = 'date-words'; input.after(note); }
+      note.textContent = tr.longDate(input.value);
+    });
+  }
+  document.addEventListener('input', (e) => { if (e.target.type === 'date' && e.target.closest('#inputs')) dateWords(e.target.parentNode); });
+
   function showGapSettings() {
     const s = state, L = tr.t, p = model && !model.error && model.p;
     const missed = s.mark === 'missed';
@@ -665,7 +681,7 @@
     $('#cause-note').textContent = notes.join(' ');
     const automatic = p && (p.missed.length || p.extraDates.length || p.doseErrors.length);
     const date = s.resume ? (p ? tr.date(p.resume) : s.resume) :
-      automatic ? tr.date(p.resume) + ' · ' + L('auto_resume') : L('auto_resume');
+      automatic ? tr.date(firstOpenDay(p)) + ' · ' + L('auto_resume') : L('auto_resume');
     $('#resume-summary').textContent = date + (s.scen ? ' · ' + L('resume_compare') : '');
   }
 
@@ -700,7 +716,7 @@
     let rxHtml;
     if (!s.multi) {
       rxHtml = `<div class="fields">${fld(L('fractions'), 'n', s.n, 'type="number" min="1" step="1" inputmode="numeric"')}${fld(L('dpf'), 'd', s.d)}
-        <div class="f"><span>${esc(L('total'))}</span><div class="inp num" id="rx-total">${((s.n || 0) * (s.d || 0)).toFixed(2)} Gy</div></div></div>`;
+        <div class="f"><span>${esc(L('total'))}</span><div class="inp num" id="rx-total">${tr.f2((s.n || 0) * (s.d || 0))} Gy</div></div></div>`;
     } else {
       const names = [];
       s.phases.forEach((ph) => ph.levels.forEach((lv) => { if (lv.name && !names.includes(lv.name)) names.push(lv.name); }));
@@ -789,7 +805,7 @@
       <div class="rowbtn"><a class="btn pri" href="#review">${esc(L('view_results'))}</a></div>
     </div>
 `;
-    renderGapCal(); renderBioNote(); validateAll();
+    renderGapCal(); renderBioNote(); dateWords(el); validateAll();
   }
   // Own schedule picked day by day: a tap cycles none -> one fraction -> two fractions (BID) -> none.
   function builderHtml() {
@@ -873,7 +889,7 @@
     return p.tumour.lql ? '<details class="sub" data-fold="' + label + '" ' + fold(label) + '><summary>'  + esc(L(label)) + '</summary><ul>' + tissues.map(t => {
       const dt = RT.lqlDt(t);
       const largest = Math.max(0, ...course.map(f => f.dose * RT.tRatio(t, f.phase)));
-      return '<li>' + esc(t.name) + ' · d<sub>T</sub> ' + tr.f2(dt) + ' Gy · ' + esc(L('maximum_fraction')) + ' ' + tr.f2(largest) + ' Gy · ' + esc(L(largest > dt ? 'linear_used' : 'lq_only')) + '</li>';
+      return '<li>' + esc(tr.tissue(t.name)) + ' · d<sub>T</sub> ' + tr.f2(dt) + ' Gy · ' + esc(L('maximum_fraction')) + ' ' + tr.f2(largest) + ' Gy · ' + esc(L(largest > dt ? 'linear_used' : 'lq_only')) + '</li>';
     }).join('') + '</ul></details>' : '';
   }
   function renderBioNote() {
@@ -883,7 +899,7 @@
     const gen = model.p.site && model.p.site.category === 1 && model.p.siteId !== 'hn_scc' && RT.hasTime(t) && Math.abs(RT.kFromDprolif(t.dprolif, t.ab, RT.lqlDt(t)) - 0.9) < 1e-6 && t.tk === 28 ? '<br>' + esc(tr.t('generic_note')) : '';
     const L = tr.t, site = model.p.siteId;
     const evidence = { breast: ['breast_estimate', 'START'], prostate: ['prostate_estimate', 'VB20'], cervix_scc: ['cervix_estimate', 'HUANG12'], cervix_scc_brachy: ['cervix_estimate', 'HUANG12'] }[site];
-    n.innerHTML = (RT.hasTime(t) ? `K = ${RT.kFromDprolif(t.dprolif, t.ab, RT.lqlDt(t)).toFixed(2)} Gy<sub>${t.ab}</sub>/${state.lang === 'el' ? 'ημέρα' : 'day'} ≡ D<sub>prolif</sub> = ${t.dprolif.toFixed(2)} Gy EQD2/${state.lang === 'el' ? 'ημέρα' : 'day'}, T<sub>k</sub> = ${t.tk} ${refs(['RCR19', 'DALE', 'BCR'])}` : (state.lang === 'el' ? 'Χωρίς παράγοντα χρόνου: η παράταση δεν μειώνει τη δόση του όγκου στο μοντέλο.' : 'No time factor: prolongation does not reduce the tumour dose in the model.')) + gen + (evidence ? '<br>' + esc(L(evidence[0])) + refs([evidence[1]]) : '');
+    n.innerHTML = (RT.hasTime(t) ? `K = ${tr.f2(RT.kFromDprolif(t.dprolif, t.ab, RT.lqlDt(t)))} Gy<sub>${t.ab}</sub>/${state.lang === 'el' ? 'ημέρα' : 'day'} ≡ D<sub>prolif</sub> = ${tr.f2(t.dprolif)} Gy EQD2/${state.lang === 'el' ? 'ημέρα' : 'day'}, T<sub>k</sub> = ${t.tk} ${refs(['RCR19', 'DALE', 'BCR'])}` : (state.lang === 'el' ? 'Χωρίς παράγοντα χρόνου: η παράταση δεν μειώνει τη δόση του όγκου στο μοντέλο.' : 'No time factor: prolongation does not reduce the tumour dose in the model.')) + gen + (evidence ? '<br>' + esc(L(evidence[0])) + refs([evidence[1]]) : '');
   }
 
   // ------------------------------------------------------------------ results
@@ -919,33 +935,35 @@
   }
   function optHead() {
     const p = model.p, L = tr.t;
-    return `<thead><tr><th>${esc(L('col_option'))}</th><th>${esc(L('col_d'))}</th><th>Δ ${esc(p.rx.multilevel ? p.tumour.name : L('col_t'))}</th>${p.oars.length ? `<th>Δ ${esc(p.oars[0].name)}</th>` : ''}<th>${esc(L('col_wk'))}</th><th>${esc(L('col_n'))}</th><th>${esc(L('col_end'))}</th><th>${esc(L('col_ext'))}</th></tr></thead>`;
+    return `<thead><tr><th>${esc(L('col_option'))}</th><th>${esc(L('col_d'))}</th><th>Δ ${esc(p.rx.multilevel ? tr.tissue(p.tumour.name) : L('col_t'))}</th>${p.oars.length ? `<th>Δ ${esc(tr.tissue(p.oars[0].name))}</th>` : ''}<th>${esc(L('col_wk'))}</th><th>${esc(L('col_n'))}</th><th>${esc(L('col_end'))}</th><th>${esc(L('col_ext'))}</th></tr></thead>`;
   }
   function detailHtml(o) {
     const p = model.p, L = tr.t, m = tr.optMethod(o);
     let rem;
-    if (p.rx.multilevel) rem = Object.keys(o.phaseCounts).sort().map((ph) => `${esc(p.rx.phases[ph].name || (L('phase') + ' ' + (+ph + 1)))}: ${o.phaseCounts[ph]} × (${Object.entries(o.phaseDoses[ph]).map(([k, v]) => esc(k) + ' ' + tr.f2(v)).join(', ')}) Gy`).join('<br>') + `<br><span class="small">${esc(L('scale'))}: ${o.scale.toFixed(3)}</span>`;
-    else rem = `${o.nNew} × ${tr.f2(o.d)} Gy = ${(o.nNew * o.d).toFixed(2)} Gy` + (o.exact != null && Math.abs(o.exact - o.d) > 1e-4 ? ` <span class="small">(${esc(L('exact'))} ${o.exact.toFixed(3)} Gy)</span>` : '');
-    const row = (r, tum) => `<tr><td>${esc(r.name)}${tum && RT.hasTime(p.tumour) ? ' <span class="small">' + esc(L('eq_time')) + '</span>' : ''}</td><td class="n">${tr.f1(r.planned)}</td><td class="n">${tr.f1(r.eqd2)}</td>${dcell(r.delta, tum)}<td class="n">${tr.sg(r.deltaPct)} %</td></tr>`;
+    if (p.rx.multilevel) rem = Object.keys(o.phaseCounts).sort().map((ph) => `${esc(p.rx.phases[ph].name || (L('phase') + ' ' + (+ph + 1)))}: ${o.phaseCounts[ph]} × (${Object.entries(o.phaseDoses[ph]).map(([k, v]) => esc(k) + ' ' + tr.f2(v)).join(', ')}) Gy`).join('<br>') + `<br><span class="small">${esc(L('scale'))}: ${tr.nf(o.scale, 3)}</span>`;
+    else rem = `${o.nNew} × ${tr.f2(o.d)} Gy = ${tr.f2(o.nNew * o.d)} Gy` + (o.exact != null && Math.abs(o.exact - o.d) > 1e-4 ? ` <span class="small">(${esc(L('exact'))} ${tr.nf(o.exact, 3)} Gy)</span>` : '');
+    const row = (r, tum) => `<tr><td>${esc(tr.tissue(r.name))}${tum && RT.hasTime(p.tumour) ? ' <span class="small">' + esc(L('eq_time')) + '</span>' : ''}</td><td class="n">${tr.f1(r.planned)}</td><td class="n">${tr.f1(r.eqd2)}</td>${dcell(r.delta, tum)}<td class="n">${tr.sg(r.deltaPct)} %</td></tr>`;
     const thresholds = thresholdDetails(p, o.course, 'thresholds');
     const byDay = [...RT.groupByDay(o.newFx).entries()].sort((a, b) => a[0] - b[0]);
-    return `<div class="card" id="detail"><h2>${esc(viewLabel(model))} · ${esc(tr.optTitle(o))}</h2><p class="hint">${esc(m.text)}${refs(m.refs)}</p>
+    return `<div class="card" id="detail"><h2>${esc(viewLabel(model))} · ${esc(printing ? tr.optTitle(o) : choiceText('ημέρα προς ημέρα','day by day'))}</h2><p class="hint">${esc(m.text)}${refs(m.refs)}</p>
       <div class="split"><div>${calendarHtml(p, o, false)}${legend(['delivered', 'missed', 'new', 'bid', 'holiday', 'end'].concat(p.fixed.length ? ['bt'] : []))}</div>
       <div class="grow"><dl class="kv"><dt>${esc(L('remaining'))}</dt><dd>${rem}</dd><dt>${esc(L('ends'))}</dt><dd>${esc(tr.date(o.end))} · ${esc(L('ot'))} ${o.T} ${esc(L('days'))} (${tr.sgi(o.ext)} ${esc(L('vs_plan'))})</dd>${lcHtml(o)}</dl>${thresholds}
       <details data-fold="tissueTable" ${printing ? 'open' : fold('tissueTable')}><summary>${esc(L('tissues'))} · EQD2</summary><div class="scroll" style="margin-top:10px"><table><thead><tr><th>${esc(L('tissues'))}</th><th>${esc(L('planned_c'))}</th><th>${esc(L('eqd2'))}</th><th>Δ Gy</th><th>Δ %</th></tr></thead><tbody>${row(o.tumour, true)}${o.levels.map((r) => row(r, true)).join('')}${o.oars.map((r) => row(r, false)).join('')}<tr><td>${esc(L('acute_row'))}</td><td class="n">${tr.f1(o.weeklyPlanned)}</td><td class="n">${tr.f1(o.weeklyPeak)}</td>${dcell(o.weeklyPeak - o.weeklyPlanned, false)}<td class="n">${tr.sg(o.weeklyInc)} %</td></tr></tbody></table></div></details><p class="small" style="margin:6px 0 0">${esc(L('acute_hint'))}</p></div></div>
-      ${o.warnings.length ? `<ul class="warn">${o.warnings.map((w) => `<li>${esc(tr.reason(w))}${refs(w.refs)}</li>`).join('')}</ul>` : ''}
+      ${o.warnings.length && (printing || needsChoice(model)) ? `<ul class="warn">${o.warnings.map((w) => `<li>${esc(tr.reason(w))}${refs(w.refs)}</li>`).join('')}</ul>` : ''}
       <details style="margin-top:10px"><summary class="small">${esc(L('hand'))}</summary><p class="small">${esc(L('hand_hint'))}</p>${[p.tumour].concat(p.oars.slice(0, 1)).map((t) => `<div class="out" style="margin-top:6px">${esc(handText(p, o, t))}</div>`).join('')}</details>
       <details style="margin-top:10px"><summary class="small">${esc(L('dates'))}</summary><p class="small">${byDay.map(([d, fx]) => esc(tr.dshort(d)) + (fx.length > 1 ? ' ×2' : '')).join(', ')}</p></details></div>`;
   }
   function lcText(o) {
     const r = RT.lcLoss(model.p, o); if (!r) return null;
-    return r[1] < 0.05 ? tr.t('lc_none') : tr.t('lc_txt').replace('{a}', r[0].toFixed(1)).replace('{b}', r[1].toFixed(1));
+    if (r[1] < 0.05) return tr.t('lc_none');
+    const a = tr.f1(r[0]), b = tr.f1(r[1]);
+    return a === b ? choiceText('περίπου', 'about') + ' −' + a + ' %' : tr.t('lc_txt').replace('{a}', a).replace('{b}', b);
   }
   window.__rtgapLc = lcText;
   const lcHtml = (o) => { const x = lcText(o); return x ? `<dt>${esc(tr.t('lc'))}</dt><dd>${esc(x)} ${refs(['RCR19'])}<div class="small">${esc(tr.t('lc_hint'))}</div></dd>` : ''; };
   function handText(p, o, t) {
     const w = RT.worksheet(p, o.course, t), L = tr.t; if (!w) return '–';
-    const lines = [t.name + '  (α/β = ' + t.ab + ' Gy)'];
+    const lines = [tr.tissue(t.name) + '  (α/β = ' + t.ab + ' Gy)'];
     for (const x of w.terms) {
       if (x.mixed) lines.push(x.n + ' × [' + x.m + ' fx]  → ' + x.bed.toFixed(2));
       else if (x.lql && x.m === 1) lines.push(x.n + ' × ' + x.d.toFixed(2) + ' Gy (LQ-L, d > dT = ' + (+w.dt.toFixed(2)) + '): ' + x.n + '·[' + (+w.dt.toFixed(2)) + '·(1 + ' + (+w.dt.toFixed(2)) + '/' + t.ab + ') + (1 + 2·' + (+w.dt.toFixed(2)) + '/' + t.ab + ')·(' + x.d.toFixed(2) + ' − ' + (+w.dt.toFixed(2)) + ')] = ' + x.bed.toFixed(2));
@@ -957,7 +975,7 @@
     if (w.loss > 0 || w.K > 0) lines.push('− ' + L('hand_rep') + ': K·(T − Tk) = ' + w.K.toFixed(2) + '·(' + w.T + ' − ' + w.tk + ') = ' + w.loss.toFixed(2));
     lines.push('BED = ' + w.bed.toFixed(2) + ' Gy' + t.ab + '   →   ' + (RT.hasTime(t) ? L('eq_time') : 'EQD2') + ' = BED / ' + RT.referenceFactor(t.ab, w.dt).toFixed(4) + ' = ' + w.eqd2.toFixed(2) + ' Gy');
     if (w.terms.some((x) => x.m > 1 && x.theta)) lines.push('θ = exp(−ln2 · ' + w.bidH + ' h / ' + t.repairH + ' h) = ' + w.theta.toFixed(3));
-    return lines.join('\n');
+    return tr.loc(lines.join('\n'));
   }
   window.__rtgapHand = handText;
   // Display preference is independent of case data, exports and calculation state.
@@ -981,10 +999,10 @@
     const ab=(v,label,levels)=>row(label+' · α/β',levels,z=>({...v,ab:v.ab*z}),'×');
     ab(t,p.rx.multilevel?t.name:choiceText('Όγκος','Tumour'),g.tumour_alpha_beta);
     if(RT.hasTime(t)){
-      row('Dprolif',g.repopulation,z=>({...t,dprolif:t.dprolif*z}),'×');
+      row(choiceText('Επαναπληθυσμός (Dprolif)','Repopulation (Dprolif)'),g.repopulation,z=>({...t,dprolif:t.dprolif*z}),'×');
       row('Tₖ',g.kickoff_shift_days,z=>({...t,tk:Math.max(0,t.tk+z)}),choiceText(' ημ.',' d'));
     }
-    p.oars.forEach((v,i)=>ab(v,(i+1)+'. '+v.name,g.late_alpha_beta));
+    p.oars.forEach((v,i)=>ab(v,(i+1)+'. '+tr.tissue(v.name),g.late_alpha_beta));
     if(!series.length)return '';
     const scale=Math.max(.001,...series.flatMap(r=>r.samples.map(v=>Math.abs(v.delta))));
     const render=({title,unit,samples})=>{
@@ -1006,7 +1024,7 @@
     const p = m.p, L = tr.t;
     const shortcut = !printing && m.base && m.sel && p.remaining ?
       '<button type="button" class="ef-jump" data-review="effect">'+
-      choiceText('EQD2 ανά ιστό','Tissue EQD2')+'</button><button type="button" class="ef-jump analyse-jump" data-review="sensitivity">'+choiceText('Ευαισθησία','Sensitivity')+'</button>' : '';
+      choiceText('EQD2 ανά ιστό','Tissue EQD2')+'</button>' : '';
     const heading = `<h2>${esc(L('schedule_title'))}</h2>`;
     const title = printing ? heading : `<div class="schedule-head">${heading}
       <div class="seg lite" role="group" aria-label="${esc(L('layout'))}">
@@ -1073,14 +1091,71 @@
       : rec&&!same
       ? '<button type="button" class="btn sm" data-opt="'+esc(rec.key)+'">'+choiceText('Επιλογή πρότασης','Select suggestion')+'</button>':'';
     const actions=tab==='rep'?'':'<button type="button" class="btn sm" data-review="report">'+choiceText('Στην αναφορά','Open report')+'</button>';
-    const effect=m.base?'<button type="button" class="btn sm" data-review="effect">'+choiceText('Επίδραση στους ιστούς','Tissue effects')+'</button>':'';
     const compare=m.dec.feasible.length+m.dec.rejected.length>1
-      ? '<button type="button" class="btn sm" data-review="compare">'+choiceText('Σύγκριση Α / Β','Compare A / B')+'</button>':'';
-    return '<section id="choice" class="card'+(same&&!stale?'':' alternative')+'" aria-label="'+label+'">'+
+      ? '<button type="button" class="btn sm" data-review="compare">'+choiceText('Σύγκριση','Compare')+'</button>':'';
+    const buttons='<div class="choice-actions">'+review+compare+actions+'</div>';
+    // The suggestion is already on screen. Its title comes back only when something else is selected.
+    if(same&&!stale)return '<section id="choice" class="plain" aria-label="'+label+'"><span role="status">'+status+'</span>'+buttons+'</section>';
+    return '<section id="choice" class="card alternative" aria-label="'+label+'">'+
       '<div class="choice-body"><div class="choice-title">'+label+'<span role="status">'+status+'</span></div>'+
-      '<b>'+esc(tr.optTitle(pick))+'</b><small>'+esc(choiceSummary(m,pick))+'</small>'+
-      (rec&&!same?'<small>'+choiceText('Πρόταση RTGap','RTGap suggestion')+' · '+esc(tr.optTitle(rec))+'</small>':'')+
-      '</div><div class="choice-actions">'+review+effect+compare+actions+'</div></section>';
+      '<b>'+esc(tr.optTitle(pick))+'</b><small>'+esc(choiceSummary(m,pick))+'</small></div>'+buttons+'</section>';
+  }
+  // ---- the card that is read first: what happened, what is suggested, what it costs, what has to be done
+  const dayList=(days,max=4)=>days.slice(0,max).map(tr.dshort).join(', ')+(days.length>max?' +'+(days.length-max):'');
+  const doseChanged=(p,o)=>Math.abs(o.scale-p.s0)>1e-5;
+  function verdict(m){
+    const p=m.p,o=m.dec.recommended,max=p.rules.max;
+    if(!o)return m.dec.status==='no_gap'?['ok','']:['bad',''];
+    if(max!=null&&o.ext>max)return ['bad',choiceText('Παράταση πάνω από το επιτρεπτό όριο','Prolongation beyond the allowance')];
+    const notes=[doseChanged(p,o)?choiceText('Αλλάζει η δόση ανά κλάσμα','Dose per fraction changes'):choiceText('Ίδια δόση ανά κλάσμα','Same dose per fraction')];
+    const longer=o.ext>(p.rules.ideal||0);
+    if(max!=null)notes.push(longer?choiceText('παράταση πάνω από το ιδανικό, μέσα στο μέγιστο','prolongation above the ideal, within the maximum'):choiceText('παράταση μέσα στο ιδανικό όριο','prolongation within the ideal limit'));
+    else if(longer)notes.push(choiceText('χωρίς όριο παράτασης για αυτόν τον εντοπισμό','no prolongation limit for this site'));
+    return [doseChanged(p,o)||longer?'warn':'ok',notes.join(' · ')];
+  }
+  function whatHappened(m){
+    const p=m.p,parts=[],n=p.interruptions.reduce((a,x)=>a+x[2],0);
+    if(n)parts.push((n===1?choiceText('Χάθηκε 1 κλάσμα','1 fraction missed'):choiceText('Χάθηκαν '+n+' κλάσματα',n+' fractions missed'))+' ('+
+      p.interruptions.map(x=>tr.dshort(x[0])+(x[1]!==x[0]?'–'+tr.dshort(x[1]):'')).join(', ')+')');
+    if(p.doseErrors.length)parts.push(choiceText('λάθος δόσης στις ','dose error on ')+dayList(p.doseErrors.map(e=>e.day)));
+    let text=parts.join(' · ');
+    text=text.charAt(0).toUpperCase()+text.slice(1);
+    if(m.base&&m.base.end!=null&&m.base.ext>0)text+='. '+choiceText('Χωρίς αντιστάθμιση η θεραπεία τελειώνει ','Without compensation the course ends ')+tr.dshort(m.base.end)+' ('+tr.sgi(m.base.ext)+' '+tr.t('days')+')';
+    return text&&text+'.';
+  }
+  function whatItCosts(m){
+    const p=m.p,rec=m.dec.recommended,o=rec||m.base,b=m.base;
+    if(!o||!p.remaining)return '';
+    const tum=p.rx.multilevel?tr.tissue(p.tumour.name):choiceText('Όγκος','Tumour');
+    const late=o.oars.length?o.oars.reduce((a,r)=>r.deltaPct>a.deltaPct?r:a):null;
+    const row=(name,r,ref)=>'<span class="cost">'+esc(name)+' <b>'+tr.sg(r.delta)+' Gy</b>'+(ref&&tr.sg(ref.delta)!==tr.sg(r.delta)?' <small>'+choiceText('αντί ','instead of ')+tr.sg(ref.delta)+'</small>':'')+'</span>';
+    return (rec?'':'<span class="cost">'+choiceText('Αν δεν γίνει τίποτα:','If nothing is done:')+'</span>')+
+      row(tum,o.tumour,rec&&b!==o?b.tumour:null)+(late?row(tr.tissue(late.name),late,rec&&b!==o?b.oars[o.oars.indexOf(late)]:null):'')+
+      '<small class="unit">'+choiceText('EQD2 σε σχέση με το αρχικό πλάνο','EQD2 against the original plan')+(RT.hasTime(p.tumour)?'':choiceText('. Χωρίς παράγοντα χρόνου για τον όγκο','. No time factor for the tumour'))+'</small>';
+  }
+  function todoHtml(m){
+    const p=m.p,rec=m.dec.recommended,own=m.explicit&&m.sel&&!needsChoice(m)?m.sel:null,o=own||rec;
+    if(printing||!p.remaining||m.dec.status==='no_gap')return '';
+    const T=choiceText,items=[],go=(k,label)=>' <button type="button" class="linkbtn" data-review="'+k+'">'+label+'</button>';
+    if(!o){
+      items.push(esc(T('Ο θεράπων ιατρός και ο φυσικός επιλέγουν σχήμα.','The treating clinician and the physicist choose a schedule.'))+go('compare',T('Σύγκριση επιλογών','Compare options')));
+      items.push(esc(T('Μετά την επιλογή εμφανίζονται εδώ τα βήματα για το συγκεκριμένο σχήμα.','Once a schedule is chosen, its steps appear here.')));
+    }else{
+      const days=f=>[...new Set(o.newFx.filter(f).map(x=>x.day))],count=new Map();
+      o.newFx.forEach(f=>count.set(f.day,(count.get(f.day)||0)+1));
+      const wk=days(f=>RT.weekday(f.day)>4),bid=[...count].filter(x=>x[1]>1).map(x=>x[0]);
+      items.push(esc(T('Ο θεράπων ιατρός εγκρίνει το σχήμα.','The treating clinician approves the schedule.')));
+      if(doseChanged(p,o))items.push(esc(p.rx.multilevel?T('Νέο πλάνο στο TPS με τις νέες δόσεις ανά κλάσμα: MU, κανονικοποίηση, όρια OAR.','New TPS plan with the new doses per fraction: MU, normalisation, OAR limits.')
+        :T('Νέο πλάνο στο TPS για '+tr.f2(o.d)+' Gy ανά κλάσμα: MU, κανονικοποίηση, όρια OAR.','New TPS plan for '+tr.f2(o.d)+' Gy per fraction: MU, normalisation, OAR limits.')));
+      if(wk.length)items.push(esc(T('Επιβεβαίωση ότι το τμήμα λειτουργεί: ','Confirm that the department is open: ')+dayList(wk)+'.'));
+      if(bid.length)items.push(esc(T('Τουλάχιστον '+tr.loc(Math.max(6,p.c.bid_interval_h))+' ώρες ανάμεσα στα δύο κλάσματα: ','At least '+Math.max(6,p.c.bid_interval_h)+' h between the two fractions: ')+dayList(bid)+'.'));
+      if(o.family==='baseline')items.push(esc(T('Συνέχιση της θεραπείας όπως σχεδιάστηκε, με νέα λήξη ','Continue as planned, with a new end date of ')+tr.date(o.end)+'.'));
+      else items.push(esc(T('Ανεξάρτητος έλεγχος από δεύτερο φυσικό.','Independent check by a second physicist.')));
+      if(o.family!=='baseline')items.push(esc(T('Φύλλο συνεδριών για τους τεχνολόγους.','Treatment sheet for the radiographers.'))+go('report',T('Αναφορά και φύλλο','Report and sheet')));
+    }
+    const notes=o?o.warnings.filter(w=>w.code!=='w_replan'):[];
+    return '<section class="todo" aria-labelledby="todo-title"><h3 id="todo-title">'+T('Τι πρέπει να γίνει','What has to be done')+(own&&own!==rec?' <small>'+T('για το σχήμα που επιλέξατε','for the schedule you selected')+'</small>':'')+'</h3><ol>'+
+      items.map(x=>'<li>'+x+'</li>').join('')+'</ol>'+(notes.length?'<ul class="warn cautions">'+notes.map(w=>'<li>'+esc(tr.reason(w))+refs(w.refs)+'</li>').join('')+'</ul>':'')+'</section>';
   }
   function exportContext(m){
     const rec=m.dec.recommended, pick=m.sel;
@@ -1155,20 +1230,27 @@
     const brief = compact && !printing && p.remaining && m.base;
     const hasSensitivity = m.sens && rec && rec.family !== 'baseline';
     const pill = hasSensitivity ? `<span class="pill ${m.sens.sameFraction >= 0.9 ? 'c3' : 'c2'}">${esc(L(m.sens.sameFraction >= 0.9 ? 'robust_yes' : 'robust_no'))}</span>` : '';
-    const collapse = brief && (hasSensitivity || m.rec0 != null);
-    let h = `<div id="vbar">${vbarInner()}</div>` + scheduleImpact(m);
-    if (!empty || printing) h += `<div class="card decision ${dec.status}" id="decision">
-      ${rec && m.sel && rec.key !== m.sel.key ? `<strong class="distinct">${esc(m.explicit?L('other_sel'):choiceText('Η πρόταση διαφέρει από την προεπισκόπηση.','The suggestion differs from the preview.'))}</strong>` : ''}
-      <div class="status">${esc(L('st_' + dec.status))}</div><div class="headline">${esc(tr.head(dec.head))}</div>
-      ${rec && rec.family !== 'baseline' ? `<p class="subline">${esc(tr.optShort(rec))}</p><p class="small" style="margin:0 0 8px">${esc(L('dec_note'))}</p>` : ''}
-      ${collapse ? `<details data-fold="proposalDetail" ${fold('proposalDetail')}><summary class="small">${pill} ${esc(L('proposal_detail'))}</summary>` : ''}
-      ${hasSensitivity ? `<p class="small" style="margin:0 0 8px">${collapse ? '' : pill} ${esc(choiceText('Πρόταση RTGap','RTGap suggestion'))} · ${esc(L('unc'))} (${m.sens.n}): Δ ${esc(p.tumour.name === p.rx.primary || !p.rx.multilevel ? L('col_t').toLowerCase() : p.tumour.name)} ${tr.sg(m.sens.tumourPctRange[0])} … ${tr.sg(m.sens.tumourPctRange[1])} %${p.oars.length ? `, Δ ${esc(p.oars[0].name)} ${tr.sg(m.sens.oarPctRanges[p.oars[0].name][0])} … ${tr.sg(m.sens.oarPctRanges[p.oars[0].name][1])} %` : ''}; ${esc(L(brief ? 'method_same' : 'unc_same'))} ${Math.round(100 * m.sens.sameFraction)} %.</p>` : ''}
-      ${m.rec0 != null ? `<p class="small" style="margin:0 0 8px">${esc(L('rec_line'))} ${refs(['PUTORA'])}: <b>${Math.round(100 * m.rec0)} %</b> ${esc(L('rec_fixed'))}${m.rec5 != null && m.rec5 > m.rec0 + 0.005 ? `, <b>${Math.round(100 * m.rec5)} %</b> ${esc(L('rec_5'))}` : ''}.${m.base && lcText(m.base) ? ` ${esc(L('ch_uncomp'))}: ${esc(L('lc').toLowerCase())} ${esc(lcText(m.base))}.` : ''}</p>` : ''}
-      ${collapse ? '</details>' : ''}
-      ${!printing && rec && rec.warnings.length ? `<details class="model-detail cautions" data-fold="suggestionChecks" ${fold('suggestionChecks')}><summary>${state.lang==='el'?'Επισημάνσεις για την πρόταση':'Checks for this suggestion'} (${rec.warnings.length})</summary><ul class="warn">${rec.warnings.map(w=>`<li>${esc(tr.reason(w))}${refs(w.refs)}</li>`).join('')}</ul></details>` : ''}
-      ${dec.candidates.length ? `<p class="small">${esc(L('weigh'))}: ${dec.candidates.map((o) => `<a href="#detail" data-opt="${o.key}">${esc(tr.optTitle(o))}</a>`).join(' · ')}</p>` : ''}
-      <details data-fold="why" ${completed ? 'open' : fold('why')}><summary class="small">${esc(L('why'))} (${dec.trace.length})</summary><ol class="trace">${dec.trace.map((s) => `<li>${esc(tr.trace(s))}${refs(s.refs)}</li>`).join('')}</ol></details></div>`;
-    if (p.inputWarnings.length) h += `<div class="card"><h2>${esc(L('input_checks'))}</h2><ul class="warn" style="margin-top:0">${p.inputWarnings.map((w) => `<li>${esc(tr.issue(w))}</li>`).join('')}</ul></div>`;
+    const [tone, toneText] = verdict(m), differs = rec && m.sel && rec.key !== m.sel.key;
+    const line = (el, en, body) => body ? `<div><dt>${choiceText(el, en)}</dt><dd>${body}</dd></div>` : '';
+    let h = `<div id="vbar">${vbarInner()}</div>`;
+    if (!empty || printing) h += `<div class="card decision ${dec.status} tone-${tone}" id="decision">
+      ${differs ? `<a class="distinct" id="different-choice" href="#choice">${esc(m.explicit ? choiceText('Έχετε επιλέξει άλλο σχήμα','You selected another schedule') : choiceText('Η προεπισκόπηση δείχνει άλλο σχήμα','The preview shows another schedule'))} · ${esc(tr.optTitle(m.sel))}</a>` : ''}
+      <div class="status"><i aria-hidden="true">${tone === 'ok' ? '✓' : '!'}</i>${esc(L('st_' + dec.status))}</div>
+      <dl class="verdict">
+      ${line('Τι έγινε', 'What happened', esc(whatHappened(m)))}
+      ${line(rec ? 'Τι προτείνεται' : 'Απόφαση', rec ? 'What is suggested' : 'Decision', `<span class="headline">${esc(tr.head(dec.head))}</span>${rec ? `<span class="subline">${esc(tr.optShort(rec))}</span>` : ''}${toneText ? `<span class="tone">${esc(toneText)}</span>` : ''}${dec.candidates.length ? `<span class="small weigh">${esc(L('weigh'))}:${dec.candidates.map((o) => `<a href="#detail" data-opt="${o.key}">${esc(tr.optTitle(o))}</a>`).join('')}</span>` : ''}`)}
+      ${line('Τι κοστίζει', 'What it costs', whatItCosts(m))}
+      </dl>
+      ${todoHtml(m)}
+      ${hasSensitivity || m.rec0 != null ? `<details data-fold="proposalDetail" ${printing ? 'open' : fold('proposalDetail')}><summary class="small">${choiceText('Λεπτομέρειες για τον φυσικό','Details for the physicist')}</summary>
+      ${hasSensitivity ? `<p class="small">${pill} ${esc(L('unc'))} (${m.sens.n}): Δ ${esc(p.tumour.name === p.rx.primary || !p.rx.multilevel ? L('col_t').toLowerCase() : tr.tissue(p.tumour.name))} ${tr.sg(m.sens.tumourPctRange[0])} … ${tr.sg(m.sens.tumourPctRange[1])} %${p.oars.length ? `, Δ ${esc(tr.tissue(p.oars[0].name))} ${tr.sg(m.sens.oarPctRanges[p.oars[0].name][0])} … ${tr.sg(m.sens.oarPctRanges[p.oars[0].name][1])} %` : ''}; ${esc(L(brief ? 'method_same' : 'unc_same'))} ${Math.round(100 * m.sens.sameFraction)} %.</p>` : ''}
+      ${m.rec0 != null ? `<p class="small">${esc(L('rec_line'))} ${refs(['PUTORA'])}: <b>${Math.round(100 * m.rec0)} %</b> ${esc(L('rec_fixed'))}${m.rec5 != null && m.rec5 > m.rec0 + 0.005 ? `, <b>${Math.round(100 * m.rec5)} %</b> ${esc(L('rec_5'))}` : ''}.${m.base && lcText(m.base) ? ` ${esc(choiceText('Χωρίς αντιστάθμιση','Without compensation'))}: ${esc(L('lc').toLowerCase())} ${esc(lcText(m.base))}.` : ''}</p>` : ''}</details>` : ''}
+      <details data-fold="why" ${completed ? 'open' : fold('why')}><summary class="small">${esc(L('why'))} (${dec.trace.length})</summary><ol class="trace">${dec.trace.map((s) => `<li>${esc(tr.trace(s))}${refs(s.refs)}</li>`).join('')}</ol></details>
+      ${rec && rec.family !== 'baseline' ? `<p class="small dec-note">${esc(L('dec_note'))}</p>` : ''}</div>`;
+    h += scheduleImpact(m);
+    // With nothing marked yet, "everything counts as delivered" is an instruction and not a warning.
+    const inputWarnings = p.inputWarnings.filter((w) => !(empty && w.code === 'v_all_delivered'));
+    if (inputWarnings.length) h += `<div class="card"><h2>${esc(L('input_checks'))}</h2><ul class="warn" style="margin-top:0">${inputWarnings.map((w) => `<li>${esc(tr.issue(w))}</li>`).join('')}</ul></div>`;
     if (m.given && m.given.rejected.length) {
       h += '<div class="card decision error" id="given-excluded" role="status"><div class="status">' +
         esc(L('given_excluded')) + '</div><ul class="err">' +
@@ -1191,11 +1273,11 @@
       if (m.sel) B.det += detailHtml(m.sel);
       if (m.displayGrid) {
         const s = m.displayGrid, g = s.grid;
-        B.sens += `<div class="card"><h2>${esc(L('robust'))}</h2><p class="hint">${s.n} ${esc(L('rob_grid'))}: ${esc(L('g_ab'))} ${g.tumour_alpha_beta.join(', ')}; ${esc(L('g_rep'))} ${g.repopulation.join(', ')}; ${esc(L('g_tk'))} ${g.kickoff_shift_days.join(', ')}; ${esc(L('g_late'))} ${g.late_alpha_beta.join(', ')}.</p>
+        B.sens += `<div class="card"><h2>${esc(L('robust'))}</h2><p class="hint">${s.n} ${esc(L('rob_grid'))}: ${esc(L('g_ab'))} ${tr.loc(g.tumour_alpha_beta.join(' · '))}; ${esc(L('g_rep'))} ${tr.loc(g.repopulation.join(' · '))}; ${esc(L('g_tk'))} ${g.kickoff_shift_days.join(' · ')}; ${esc(L('g_late'))} ${tr.loc(g.late_alpha_beta.join(' · '))}.</p>
           <p style="margin:0 0 8px">${esc(L('rob_line'))} <b>${esc(viewLabel(m))} · ${esc(tr.optTitle(s.option))}</b></p>
           <div class="scroll"><table><thead><tr><th>${esc(L('tissues'))}</th><th>Δ EQD2 (Gy)</th><th>Δ %</th></tr></thead><tbody>
-          <tr><td>${esc(p.tumour.name)}</td><td class="n">${tr.sg(s.tumourRange[0])} … ${tr.sg(s.tumourRange[1])}</td><td class="n">${tr.sg(s.tumourPctRange[0])} … ${tr.sg(s.tumourPctRange[1])}</td></tr>
-          ${Object.keys(s.oarRanges).map((k) => `<tr><td>${esc(k)}</td><td class="n">${tr.sg(s.oarRanges[k][0])} … ${tr.sg(s.oarRanges[k][1])}</td><td class="n">${tr.sg(s.oarPctRanges[k][0])} … ${tr.sg(s.oarPctRanges[k][1])}</td></tr>`).join('')}</tbody></table></div>
+          <tr><td>${esc(tr.tissue(p.tumour.name))}</td><td class="n">${tr.sg(s.tumourRange[0])} … ${tr.sg(s.tumourRange[1])}</td><td class="n">${tr.sg(s.tumourPctRange[0])} … ${tr.sg(s.tumourPctRange[1])}</td></tr>
+          ${Object.keys(s.oarRanges).map((k) => `<tr><td>${esc(tr.tissue(k))}</td><td class="n">${tr.sg(s.oarRanges[k][0])} … ${tr.sg(s.oarRanges[k][1])}</td><td class="n">${tr.sg(s.oarPctRanges[k][0])} … ${tr.sg(s.oarPctRanges[k][1])}</td></tr>`).join('')}</tbody></table></div>
           <p style="margin:12px 0 6px">${esc(choiceText('Αυτόματη απόφαση RTGap','Automatic RTGap decision'))} · ${esc(L('rob_same'))} <b>${Math.round(100 * s.sameFraction)} %</b>.</p>
           <div class="scroll"><table><thead><tr><th>${esc(L('rob_dec'))}</th><th>${esc(L('rob_cases'))}</th><th>${esc(L('rob_drange'))}</th></tr></thead><tbody>${s.decisions.map((d) => `<tr><td>${esc(d.o ? tr.optTitle(d.o) : L('st_clinical_decision'))}</td><td class="n">${d.count} / ${s.n}</td><td class="n">${d.o ? tr.f2(d.dRange[0]) + '–' + tr.f2(d.dRange[1]) : '–'}</td></tr>`).join('')}</tbody></table></div></div>`;
       }
@@ -1212,19 +1294,21 @@
         <label class="btn" style="position:relative;overflow:hidden">${esc(L('import'))}<input type="file" id="imp" accept=".json,application/json" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label></div>
       <p class="small" style="margin:10px 0 0">${esc(L('checksum'))}: <span class="num" style="word-break:break-all">${m.checksum}</span> · RTGap ${RT.VERSION}</p></div>`;
     B.rep += shareHtml() + savedHtml();
-    const wantPre = ((state.ui && state.ui.tab) === 'an') || !(B.det + B.chart + B.opts);
     const onAn = (state.ui && state.ui.tab) === 'an';
-    const panes = { plan: effects(m, m.base, m.sel) + B.det + B.chart, opts: B.opts + B.map, an: completed ? '' : (onAn&&!printing?parameterView(m):'') + B.sens + (onAn && p.remaining && m.base ? mcHtml(m) : '') + B.scen + (wantPre ? preflightHtml() : ' '), rep: B.rep };
-    const avail = ['plan', 'opts', 'an', 'rep'].filter((k) => panes[k]);
+    const work = !!(B.det || B.chart || B.opts);
+    const researchNote = `<div class="card research-note"><p>${choiceText('Εργαλεία για έρευνα και διερεύνηση του μοντέλου. Δεν αλλάζουν την πρόταση και δεν χρειάζονται για την απόφαση.','Tools for research and for exploring the model. They do not change the suggestion and are not needed for the decision.')}</p></div>`;
+    const panes = { plan: effects(m, m.base, m.sel) + B.det + B.chart + (work ? '' : preflightHtml()), opts: B.opts + B.scen + B.map, rep: B.rep,
+      an: completed || !work ? '' : !onAn ? ' ' : researchNote + '<div id="fixed-dose-card"></div>' + parameterView(m) + B.sens + (p.remaining && m.base ? mcHtml(m) : '') + preflightHtml() };
+    const avail = ['plan', 'opts', 'rep', 'an'].filter((k) => panes[k]);
     let tab = (state.ui && state.ui.tab) || 'plan'; if (!avail.includes(tab)) tab = avail[0];
     if(printing&&(needsChoice(m)||document.body.classList.contains('updating-case')||Object.keys(invalid).length)){
       out.textContent=choiceText('Ελέγξτε τα στοιχεία και επιβεβαιώστε το σχήμα πριν από την εκτύπωση.',
                                  'Check inputs and confirm the schedule before printing.');
       return;
     }
-    if (printing) { out.innerHTML = `<pre class="printsum">${esc(summaryText())}</pre>` + h + avail.map((k) => `<h2 class="printh">${esc(L('tab_' + k))}</h2>` + (k === 'an' ? B.sens + B.scen + preflightHtml() : panes[k])).join(''); out.querySelectorAll('details[data-fold="why"]').forEach((d) => { d.open = true; }); drawChart(); drawMap(); return; }
+    if (printing) { out.innerHTML = `<pre class="printsum">${esc(summaryText())}</pre>` + h + avail.map((k) => `<h2 class="printh">${esc(L('tab_' + k))}</h2>` + (k === 'an' ? B.sens + preflightHtml() : panes[k])).join(''); out.querySelectorAll('details[data-fold="why"]').forEach((d) => { d.open = true; }); drawChart(); drawMap(); return; }
     if (empty) h += `<details class="card" data-fold="caseTools" ${fold('caseTools')}><summary>${esc(L('case_tools'))}</summary>`;
-    if (avail.length > 1) h += `<div class="tabs" role="tablist" id="tabs">${avail.map((k) => `<button type="button" role="tab" data-act="tab" data-tab="${k}" aria-selected="${k === tab}">${esc(L('tab_' + k))}${k === 'opts' ? ` <span class="cnt">${dec.feasible.length}</span>` : ''}</button>`).join('')}</div>`;
+    if (avail.length > 1) h += `<div class="tabs" role="tablist" id="tabs">${avail.map((k) => `<button type="button" role="tab" data-act="tab" data-tab="${k}"${k === 'an' ? ' class="research-tab"' : ''} aria-selected="${k === tab}">${esc(L('tab_' + k))}${k === 'opts' ? ` <span class="cnt">${dec.feasible.length}</span>` : ''}</button>`).join('')}</div>`;
     h += `<div class="pane" role="tabpanel">${panes[tab]}</div>`;
     if (empty) h += '</details>';
     out.innerHTML = '<div id="impact" tabindex="-1">'+h.slice(0,splitAt)+'</div><div id="review" tabindex="-1"><a class="return-link" href="#sec-3">'+(state.lang==='el'?'Επιστροφή στο ημερολόγιο':'Back to calendar')+'</a>'+choicePanel(m,tab)+h.slice(splitAt)+'</div>';
@@ -1236,12 +1320,13 @@
     const dp = dpNow(), tk = state.tumour.tk == null ? 0 : state.tumour.tk;
     return (site.published_time_factors || []).find((o) => o.kickoff_days === tk && (o.dprolif_eqd2_per_day == null || (dp != null && Math.abs(o.dprolif_eqd2_per_day - dp) < 5e-4))) || null;
   }
+  const axisNum = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + tr.loc(Math.abs(v));
   function ptfHtml(site) {
     const L = tr.t, list = site.published_time_factors || [], day = state.lang === 'el' ? 'ημέρα' : 'day', on = ptfApplied(site);
     if (!list.length) return site.category === 1 ? `<p class="small" style="margin:-4px 0 12px">${esc(L('ptf_none'))}</p>` : '';
-    const rng = (a) => { const two = a.some((x) => Math.abs(x * 10 - Math.round(x * 10)) > 1e-9); return a.map((x) => (two ? x.toFixed(2) : String(x))).join('–'); };
+    const rng = (a) => { const two = a.some((x) => Math.abs(x * 10 - Math.round(x * 10)) > 1e-9); return a.map((x) => (two ? tr.f2(x) : tr.loc(x))).join('–'); };
     const row = (o, i) => {
-      const v = o.dprolif_eqd2_per_day != null ? `<b>${o.dprolif_eqd2_per_day} Gy/${day}</b>${o.ci ? ` (95 % CI ${rng(o.ci)})` : ''}, ` : '';
+      const v = o.dprolif_eqd2_per_day != null ? `<b>${tr.loc(o.dprolif_eqd2_per_day)} Gy/${day}</b>${o.ci ? ` (95 % CI ${rng(o.ci)})` : ''}, ` : '';
       const k = `T<sub>k</sub> <b>${o.kickoff_days}</b> ${esc(L('days'))}${o.kickoff_ci ? ` (95 % CI ${rng(o.kickoff_ci)})` : o.kickoff_range ? ` (${rng(o.kickoff_range)})` : ''}`;
       return `<li${o === on ? ' class="on"' : ''}><span>${v}${k}${refs([o.source])}<br><span class="small">${esc(L('ptf_scope')[o.scope] || '')}</span></span><button type="button" class="btn sm" data-act="tf" data-i="${i}"${o === on ? ' disabled' : ''}>${esc(L(o === on ? 'ptf_on' : o.dprolif_eqd2_per_day != null ? 'ptf_apply' : 'ptf_apply_tk'))}</button></li>`;
     };
@@ -1297,7 +1382,7 @@
       const W = 600, LW = 215, RH = 30, H = rows.length * RH + 34, X = (v) => LW + (v - lo) / (hi - lo) * (W - LW - 14);
       const step = (() => { const raw = (hi - lo) / 5, e = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / e; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * e; })();
       let g = '';
-      for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) { const vv = Math.abs(v) < 1e-9 ? 0 : v; g += `<line x1="${X(vv).toFixed(1)}" x2="${X(vv).toFixed(1)}" y1="4" y2="${H - 26}" class="${vv === 0 ? 'mc-zero' : 'mc-grid'}"/><text x="${X(vv).toFixed(1)}" y="${H - 12}" class="mc-tick" text-anchor="middle">${(vv > 0 ? '+' : '') + (+vv.toFixed(2))}</text>`; }
+      for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) { const vv = Math.abs(v) < 1e-9 ? 0 : v; g += `<line x1="${X(vv).toFixed(1)}" x2="${X(vv).toFixed(1)}" y1="4" y2="${H - 26}" class="${vv === 0 ? 'mc-zero' : 'mc-grid'}"/><text x="${X(vv).toFixed(1)}" y="${H - 12}" class="mc-tick" text-anchor="middle">${axisNum(+vv.toFixed(2))}</text>`; }
       rows.forEach((w, i) => {
         const y = 4 + i * RH + RH / 2, lab = name(w.x), short = lab.length > 34 ? lab.slice(0, 33) + '…' : lab;
         const tip = `${lab}: ${L('mc_median')} ${tr.sg(w.q[2])}${unit}, 5–95 % ${tr.sg(w.q[0])} … ${tr.sg(w.q[4])}${unit}`;
@@ -1319,7 +1404,7 @@
     const same = (a, b) => { for (let k = 0; k < r.n; k++) if (Math.abs(res[a].tumour[k] - res[b].tumour[k]) > 1e-3 || Math.abs(res[a].late[k] - res[b].late[k]) > 1e-3) return false; return true; };
     const pairs = []; if (iS >= 0 && iR >= 0 && !same(iS, iR)) pairs.push(pair(iS, iR)); if (iS >= 0 && iB >= 0 && iB !== iS) pairs.push(pair(iS, iB));
     if (pairs.length) h += `<ul class="mc-pairs">${pairs.join('')}</ul>`;
-    const sd = r.sd, sp = r.spread, f = (v) => '×/÷ ' + Math.exp(1.645 * v * sp).toFixed(2), src = c.src || {};
+    const sd = r.sd, sp = r.spread, f = (v) => '×/÷ ' + tr.f2(Math.exp(1.645 * v * sp)), src = c.src || {};
     const tag = (id) => (id ? ` <span class="mc-lit">${esc(L('mc_pub'))}${refs([id])}</span>` : ` <span class="mc-asm">${esc(L('mc_asm'))}</span>`);
     const pm = Math.round(100 * 1.96 * 0.5 / Math.sqrt(r.n));
     h += `<p class="small" style="margin:8px 0 0">${esc(L('mc_assume'))}</p><ul class="mc-widths small"><li>α/β ${esc(L('col_t'))} ${f(sd.tumour_alpha_beta)}${tag(null)}</li>${r.time ? `<li>${esc(L('mc_rep'))} ${f(sd.repopulation)}${tag(src.rep)}</li><li>T<sub>k</sub> ± ${(1.645 * sd.kickoff_days * sp).toFixed(0)} ${esc(L('days'))}${tag(src.tk)}</li>` : ''}<li>α/β ${esc(L('mc_late_s'))} ${f(sd.late_alpha_beta)}${tag(null)}</li></ul>
@@ -1380,7 +1465,7 @@
   }
   // ---- two schedules side by side
   function effects(m, a, b, pair = false) {
-    return window.RTEffects.render(m, a, b, pair, { lang: state.lang, tr: {...tr,t:k=>k==='sel_end'?viewLabel(m):tr.t(k)}, esc, hasTime: RT.hasTime });
+    return window.RTEffects.render(m, a, b, pair, { lang: state.lang, tr: {...tr,t:k=>k==='sel_end'?viewLabel(m):tr.t(k)}, title: pair || printing, esc, hasTime: RT.hasTime });
   }
   function compareHtml(m) {
     const L = tr.t, p = m.p, dec = m.dec, all = dec.feasible.concat(dec.rejected); if (all.length < 2) return '';
@@ -1398,8 +1483,8 @@
       [L('cmp_wkend'), o => String(o.nSat + o.nSun)],
       [L('cmp_bid'), o => String(o.nBid)],
       [(p.rx.multilevel ? p.tumour.name : L('col_t'))+' · Δ EQD2 (Gy)', o => tr.sg(o.tumour.delta)],
-      ...A.levels.map((r,i) => [r.name+' · Δ EQD2 (Gy)', o => tr.sg(o.levels[i].delta)]),
-      ...A.oars.map((r,i) => [r.name+' · Δ %', o => tr.sg(o.oars[i].deltaPct)]),
+      ...A.levels.map((r,i) => [tr.tissue(r.name)+' · Δ EQD2 (Gy)', o => tr.sg(o.levels[i].delta)]),
+      ...A.oars.map((r,i) => [tr.tissue(r.name)+' · Δ %', o => tr.sg(o.oars[i].deltaPct)]),
       [L('acute_row')+' · Δ %', o => tr.sg(o.weeklyInc)],
       [L('cmp_warn'), o => String(o.warnings.length + o.rejected.length)]
     ];
@@ -1433,7 +1518,7 @@
       [L('kpi_missed'), `<b>${nMiss}</b> ${esc(L('fx'))}`, p.remaining + ' ' + L('kpi_left') + (p.doseErrors.length ? ' · ' + p.doseErrors.length + ' ' + L('lg_err') : ''), nMiss || p.doseErrors.length ? 'warn' : 'ok'],
       [L('kpi_ext'), pair(b.ext, cur.ext, tr.sgi, esc(L('days'))), L('allowance') + ' ≤ ' + mx + ' ' + L('days'), extensionClass(p, cur)],
     ];
-    if (late) tiles.push([L('kpi_late'), `<b>${tr.sg(late.deltaPct)}</b> %`, late.name + ' · ' + tr.sg(late.delta) + ' Gy', late.deltaPct > 5 ? 'bad' : (late.deltaPct > 1 ? 'warn' : 'ok')]);
+    if (late) tiles.push([L('kpi_late'), `<b>${tr.sg(late.deltaPct)}</b> %`, tr.tissue(late.name) + ' · ' + tr.sg(late.delta) + ' Gy', late.deltaPct > 5 ? 'bad' : (late.deltaPct > 1 ? 'warn' : 'ok')]);
     if(brief){
       const fmt=n=>tr.sg(n,2).replace('±','').replace('.',state.lang==='el'?',':'.');
       const cell=(before,after)=> (same?'':'<span>'+fmt(before)+'</span>')+'<b>'+fmt(after)+'</b>';
@@ -1446,7 +1531,7 @@
       let tissue='';
       if(late){
         const prev=b.oars[cur.oars.indexOf(late)];
-        tissue='<div class="kpi '+tiles[3][3]+'"><strong>'+esc(L('kpi_late'))+' · '+esc(late.name)+'</strong>'+
+        tissue='<div class="kpi '+tiles[3][3]+'"><strong>'+esc(L('kpi_late'))+' · '+esc(tr.tissue(late.name))+'</strong>'+
           metric('EQD2 (Gy)',prev.delta,late.delta)+metric('EQD2 (%)',prev.deltaPct,late.deltaPct)+'</div>';
       }
       return '<div class="result-strip'+(same?' single':'')+'">'+heading+'<div class="kpis">'+tumour+tissue+'</div></div>';
@@ -1524,7 +1609,7 @@
       if(needsChoice(m))lines.push(choiceText('Εκκρεμεί επιβεβαίωση σχήματος','Schedule confirmation pending'));
       if(m.dec.recommended && o!==m.dec.recommended)lines.push(choiceText('Πρόταση RTGap','RTGap suggestion')+' · '+tr.optTitle(m.dec.recommended));
       lines.push(L('remaining') + ': ' + choiceSummary(m,o));
-      lines.push('Δ EQD2: ' + [o.tumour].concat(o.levels, o.oars).map((r) => r.name + ' ' + tr.sg(r.delta) + ' Gy').join(', ') + ' · ' + L('acute_row') + ' ' + tr.sg(o.weeklyInc) + ' %');
+      lines.push('Δ EQD2: ' + [o.tumour].concat(o.levels, o.oars).map((r) => tr.tissue(r.name) + ' ' + tr.sg(r.delta) + ' Gy').join(', ') + ' · ' + L('acute_row') + ' ' + tr.sg(o.weeklyInc) + ' %');
       for (const w of o.warnings) lines.push('• ' + tr.reason(w));
     }
     lines.push(L('checksum') + ' ' + m.checksum.slice(0, 16) + '…');
@@ -1533,7 +1618,7 @@
   function updateDock() {
     const d = $('#dock'); if (!d) return;
     const m = model;
-    d.innerHTML = m.error ? `<b>${esc(tr.t('st_error'))}</b><span>${esc(tr.issue(m.error[0]))}</span>` : `<b>${esc(tr.t('st_' + m.dec.status))}</b><span>${esc(tr.head(m.dec.head))}</span>`;
+    d.innerHTML = m.error ? `<b>${esc(tr.t('st_error'))}</b><span>${esc(tr.issue(m.error[0]))}</span>` : `<b>${esc(tr.t('st_' + m.dec.status))}</b><span>↑ ${esc(choiceText('Πίσω στην πρόταση','Back to the suggestion'))}</span>`;
   }
 
   // ------------------------------------------------------------------ chart
@@ -1580,7 +1665,7 @@
     if (selTL) ends.push([line(selTL, col('--accent'), 2.5), col('--accent')]);
     // end labels, spread vertically
     g.textAlign = 'left'; const used = [];
-    ends.filter((e) => e[0]).sort((a, b) => a[0].y - b[0].y).forEach(([e, c]) => { let yy = Y(e.y); for (const u of used) if (Math.abs(u - yy) < 12) yy = u - 12; used.push(yy); g.fillStyle = c; g.fillText(e.y.toFixed(1), Math.min(X(e.day) + 7, W - mr + 6), yy); });
+    ends.filter((e) => e[0]).sort((a, b) => a[0].y - b[0].y).forEach(([e, c]) => { let yy = Y(e.y); for (const u of used) if (Math.abs(u - yy) < 12) yy = u - 12; used.push(yy); g.fillStyle = c; g.fillText(tr.f1(e.y), Math.min(X(e.day) + 7, W - mr + 6), yy); });
   }
 
   let mapPts = [];
@@ -1600,8 +1685,8 @@
     if (c.max_tumour_deficit_pct != null && c.max_late_increase_pct != null) { g.fillStyle = col('--good-soft'); const xa = X(Math.max(x0, xmin - px)), xb = X(Math.min(x1, c.max_late_increase_pct)), ya = Y(Math.max(y0, -c.max_tumour_deficit_pct)), yb = Y(y1); g.fillRect(xa, yb, xb - xa, ya - yb); }
     const tick = (lo, hi) => { const span = hi - lo, st = span > 20 ? 5 : span > 8 ? 2 : span > 4 ? 1 : 0.5, out = []; for (let v = Math.ceil(lo / st) * st; v <= hi; v += st) out.push(Math.round(v * 10) / 10); return out; };
     g.strokeStyle = col('--line'); g.fillStyle = col('--muted'); g.lineWidth = 1;
-    g.textAlign = 'right'; for (const v of tick(y0, y1)) { g.beginPath(); g.moveTo(ml, Y(v)); g.lineTo(W - mr, Y(v)); g.stroke(); g.fillText((v > 0 ? '+' : '') + v, ml - 6, Y(v)); }
-    g.textAlign = 'center'; for (const v of tick(x0, x1)) { g.beginPath(); g.moveTo(X(v), mt); g.lineTo(X(v), H - mb); g.stroke(); g.fillText((v > 0 ? '+' : '') + v, X(v), H - mb + 11); }
+    g.textAlign = 'right'; for (const v of tick(y0, y1)) { g.beginPath(); g.moveTo(ml, Y(v)); g.lineTo(W - mr, Y(v)); g.stroke(); g.fillText(axisNum(v), ml - 6, Y(v)); }
+    g.textAlign = 'center'; for (const v of tick(x0, x1)) { g.beginPath(); g.moveTo(X(v), mt); g.lineTo(X(v), H - mb); g.stroke(); g.fillText(axisNum(v), X(v), H - mb + 11); }
     g.fillText(tr.t('map_x'), ml + (W - ml - mr) / 2, H - 8);
     g.save(); g.translate(11, mt + (H - mt - mb) / 2); g.rotate(-Math.PI / 2); g.fillText(tr.t('map_y'), 0, 0); g.restore();
     g.strokeStyle = col('--muted'); g.lineWidth = 1.2; g.beginPath(); g.moveTo(X(0), mt); g.lineTo(X(0), H - mb); g.moveTo(ml, Y(0)); g.lineTo(W - mr, Y(0)); g.stroke();
@@ -1839,11 +1924,11 @@
   }
   function renderTools() {
     const L = tr.t, s = toolState, el = state.lang === 'el';
-    try { const j = RT.joiner(s.P, s.p, s.E, s.e); $('#j-out').textContent = `D = P − E = ${j.D.toFixed(2)} Gy\nd = (P·p − E·e) / (P − E) = ${j.d.toFixed(3)} Gy\n${L('j_res')}: ${j.nExact.toFixed(2)} → ${j.n} × ${j.practical.toFixed(2)} Gy`; }
+    try { const j = RT.joiner(s.P, s.p, s.E, s.e); $('#j-out').textContent = tr.loc(`D = P − E = ${j.D.toFixed(2)} Gy\nd = (P·p − E·e) / (P − E) = ${j.d.toFixed(3)} Gy\n${L('j_res')}: ${j.nExact.toFixed(2)} → ${j.n} × ${j.practical.toFixed(2)} Gy`); }
     catch (e) { $('#j-out').textContent = L('j_bad'); }
     if (s.n > 0 && s.d > 0 && s.ab > 0) {
       const b = RT.bed(s.n, s.d, s.ab), e2 = RT.eqd2FromBed(b, s.ab), loss = (s.dp > 0 && s.tk != null && s.T != null) ? s.dp * Math.max(0, s.T - s.tk) : 0;
-      $('#e-out').textContent = `${s.n} × ${s.d} Gy = ${(s.n * s.d).toFixed(2)} Gy\nBED = ${b.toFixed(2)} Gy${s.ab}\nEQD2 = ${e2.toFixed(2)} Gy` + (loss ? `\nEQD2_T = ${(e2 - loss).toFixed(2)} Gy (−${loss.toFixed(2)} Gy ${el ? 'επαναπληθυσμός' : 'repopulation'})` : '');
+      $('#e-out').textContent = tr.loc(`${s.n} × ${s.d} Gy = ${(s.n * s.d).toFixed(2)} Gy\nBED = ${b.toFixed(2)} Gy${s.ab}\nEQD2 = ${e2.toFixed(2)} Gy` + (loss ? `\nEQD2_T = ${(e2 - loss).toFixed(2)} Gy (−${loss.toFixed(2)} Gy ${el ? 'επαναπληθυσμός' : 'repopulation'})` : ''));
     } else $('#e-out').textContent = '–';
   }
   function showRef(id) {
@@ -1880,7 +1965,7 @@
     if (Object.keys(invalid).length || document.body.classList.contains('updating-case')) return null;
     if (!model || model.error) return null;
     const lang = state.pdfLang || state.lang;
-    return window.RTPDF.build({ model, tr: I.make(lang), lang, meta: { caseRef: state.caseRef, calcBy: state.calcBy, checkedBy: state.checkedBy, title: state.title }, inputJson: exportJson(), lc: (oo) => { const keep = tr; tr = I.make(lang); try { return lcText(oo); } finally { tr = keep; } }, hand: (pp, oo, tt) => { const keep = tr; tr = I.make(lang); try { return handText(pp, oo, tt); } finally { tr = keep; } } });
+    return window.RTPDF.build({ firstDay: state.resume ? null : firstOpenDay(model.p), model, tr: I.make(lang), lang, meta: { caseRef: state.caseRef, calcBy: state.calcBy, checkedBy: state.checkedBy, title: state.title }, inputJson: exportJson(), lc: (oo) => { const keep = tr; tr = I.make(lang); try { return lcText(oo); } finally { tr = keep; } }, hand: (pp, oo, tt) => { const keep = tr; tr = I.make(lang); try { return handText(pp, oo, tt); } finally { tr = keep; } } });
   }
   window.__rtgapMakePdf = makePdf; window.__rtgapMakeSheet = makeSheet;
 
@@ -1900,7 +1985,7 @@
   function refresh(full) {
     const gapScroll = full && focusDay && $('#gapcal .cal')?.scrollTop;
     compute(); document.body.classList.remove('updating-case'); persist(); setTimeout(announce, 0);
-    if (full) { renderStatic(); renderInputs(); } else { renderGapCal(); renderBioNote(); const ps = $('#proto-status'); if (ps) ps.innerHTML = protoStatus(); const ds = $('#dept-sum'); if (ds) ds.textContent = deptSum(); const bs = $('#bio-sum'); if (bs) bs.textContent = bioSum(); $('#rx-summary').textContent = prescriptionSummary(); const tt = $('#rx-total'); if (tt) tt.textContent = ((state.n || 0) * (state.d || 0)).toFixed(2) + ' Gy'; refreshSiteMeta(); }
+    if (full) { renderStatic(); renderInputs(); } else { renderGapCal(); renderBioNote(); const ps = $('#proto-status'); if (ps) ps.innerHTML = protoStatus(); const ds = $('#dept-sum'); if (ds) ds.textContent = deptSum(); const bs = $('#bio-sum'); if (bs) bs.textContent = bioSum(); $('#rx-summary').textContent = prescriptionSummary(); const tt = $('#rx-total'); if (tt) tt.textContent = tr.f2((state.n || 0) * (state.d || 0)) + ' Gy'; refreshSiteMeta(); }
     if (gapScroll && $('#gapcal .cal')) $('#gapcal .cal').scrollTop = gapScroll;
     const builder = $('#gbuild');
     if (!full && builder) builder.innerHTML = builderHtml();
@@ -2304,9 +2389,9 @@
   // Walks through the page on a ready example. The case that was open is put back when the tour closes.
   const TOUR = [
     { sel: '#sec-1' }, { sel: '#sec-2' }, { sel: '#sec-3' },
-    { sel: '#results .kpis', tab: 'plan' }, { sel: '#decision' },
+    { sel: '#decision' }, { sel: '#impact .schedule-impact', tab: 'plan' },
     { sel: '#detail', tab: 'plan' }, { sel: '#results .pane .card', tab: 'opts' },
-    { sel: '#mc', tab: 'an' }, { sel: '#sec-6', open: 'sec-6' }, { sel: '#report', tab: 'rep' }, { sel: '#docsbtn' },
+    { sel: '#mc', tab: 'an' }, { sel: '#sec-6', open: 'sec-6' }, { sel: '#report', tab: 'rep' }, { sel: '#more summary' },
   ];
   let tour = null;
   function tourStart() {

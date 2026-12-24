@@ -1,6 +1,6 @@
 # RTGap
 
-**1.19.0 · Orbit · [Desktop insights](docs/insights.md) · [Time comparison](docs/time-comparison.md) · [Compare tumour α/β](docs/alpha-beta-comparison.md)** · [Parameters and sources](docs/REFERENCE.md#orbit-parameter-and-source-search) · [Desktop comparison and release checks](docs/REFERENCE.md#clarity-desktop-comparison)
+**1.20.0 · Orbit · [Desktop insights](docs/insights.md) · [Time comparison](docs/time-comparison.md) · [Compare tumour α/β](docs/alpha-beta-comparison.md)** · [Parameters and sources](docs/REFERENCE.md#orbit-parameter-and-source-search) · [Desktop comparison and release checks](docs/REFERENCE.md#clarity-desktop-comparison)
 
 **Compensation of unscheduled radiotherapy interruptions.** RTGap places every
 compensation method of the RCR guidance on the real treatment calendar,
@@ -45,7 +45,7 @@ browser, it works offline).
 
 ## Validation
 
-[Orbit 1.19 decision checks](validation/orbit119/README.md) cover independent suggestions, comparison by fraction, and read-only grouped calendar examples over 15–42 days.
+[Orbit 1.20 reading order and wording](validation/orbit120/desktop.py) and [Orbit 1.19 decision checks](validation/orbit119/README.md) cover independent suggestions, comparison by fraction, and read-only grouped calendar examples over 15–42 days.
 Live summary of every check: [validation page](https://konsvasilopoulos.github.io/RTGap/validation.html).
 
 

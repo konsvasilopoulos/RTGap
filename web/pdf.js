@@ -155,8 +155,8 @@
     d.y += 6; d.g.fillStyle = stCol; d.g.fillRect(M, boxTop, 4, d.y - boxTop); d.y += 8;
     d.text(L('why'), { size: 10, weight: 600, after: 3 });
     dec.trace.forEach((s, i) => d.text((i + 1) + '. ' + tr.trace(s) + ' ' + refTxt(s.refs), { size: 9.8, indent: 6, after: 2 }));
-    if (m.sens && dec.recommended && dec.recommended.family !== 'baseline') d.text((a.lang==='el'?'Πρόταση RTGap':'RTGap suggestion')+' · '+L('unc') + ' (' + m.sens.n + '): Δ ' + p.tumour.name + ' ' + tr.sg(m.sens.tumourPctRange[0]) + ' … ' + tr.sg(m.sens.tumourPctRange[1]) + ' %' + (p.oars.length ? ', Δ ' + p.oars[0].name + ' ' + tr.sg(m.sens.oarPctRanges[p.oars[0].name][0]) + ' … ' + tr.sg(m.sens.oarPctRanges[p.oars[0].name][1]) + ' %' : '') + '; ' + L('unc_same') + ' ' + Math.round(100 * m.sens.sameFraction) + ' % (' + L(m.sens.sameFraction >= 0.9 ? 'robust_yes' : 'robust_no') + ').', { size: 9.8, color: COL.muted, after: 4 });
-    if (m.rec0 != null) d.text(L('rec_line') + ': ' + Math.round(100 * m.rec0) + ' % ' + L('rec_fixed') + (m.rec5 != null && m.rec5 > m.rec0 + 0.005 ? ', ' + Math.round(100 * m.rec5) + ' % ' + L('rec_5') : '') + '.' + (a.lc && m.base && a.lc(m.base) ? ' ' + L('ch_uncomp') + ': ' + L('lc').toLowerCase() + ' ' + a.lc(m.base) + ' [1].' : ''), { size: 9.8, color: COL.muted, after: 4 });
+    if (m.sens && dec.recommended && dec.recommended.family !== 'baseline') d.text((a.lang==='el'?'Πρόταση RTGap':'RTGap suggestion')+' · '+L('unc') + ' (' + m.sens.n + '): Δ ' + tr.tissue(p.tumour.name) + ' ' + tr.sg(m.sens.tumourPctRange[0]) + ' … ' + tr.sg(m.sens.tumourPctRange[1]) + ' %' + (p.oars.length ? ', Δ ' + tr.tissue(p.oars[0].name) + ' ' + tr.sg(m.sens.oarPctRanges[p.oars[0].name][0]) + ' … ' + tr.sg(m.sens.oarPctRanges[p.oars[0].name][1]) + ' %' : '') + '; ' + L('unc_same') + ' ' + Math.round(100 * m.sens.sameFraction) + ' % (' + L(m.sens.sameFraction >= 0.9 ? 'robust_yes' : 'robust_no') + ').', { size: 9.8, color: COL.muted, after: 4 });
+    if (m.rec0 != null) d.text(L('rec_line') + ': ' + Math.round(100 * m.rec0) + ' % ' + L('rec_fixed') + (m.rec5 != null && m.rec5 > m.rec0 + 0.005 ? ', ' + Math.round(100 * m.rec5) + ' % ' + L('rec_5') : '') + '.' + (a.lc && m.base && a.lc(m.base) ? ' ' + (a.lang==='el'?'Χωρίς αντιστάθμιση':'Without compensation') + ': ' + L('lc').toLowerCase() + ' ' + a.lc(m.base) + ' [1].' : ''), { size: 9.8, color: COL.muted, after: 4 });
     if (dec.candidates.length) d.text(L('weigh') + ': ' + dec.candidates.map((o) => tr.optTitle(o)).join(' · '), { size: 9.8, color: COL.warn, after: 2 });
     if (p.inputWarnings.length) { d.text(L('input_checks'), { size: 10, weight: 600, after: 3 }); d.bullets(p.inputWarnings.map((w) => tr.issue(w)), { color: COL.warn }); }
 
@@ -169,19 +169,19 @@
     const rxLine = rx.multilevel ? rx.phases.map((ph, i) => (ph.name || L('phase') + ' ' + (i + 1)) + ': ' + ph.n + ' × (' + Object.entries(ph.levels).filter(([, v]) => v > 0).map(([k, v]) => k + ' ' + v).join(', ') + ') Gy').join('; ') + ' → ' + rx.levelNames.map((k) => k + ' ' + (+rx.totalLevel(k).toFixed(2)) + ' Gy').join(', ')
       : rx.n + ' × ' + rx.refDose(0) + ' Gy = ' + (+rx.totalDose.toFixed(2)) + ' Gy';
     const T0 = p.plannedEnd - p.planned[0].day, c = p.c, yn = (b) => (b ? L('yes') : L('no')), t = p.tumour;
-    const tum = 'α/β = ' + t.ab + ' Gy' + (RT.hasTime(t) ? '; D_prolif = ' + t.dprolif.toFixed(2) + ' Gy/' + (tr.el ? 'ημ.' : 'd') + ' (K = ' + RT.kFromDprolif(t.dprolif, t.ab, RT.lqlDt(t)).toFixed(2) + '); T_k = ' + t.tk + ' ' + L('days') : '') + '; EQD2_T ' + (p.tumours.length > 1 ? p.tumours.map((x, i) => x.name + ' ' + p.plannedLevels[i].toFixed(1)).join(', ') : p.plannedTumour.toFixed(1)) + ' Gy';
+    const tum = 'α/β = ' + t.ab + ' Gy' + (RT.hasTime(t) ? '; D_prolif = ' + tr.f2(t.dprolif) + ' Gy/' + (tr.el ? 'ημ.' : 'd') + ' (K = ' + tr.f2(RT.kFromDprolif(t.dprolif, t.ab, RT.lqlDt(t))) + '); T_k = ' + t.tk + ' ' + L('days') : '') + '; EQD2_T ' + (p.tumours.length > 1 ? p.tumours.map((x, i) => x.name + ' ' + tr.f1(p.plannedLevels[i])).join(', ') : tr.f1(p.plannedTumour)) + ' Gy';
     d.kv([
-      [L('rx_line'), rxLine + (p.fixed.length ? ' + ' + L('lg_bt') + ' ' + p.fixed.map((f) => f.dose + ' Gy (' + tr.dshort(f.day) + ')').join(', ') : '')], [L('start') + ' → ' + L('ends'), tr.date(p.planned[0].day) + ' → ' + tr.date(p.plannedEnd) + ' (T = ' + T0 + ' ' + L('days') + ')'],
+      [L('rx_line'), tr.loc(rxLine) + (p.fixed.length ? ' + ' + L('lg_bt') + ' ' + p.fixed.map((f) => tr.loc(f.dose) + ' Gy (' + tr.dshort(f.day) + ')').join(', ') : '')], [L('start') + ' → ' + L('ends'), tr.date(p.planned[0].day) + ' → ' + tr.date(p.plannedEnd) + ' (T = ' + T0 + ' ' + L('days') + ')'],
       [L('missed_n'), p.missed.length ? p.missed.map(tr.dshort).join(', ') : '–'], [L('cause'), L('cause_' + (p.rules.gapCause || ''))],
     ].concat(p.interruptions.length > 1 ? [[L('intr_n'), p.interruptions.map((x, i) => (i + 1) + ') ' + tr.dshort(x[0]) + (x[1] !== x[0] ? '–' + tr.dshort(x[1]) : '') + ' (' + x[2] + ' ' + L('fx') + ')').join(' · ')]] : [],
       p.extraDates.length ? [[L('lg_extra'), p.extraDates.map(tr.dshort).join(', ')]] : [],
       p.doseErrors.length ? [[L('err_title'), p.doseErrors.map((e) => tr.dshort(e.day) + (e.slot === 1 ? ' · BID 2' : '') + ': ' + tr.f2(e.actual) + ' Gy (' + L('planned_c').toLowerCase() + ' ' + tr.f2(e.intended) + ')').join(' · ')]] : [],
-      p.planChange ? [[L('pc_title'), tr.dshort(p.planChange.from) + ': ' + p.planChange.n + ' × ' + p.planChange.d + ' Gy']] : [], [
-      [L('status_line'), p.delivered.length + ' ' + L('delivered_n') + ', ' + p.remaining + ' ' + L('remaining_n') + (p.remaining ? ' · ' + L('resume').toLowerCase() + ' ' + tr.date(p.resume) : '')],
+      p.planChange ? [[L('pc_title'), tr.dshort(p.planChange.from) + ': ' + p.planChange.n + ' × ' + tr.loc(p.planChange.d) + ' Gy']] : [], [
+      [L('status_line'), p.delivered.length + ' ' + L('delivered_n') + ', ' + p.remaining + ' ' + L('remaining_n') + (p.remaining ? ' · ' + L('resume').toLowerCase() + ' ' + tr.date(a.firstDay || p.resume) : '')],
       [L('allowance'), p.rules.max != null ? L('ideal') + ' ≤ ' + p.rules.ideal + ', ' + L('max') + ' ≤ ' + p.rules.max + ' ' + L('days') + (p.rules.maxOTT ? '; ' + L('ott_cap') + ' ≤ ' + p.rules.maxOTT + ' ' + L('days') : '') + ' [1]' : '–'],
-      [L('tumour'), tum],
-    ].concat(p.oars.map((o, i) => [o.name, 'α/β = ' + o.ab + ' Gy; ' + L('ratio').toLowerCase() + ' ' + (Array.isArray(o.ratio) ? o.ratio.map((x) => +x.toFixed(3)).join('/') : o.ratio) + (o.repairH ? '; T½ ' + o.repairH + ' h' : '') + (o.maxEqd2 != null ? '; ' + L('limit') + ' ' + o.maxEqd2 : '') + '; EQD2 ' + p.plannedOars[i].toFixed(1) + ' Gy'])).concat([
-      [L('dept_line'), L('guid_' + (p.rules.guidance || 'rcr2019')) + ' · ' + (m.cfg && m.cfg.audit && m.cfg.audit.protocol ? L('proto_title') + ': ' + m.cfg.audit.protocol + ' · ' : '') + L('c_sat') + ': ' + yn(c.allow_saturday) + ' · ' + L('c_sun') + ': ' + yn(c.allow_sunday) + ' · BID: ' + yn(c.allow_bid && c.bid_interval_h >= RT.MIN_BID_HOURS) + ' (' + c.bid_interval_h + ' h, d ≤ ' + c.bid_max_dose + ' Gy) · ' + L('c_dose') + ': ' + yn(c.allow_dose_change) + ' · ' + L('c_extra') + ': ' + yn(c.allow_extra_fractions) + (c.max_dose_per_fraction != null ? ' · d ≤ ' + c.max_dose_per_fraction + ' Gy' : '') + (c.max_fractions_per_week != null ? ' · ≤ ' + c.max_fractions_per_week + ' ' + L('fx') + '/wk' : '') + (c.max_weekly_increase_pct != null ? ' · ' + L('c_weekly') + ' ' + c.max_weekly_increase_pct : '') + ' · ' + L('c_tolT') + ' ' + (c.max_tumour_deficit_pct == null ? L('not_set') : c.max_tumour_deficit_pct) + ' · ' + L('c_tolL') + ' ' + (c.max_late_increase_pct == null ? L('not_set') : c.max_late_increase_pct)],
+      [L('tumour'), tr.loc(tum)],
+    ].concat(p.oars.map((o, i) => [tr.tissue(o.name), 'α/β = ' + tr.loc(o.ab) + ' Gy; ' + L('ratio').toLowerCase() + ' ' + (Array.isArray(o.ratio) ? o.ratio.map((x) => tr.loc(+x.toFixed(3))).join('/') : tr.loc(o.ratio)) + (o.repairH ? '; T½ ' + tr.loc(o.repairH) + ' h' : '') + (o.maxEqd2 != null ? '; ' + L('limit') + ' ' + tr.loc(o.maxEqd2) : '') + '; EQD2 ' + tr.f1(p.plannedOars[i]) + ' Gy'])).concat([
+      [L('dept_line'), L('guid_' + (p.rules.guidance || 'rcr2019')) + ' · ' + (m.cfg && m.cfg.audit && m.cfg.audit.protocol ? L('proto_title') + ': ' + m.cfg.audit.protocol + ' · ' : '') + L('c_sat') + ': ' + yn(c.allow_saturday) + ' · ' + L('c_sun') + ': ' + yn(c.allow_sunday) + ' · BID: ' + yn(c.allow_bid && c.bid_interval_h >= RT.MIN_BID_HOURS) + ' (' + c.bid_interval_h + ' h, d ≤ ' + tr.loc(c.bid_max_dose) + ' Gy) · ' + L('c_dose') + ': ' + yn(c.allow_dose_change) + ' · ' + L('c_extra') + ': ' + yn(c.allow_extra_fractions) + (c.max_dose_per_fraction != null ? ' · d ≤ ' + c.max_dose_per_fraction + ' Gy' : '') + (c.max_fractions_per_week != null ? ' · ≤ ' + c.max_fractions_per_week + ' ' + L('fx') + '/wk' : '') + (c.max_weekly_increase_pct != null ? ' · ' + L('c_weekly') + ' ' + c.max_weekly_increase_pct : '') + ' · ' + L('c_tolT') + ' ' + (c.max_tumour_deficit_pct == null ? L('not_set') : c.max_tumour_deficit_pct) + ' · ' + L('c_tolL') + ' ' + (c.max_late_increase_pct == null ? L('not_set') : c.max_late_increase_pct)],
     ])));
     const notes = tr.siteNotes(p.siteId, p.site); if (notes.length) { d.text(L('site_notes'), { size: 10, weight: 600, after: 3 }); d.bullets(notes); }
 
@@ -192,14 +192,14 @@
       d.text(tr.optTitle(o),{size:11,weight:600,after:4});
       const mm = tr.optMethod(o); d.text(mm.text + ' ' + refTxt(mm.refs), { size: 9.8, color: COL.muted, after: 6 });
       calendar(d, p, o, tr);
-      const rem = rx.multilevel ? Object.keys(o.phaseCounts).sort().map((ph) => (rx.phases[ph].name || L('phase') + ' ' + (+ph + 1)) + ': ' + o.phaseCounts[ph] + ' × (' + Object.entries(o.phaseDoses[ph]).map(([k, v]) => k + ' ' + v.toFixed(2)).join(', ') + ') Gy').join('; ') + ' (' + L('scale') + ' ' + o.scale.toFixed(3) + ')'
-        : o.nNew + ' × ' + o.d.toFixed(2) + ' Gy = ' + (o.nNew * o.d).toFixed(2) + ' Gy' + (o.exact != null && Math.abs(o.exact - o.d) > 1e-4 ? ' (' + L('exact') + ' ' + o.exact.toFixed(3) + ' Gy)' : '');
+      const rem = rx.multilevel ? Object.keys(o.phaseCounts).sort().map((ph) => (rx.phases[ph].name || L('phase') + ' ' + (+ph + 1)) + ': ' + o.phaseCounts[ph] + ' × (' + Object.entries(o.phaseDoses[ph]).map(([k, v]) => k + ' ' + tr.f2(v)).join(', ') + ') Gy').join('; ') + ' (' + L('scale') + ' ' + tr.nf(o.scale, 3) + ')'
+        : o.nNew + ' × ' + tr.f2(o.d) + ' Gy = ' + tr.f2(o.nNew * o.d) + ' Gy' + (o.exact != null && Math.abs(o.exact - o.d) > 1e-4 ? ' (' + L('exact') + ' ' + tr.nf(o.exact, 3) + ' Gy)' : '');
       d.kv([[L('delta_tum_bed'), tr.sg(o.tumour.delta * RT.referenceFactor(t.ab, RT.lqlDt(t))) + ' Gy (α/β ' + t.ab + ' Gy) · ' + tr.sg(o.tumour.delta) + ' Gy ' + (RT.hasTime(t) ? L('eq_time') : 'EQD2')], [L('remaining'), rem], [L('ends'), tr.date(o.end) + ' · ' + L('ot') + ' ' + o.T + ' ' + L('days') + ' (' + tr.sgi(o.ext) + ' ' + L('vs_plan') + ')'],
         ].concat(a.lc && a.lc(o) ? [[L('lc'), a.lc(o) + ' [1]. ' + L('lc_hint')]] : [], [
         [L('dates'), [...RT.groupByDay(o.newFx).entries()].sort((x, y) => x[0] - y[0]).map(([day, fx]) => tr.dshort(day) + (fx.length > 1 ? ' ×2' : '')).join(', ')]]));
       const dc = (x, goodPos) => ({ t: tr.sg(x), mono: true, color: Math.abs(x) < 0.05 ? COL.muted : ((x > 0) === goodPos ? COL.good : COL.bad) });
       d.table([{ label: L('tissues'), w: 0.36 }, { label: L('planned_c') + ' EQD2', w: 0.16, align: 'r' }, { label: 'EQD2 (Gy)', w: 0.16, align: 'r' }, { label: 'Δ Gy', w: 0.16, align: 'r' }, { label: 'Δ %', w: 0.16, align: 'r' }],
-        [[o.tumour, true]].concat(o.levels.map((r) => [r, true]), o.oars.map((r) => [r, false])).map(([r, tu]) => [r.name + (tu ? ' (EQD2_T)' : ''), { t: r.planned.toFixed(1), mono: true }, { t: r.eqd2.toFixed(1), mono: true }, dc(r.delta, tu), { t: tr.sg(r.deltaPct), mono: true }]).concat([[L('acute_row') + ' (Gy EQD2)', { t: o.weeklyPlanned.toFixed(1), mono: true }, { t: o.weeklyPeak.toFixed(1), mono: true }, dc(o.weeklyPeak - o.weeklyPlanned, false), { t: tr.sg(o.weeklyInc), mono: true }]]));
+        [[o.tumour, true]].concat(o.levels.map((r) => [r, true]), o.oars.map((r) => [r, false])).map(([r, tu]) => [tr.tissue(r.name) + (tu ? ' (EQD2_T)' : ''), { t: tr.f1(r.planned), mono: true }, { t: tr.f1(r.eqd2), mono: true }, dc(r.delta, tu), { t: tr.sg(r.deltaPct), mono: true }]).concat([[L('acute_row') + ' (Gy EQD2)', { t: tr.f1(o.weeklyPlanned), mono: true }, { t: tr.f1(o.weeklyPeak), mono: true }, dc(o.weeklyPeak - o.weeklyPlanned, false), { t: tr.sg(o.weeklyInc), mono: true }]]));
       d.text(L('acute_hint'), { size: 8.8, color: COL.muted, after: 6 });
       if (a.hand) { d.text(L('hand'), { size: 10, weight: 600, after: 3 }); for (const tt of [p.tumour].concat(p.oars.slice(0, 1))) d.text(a.hand(p, o, tt), { size: 8.6, fam: MONO, after: 6, lh: 12.5 }); }
       if (o.warnings.length) { d.text(L('warnings'), { size: 10, weight: 600, after: 3 }); d.bullets(o.warnings.map((w) => tr.reason(w) + ' ' + refTxt(w.refs)), { color: COL.warn }); }
@@ -208,8 +208,8 @@
     if (p.remaining && (dec.feasible.length || dec.rejected.length)) {
       d.h2(L('rep_all'));
       const late = p.oars[0];
-      const cols = [{ label: L('col_option'), w: late ? 0.42 : 0.54 }, { label: 'd (Gy)', w: 0.09, align: 'r' }, { label: 'Δ ' + (rx.multilevel ? p.tumour.name : L('col_t')), w: 0.12, align: 'r' }].concat(late ? [{ label: 'Δ ' + late.name, w: 0.12, align: 'r' }] : [], [{ label: L('col_n'), w: 0.06, align: 'r' }, { label: L('col_end'), w: 0.12, align: 'r' }, { label: L('col_ext'), w: 0.07, align: 'r' }]);
-      const row = (x, ex) => [{ t: (x.recommended ? '★ ' : '') + tr.optTitle(x) + (ex ? '\n' + x.rejected.map((w) => '✕ ' + tr.reason(w) + ' ' + refTxt(w.refs)).join('\n') : ''), weight: x === o ? 600 : 400 }, { t: x.d.toFixed(2), mono: true }, { t: tr.sg(x.tumour.delta), mono: true, color: x.tumour.delta < -0.05 ? COL.bad : COL.ink }].concat(late ? [{ t: tr.sg(x.oars[0].delta), mono: true, color: x.oars[0].delta > 0.05 ? COL.bad : COL.ink }] : [], [{ t: String(x.nNew), mono: true }, { t: tr.dshort(x.end), mono: true }, { t: tr.sgi(x.ext), mono: true }]);
+      const cols = [{ label: L('col_option'), w: late ? 0.42 : 0.54 }, { label: 'd (Gy)', w: 0.09, align: 'r' }, { label: 'Δ ' + (rx.multilevel ? tr.tissue(p.tumour.name) : L('col_t')), w: 0.12, align: 'r' }].concat(late ? [{ label: 'Δ ' + tr.tissue(late.name), w: 0.12, align: 'r' }] : [], [{ label: L('col_n'), w: 0.06, align: 'r' }, { label: L('col_end'), w: 0.12, align: 'r' }, { label: L('col_ext'), w: 0.07, align: 'r' }]);
+      const row = (x, ex) => [{ t: (x.recommended ? '★ ' : '') + tr.optTitle(x) + (ex ? '\n' + x.rejected.map((w) => '✕ ' + tr.reason(w) + ' ' + refTxt(w.refs)).join('\n') : ''), weight: x === o ? 600 : 400 }, { t: tr.f2(x.d), mono: true }, { t: tr.sg(x.tumour.delta), mono: true, color: x.tumour.delta < -0.05 ? COL.bad : COL.ink }].concat(late ? [{ t: tr.sg(x.oars[0].delta), mono: true, color: x.oars[0].delta > 0.05 ? COL.bad : COL.ink }] : [], [{ t: String(x.nNew), mono: true }, { t: tr.dshort(x.end), mono: true }, { t: tr.sgi(x.ext), mono: true }]);
       if (dec.feasible.length) d.table(cols, dec.feasible.map((x) => row(x, false)));
       d.text(L('col_delta') + '.', { size: 8.8, color: COL.muted, after: 6 });
       if (dec.rejected.length) { d.text(L('excluded'), { size: 10, weight: 600, after: 4 }); d.table(cols, dec.rejected.map((x) => row(x, true))); }
@@ -217,17 +217,17 @@
     if (m.displayGrid) {
       const s = m.displayGrid, gq = s.grid;
       d.h2(L('robust'));
-      d.text(s.n + ' ' + L('rob_grid') + ': ' + L('g_ab') + ' ' + gq.tumour_alpha_beta.join(', ') + '; ' + L('g_rep') + ' ' + gq.repopulation.join(', ') + '; ' + L('g_tk') + ' ' + gq.kickoff_shift_days.join(', ') + '; ' + L('g_late') + ' ' + gq.late_alpha_beta.join(', ') + '.', { size: 9.5, color: COL.muted });
+      d.text(s.n + ' ' + L('rob_grid') + ': ' + L('g_ab') + ' ' + tr.loc(gq.tumour_alpha_beta.join(' · ')) + '; ' + L('g_rep') + ' ' + tr.loc(gq.repopulation.join(' · ')) + '; ' + L('g_tk') + ' ' + gq.kickoff_shift_days.join(', ') + '; ' + L('g_late') + ' ' + tr.loc(gq.late_alpha_beta.join(' · ')) + '.', { size: 9.5, color: COL.muted });
       d.text((m.explicit ? (a.lang==='el'?'Επιλεγμένο σχήμα':'Selected schedule') : (a.lang==='el'?'Πρόταση RTGap':'RTGap suggestion'))+' · '+L('rob_line') + ' ' + tr.optTitle(s.option), { size: 10, after: 4 });
       d.table([{ label: L('tissues'), w: 0.4 }, { label: 'Δ EQD2 (Gy)', w: 0.3, align: 'r' }, { label: 'Δ %', w: 0.3, align: 'r' }],
-        [[p.tumour.name, { t: tr.sg(s.tumourRange[0]) + ' … ' + tr.sg(s.tumourRange[1]), mono: true }, { t: tr.sg(s.tumourPctRange[0]) + ' … ' + tr.sg(s.tumourPctRange[1]), mono: true }]].concat(Object.keys(s.oarRanges).map((k) => [k, { t: tr.sg(s.oarRanges[k][0]) + ' … ' + tr.sg(s.oarRanges[k][1]), mono: true }, { t: tr.sg(s.oarPctRanges[k][0]) + ' … ' + tr.sg(s.oarPctRanges[k][1]), mono: true }])));
+        [[tr.tissue(p.tumour.name), { t: tr.sg(s.tumourRange[0]) + ' … ' + tr.sg(s.tumourRange[1]), mono: true }, { t: tr.sg(s.tumourPctRange[0]) + ' … ' + tr.sg(s.tumourPctRange[1]), mono: true }]].concat(Object.keys(s.oarRanges).map((k) => [tr.tissue(k), { t: tr.sg(s.oarRanges[k][0]) + ' … ' + tr.sg(s.oarRanges[k][1]), mono: true }, { t: tr.sg(s.oarPctRanges[k][0]) + ' … ' + tr.sg(s.oarPctRanges[k][1]), mono: true }])));
       d.text((a.lang==='el'?'Αυτόματη απόφαση RTGap':'Automatic RTGap decision')+' · '+L('rob_same') + ' ' + Math.round(100 * s.sameFraction) + ' %: ' + s.decisions.map((x) => (x.o ? tr.optTitle(x.o) : L('st_clinical_decision')) + ' (' + x.count + '/' + s.n + ')').join('; ') + '.', { size: 10 });
     }
     if (m.scen && m.scen.length) {
       d.h2(L('scen_title'));
       d.table([{ label: L('scen_resume'), w: 0.16 }, { label: L('scen_uncomp'), w: 0.2, align: 'r' }, { label: 'Δ ' + L('col_t') + ' (Gy)', w: 0.14, align: 'r' }, { label: L('scen_dec'), w: 0.5 }],
         m.scen.map((r) => [{ t: tr.dshort(r.resume), mono: true }, { t: r.nMissed + ' ' + L('fx') + ' · ' + tr.sgi(r.baseExt) + ' ' + L('days'), mono: true }, { t: tr.sg(r.baseDelta), mono: true, color: r.baseDelta < -0.05 ? COL.bad : COL.ink },
-          { t: L('st_' + r.status) + (r.option && r.option.family !== 'baseline' ? ': ' + tr.optTitle(r.option) + ', ' + r.option.nNew + ' × ' + r.option.d.toFixed(2) + ' Gy' : ''), color: r.status === 'clinical_decision' ? COL.warn : COL.ink }]));
+          { t: L('st_' + r.status) + (r.option && r.option.family !== 'baseline' ? ': ' + tr.optTitle(r.option) + ', ' + r.option.nNew + ' × ' + tr.f2(r.option.d) + ' Gy' : ''), color: r.status === 'clinical_decision' ? COL.warn : COL.ink }]));
     }
     // method, references
     d.h2(L('method'));
@@ -268,7 +268,7 @@
     d.font(9, 400, MONO); const right = L('generated') + ' ' + stamp; g0.fillText(right, PW - M - g0.measureText(right).width, d.y + 19);
     d.y += 30; g0.strokeStyle = COL.ink; g0.lineWidth = 1.5; g0.beginPath(); g0.moveTo(M, d.y); g0.lineTo(PW - M, d.y); g0.stroke(); d.y += 12;
     const rxLine = rx.multilevel ? rx.levelNames.map((k) => k + ' ' + (+rx.totalLevel(k).toFixed(2)) + ' Gy').join(', ') : rx.n + ' × ' + rx.refDose(0) + ' Gy = ' + (+rx.totalDose.toFixed(2)) + ' Gy';
-    d.kv([[L('rep_case'), (meta.caseRef || '–') + (meta.title ? ' · ' + meta.title : '')], [L('s_site'), tr.siteName(p.siteId, p.site)], [L('rx_line'), rxLine],
+    d.kv([[L('rep_case'), (meta.caseRef || '–') + (meta.title ? ' · ' + meta.title : '')], [L('s_site'), tr.siteName(p.siteId, p.site)], [L('rx_line'), tr.loc(rxLine)],
       [L('sheet_schedule'), tr.optTitle(o)], [L('status_line'), p.delivered.length + ' ' + L('delivered_n') + ' · ' + o.nNew + ' ' + L('sheet_to_give') + ' · ' + L('ends').toLowerCase() + ' ' + tr.date(o.end)]]);
     if(!m.dec.recommended)
       d.text(a.lang==='el'?'Χωρίς αυτόματη πρόταση. Η επιλογή για αναφορά δεν αποτελεί κλινική έγκριση.':'No automatic suggestion. Report selection is not clinical approval.',{size:10,color:COL.warn,after:4});
@@ -278,7 +278,7 @@
     // key instructions
     const notes = [];
     const changed = Math.abs(o.scale - p.s0) > 1e-9;
-    const lvTxt = (ph) => Object.entries(o.phaseDoses[ph] || {}).map(([k, v]) => (rx.multilevel ? k + ' ' : '') + v.toFixed(2) + ' Gy').join(' · ');
+    const lvTxt = (ph) => Object.entries(o.phaseDoses[ph] || {}).map(([k, v]) => (rx.multilevel ? k + ' ' : '') + tr.f2(v) + ' Gy').join(' · ');
     if (changed) notes.push(L('sheet_newdose') + ': ' + Object.keys(o.phaseDoses).sort().map((ph) => lvTxt(ph)).join('; ') + '. ' + L('sheet_replan'));
     if (o.nBid) notes.push(L('sheet_bid').replace('{h}', p.c.bid_interval_h));
     if (o.nSat || o.nSun) notes.push(L('sheet_weekend'));
@@ -295,7 +295,7 @@
     let k = first;
     for (const it of all) {
       const f = it.f, wd = RT.weekday(f.day), note = [];
-      if (it.bt) { rows.push([{ t: '' }, { t: tr.date(f.day), mono: true }, { t: L('lg_bt') }].concat(lvls.map((_, q) => ({ t: q === 0 ? (+f.dose).toFixed(2) : '', mono: true })), [{ t: L('sheet_bt'), color: COL.muted }, '', ''])); continue; }
+      if (it.bt) { rows.push([{ t: '' }, { t: tr.date(f.day), mono: true }, { t: L('lg_bt') }].concat(lvls.map((_, q) => ({ t: q === 0 ? tr.f2(+f.dose) : '', mono: true })), [{ t: L('sheet_bt'), color: COL.muted }, '', ''])); continue; }
       k++;
       const two = (byDay.get(f.day) || []).length > 1;
       if (wd === 5) note.push(L('sheet_sat')); if (wd === 6) note.push(L('sheet_sun'));
@@ -304,7 +304,7 @@
       if (changed && k === first + 1) note.push(L('sheet_first_new'));
       const sess = two ? (f.slot === 0 ? L('sheet_s1') : L('sheet_s2')) : '1';
       const pd = o.phaseDoses[f.phase] || {};
-      rows.push([{ t: k + '/' + total, mono: true }, { t: tr.date(f.day), mono: true, weight: wd >= 5 ? 600 : 400 }, { t: sess }].concat(lvls.map((lv) => ({ t: pd[lv] != null ? pd[lv].toFixed(2) : '–', mono: true, weight: changed ? 600 : 400 })), [{ t: note.join(' · '), color: note.length ? COL.warn : COL.ink }, '', '']));
+      rows.push([{ t: k + '/' + total, mono: true }, { t: tr.date(f.day), mono: true, weight: wd >= 5 ? 600 : 400 }, { t: sess }].concat(lvls.map((lv) => ({ t: pd[lv] != null ? tr.f2(pd[lv]) : '–', mono: true, weight: changed ? 600 : 400 })), [{ t: note.join(' · '), color: note.length ? COL.warn : COL.ink }, '', '']));
     }
     const lw = Math.min(0.13, 0.3 / lvls.length), noteW = 1 - 0.07 - 0.17 - 0.09 - 0.11 - 0.11 - lw * lvls.length;
     d.table([{ label: '#', w: 0.07 }, { label: L('date'), w: 0.17 }, { label: L('sheet_session'), w: 0.09 }].concat(lvls.map((lv) => ({ label: (rx.multilevel ? lv : L('sheet_dose')) + ' (Gy)', w: lw, align: 'r' })), [{ label: L('sheet_note'), w: noteW }, { label: L('sheet_given'), w: 0.11 }, { label: L('sheet_init'), w: 0.11 }]), rows, { size: 9.6 });

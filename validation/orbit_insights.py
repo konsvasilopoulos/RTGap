@@ -77,7 +77,7 @@ def check(browser, lang):
     def verify():
         result = "JSON.stringify([__rtgapModel.sel,__rtgapModel.dec,__rtgapModel.p.plannedCourse])"
         current = page.evaluate(result)
-        page.click("#impact [data-review=sensitivity]")
+        page.click('[data-tab="an"]')
         page.wait_for_selector("#parameter-view")
         assert page.evaluate(result) == current
         expected = page.evaluate("""()=>{
